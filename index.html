@@ -203,8 +203,14 @@
     .input-main-box:focus-within { box-shadow: 7px 7px 0 var(--shadow-color); transform: translate(-1px, -1px); }
     .chat-textarea { width: 100%; min-height: 54px; max-height: 180px; padding: 14px 18px 8px 18px; border: none; outline: none; font-family: var(--font-body); font-size: 1rem; resize: none; color: #121212; background: transparent; line-height: 1.5; }
     .chat-textarea::placeholder { color: #9CA3AF; font-weight: 500; }
+    
+    /* FIX: Restructured Toolbar */
     .input-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px 10px 12px; background: #FAF8F2; border-top: 1.5px dashed rgba(0, 0, 0, 0.15); }
     .toolbar-left { display: flex; align-items: center; gap: 6px; }
+    .toolbar-right { display: flex; align-items: center; gap: 12px; }
+    .key-hint { font-size: 0.72rem; color: #6B7280; font-weight: 600; display: none; }
+    @media (min-width: 1024px) { .key-hint { display: inline-block; margin-right: 8px; } } /* Only show on very large screens */
+    
     .toolbar-btn { background: #FFFFFF; border: 1.5px solid var(--border-dark); border-radius: 8px; padding: 6px 9px; cursor: pointer; font-family: var(--font-body); font-weight: 700; font-size: 0.8rem; display: flex; align-items: center; gap: 4px; box-shadow: 2px 2px 0 var(--shadow-color); transition: all 0.1s; color: #374151; }
     .toolbar-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--shadow-color); background: #FEF9C3; }
     .send-btn { background: var(--accent-primary); border: 2px solid var(--border-dark); border-radius: 10px; padding: 8px 18px; font-family: var(--font-body); font-weight: 800; font-size: 0.95rem; color: #000; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 3px 3px 0 var(--shadow-color); transition: all 0.1s; }
@@ -815,8 +821,8 @@
         }
       }
       
-      // FIX: Prevent blank messages
-      if (!fullText.trim()) {
+      // FIX: Prevent blank messages or single punctuation errors
+      if (!fullText.trim() || fullText.trim().length <= 1) {
         botBubble.closest('.message-row').remove();
         throw new Error("Ori didn't say anything. Please try again.");
       }
