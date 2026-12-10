@@ -7,7 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;500;700&family=Kalam:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <!-- Rich Markdown Library -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 
   <style>
@@ -83,7 +82,7 @@
 
     /* Scroll to Bottom Button */
     #scroll-bottom-btn {
-      position: absolute; bottom: 125px; right: 24px; width: 40px; height: 40px;
+      position: absolute; bottom: 135px; right: 24px; width: 40px; height: 40px;
       background: var(--accent-primary); border: 2px solid #000; border-radius: 50%;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
       box-shadow: 2px 2px 0 #000; z-index: 20; opacity: 0; transform: translateY(10px);
@@ -91,7 +90,7 @@
     }
     #scroll-bottom-btn.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
     #scroll-bottom-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 #000; }
-    @media (max-width: 640px) { #scroll-bottom-btn { bottom: 160px; right: 16px; } }
+    @media (max-width: 640px) { #scroll-bottom-btn { bottom: 170px; right: 16px; } }
 
     .app-header { position: sticky; top: 0; z-index: 40; background-color: rgba(250, 248, 242, 0.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 2px dashed rgba(0, 0, 0, 0.22); padding: 12px 28px 12px 52px; display: flex; align-items: center; justify-content: space-between; }
     .brand-group { display: flex; align-items: center; gap: 12px; cursor: pointer; }
@@ -100,7 +99,7 @@
     .brand-tag { font-family: var(--font-body); font-size: 0.65rem; font-weight: 800; background: var(--hl-yellow); border: 1.5px solid #000; padding: 1px 5px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
     .nav-links { display: flex; align-items: center; gap: 20px; }
     .show-mobile-only { display: none !important; }
-    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); z-index: 48; transition: opacity 0.2s ease; }
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); z-index: 998; transition: opacity 0.2s ease; }
     .sidebar-backdrop.active { display: block; }
     
     @media (max-width: 820px) {
@@ -111,12 +110,27 @@
       .brand-logo-box { width: 32px; height: 32px; }
       .nav-links { gap: 8px; }
       .main-workspace { height: calc(100dvh - 58px); }
-      .chat-sidebar { position: fixed !important; top: 0 !important; bottom: 0 !important; left: 0 !important; width: 84vw !important; max-width: 320px !important; z-index: 50 !important; box-shadow: 6px 0 0 rgba(0, 0, 0, 0.3); }
+      /* FIX: Mobile Sidebar Layout */
+      .chat-sidebar { 
+        position: fixed !important; 
+        top: 0 !important; 
+        bottom: 0 !important; 
+        left: 0 !important; 
+        height: 100dvh !important;
+        width: 85vw !important; 
+        max-width: 320px !important; 
+        z-index: 999 !important; 
+        box-shadow: 6px 0 0 rgba(0, 0, 0, 0.3); 
+        padding-top: 24px !important;
+      }
       .chat-sidebar.collapsed { transform: translateX(-105%) !important; }
-      .messages-viewport { padding: 16px 12px 145px 12px !important; }
+      
+      /* FIX: Input Dock Padding & Key Hint hiding */
+      .messages-viewport { padding: 16px 12px 190px 12px !important; } /* Increased bottom padding */
       .bubble-wrapper { max-width: 90% !important; }
       .message-bubble { padding: 11px 14px !important; font-size: 0.94rem !important; }
       .input-dock { padding: 6px 10px calc(12px + env(safe-area-inset-bottom, 0px)) 10px !important; }
+      .key-hint { display: none !important; } /* Hides the overlap text */
       .prompt-starters { grid-template-columns: 1fr !important; gap: 10px !important; margin-top: 24px !important; }
       .hero-welcome { margin: 10px auto 26px auto !important; padding: 0 4px !important; }
       .hero-title { font-size: clamp(2.8rem, 15vw, 4.2rem) !important; }
@@ -228,7 +242,7 @@
     .attachment-chip { background: #FFF; border: 1.5px solid #000; border-radius: 6px; padding: 4px 8px; font-size: 0.78rem; font-weight: 600; display: flex; align-items: center; gap: 6px; box-shadow: 2px 2px 0 #000; }
     .attachment-chip-remove { cursor: pointer; font-weight: 800; color: #EF4444; }
 
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
     .modal-overlay.open { display: flex; animation: fadeIn 0.15s ease-out; }
     .modal-box { background: #FAF8F2; border: 3px solid var(--border-dark); border-radius: 16px; box-shadow: 8px 8px 0 var(--shadow-color); width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
     .modal-header { padding: 16px 20px; border-bottom: 2.5px solid var(--border-dark); background: #FFFFFF; display: flex; align-items: center; justify-content: space-between; }
@@ -403,7 +417,6 @@
           </div>
         </div>
         
-        <!-- 👇 NEW CONTACT FOOTER ADDED HERE 👇 -->
         <div class="chat-footer-contact">
           Found an issue or want to contribute? <a href="mailto:hn3156359@gmail.com">Email hn3156359@gmail.com</a>
         </div>
