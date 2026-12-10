@@ -261,7 +261,6 @@
   </div>
 </div>
 
-<!-- FIX: Z-Index changed to 350 so it renders above the auth-gate -->
 <div class="modal-overlay" id="guest-modal" style="z-index:350;">
   <div class="modal-box" style="max-width: 360px; text-align:center;">
     <div class="modal-header">
@@ -313,6 +312,11 @@
   </div>
 
   <nav class="nav-links">
+    <!-- NEW: Header Google Login Button (Only shows for Guests) -->
+    <button id="header-google-btn" class="brutal-btn pill primary hide-mobile" style="display:none;" onclick="handleAuthClick('google')">
+      Continue with Google
+    </button>
+    
     <button class="brutal-btn pill hide-mobile" onclick="openSidebar()" title="Chat history">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 16 14"></polyline></svg>
       History
@@ -339,7 +343,13 @@
     </div>
     <button class="brutal-btn box primary" style="width: 100%; font-size: 0.9rem;" onclick="createNewChat()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg> Start New Topic</button>
     <div class="chat-history-list" id="history-container"></div>
+    
     <div class="sidebar-footer">
+      <!-- NEW: Sidebar Google Login Button (Only shows for Guests) -->
+      <button id="sidebar-google-btn" class="brutal-btn box primary" style="display:none; width: 100%; font-size: 0.85rem; padding: 8px;" onclick="handleAuthClick('google')">
+        Sign in with Google
+      </button>
+      
       <div class="backend-badge" id="backend-status-pill">
         <div><span class="status-dot"></span><span id="current-mode-label">Guest</span></div>
         <span style="cursor: pointer; text-decoration: underline;" onclick="openSettingsModal()">Settings</span>
@@ -425,6 +435,11 @@
       <button class="modal-close-btn" onclick="closeSettingsModal()">&times;</button>
     </div>
     <div class="modal-body">
+      <!-- NEW: Settings Google Login Button (Only shows for Guests) -->
+      <div class="form-group">
+        <button id="settings-google-btn" class="brutal-btn box primary" style="display:none; width:100%;" onclick="closeSettingsModal(); handleAuthClick('google');">Sign in with Google</button>
+      </div>
+      
       <div class="form-group"><button class="brutal-btn box" style="width:100%;" onclick="exportCurrentChat()">Export this chat</button></div>
       <div class="form-group"><button class="brutal-btn box" style="width:100%;" onclick="openPrivacyModal()">Privacy &amp; terms</button></div>
       <div class="form-group"><button class="brutal-btn box" style="width:100%; background: var(--hl-red);" onclick="oriDeleteAccount()">Delete my account</button></div>
@@ -576,6 +591,19 @@
     window.oriIsGuest = user.isAnonymous;
     
     document.getElementById("auth-gate").style.display = "none";
+
+    // Toggle Guest Upgrade Buttons
+    const displayStyle = user.isAnonymous ? 'inline-flex' : 'none';
+    const blockStyle = user.isAnonymous ? 'flex' : 'none';
+    
+    const headerBtn = document.getElementById('header-google-btn');
+    if (headerBtn) headerBtn.style.display = displayStyle;
+    
+    const sidebarBtn = document.getElementById('sidebar-google-btn');
+    if (sidebarBtn) sidebarBtn.style.display = blockStyle;
+    
+    const settingsBtn = document.getElementById('settings-google-btn');
+    if (settingsBtn) settingsBtn.style.display = blockStyle;
 
     try {
       const session = await exchangeTokenForSession();
