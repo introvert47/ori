@@ -9,7 +9,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;500;700&family=Kalam:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
-    /* ===== CSS UNCHANGED — paste your existing <style> block here verbatim ===== */
     :root {
       --bg-paper: #FAF8F2;
       --bg-grid: rgba(0, 0, 0, 0.055);
@@ -486,9 +485,6 @@
   </div>
 </div>
 
-<!-- =========================================================================
-     FIREBASE MODULE — verifies uid via ID token, sets httpOnly cookie
-     ========================================================================= -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
@@ -512,9 +508,8 @@
   window.ORI_WORKER_URL = "https://ori-backend.hn3156259.workers.dev";
   window.oriUid = null;
   window.oriIsGuest = true;
-  window.oriAuthReady = false;
+  window.oriAuthReady = false; // <-- FALSE by default
 
-  // --- Session exchange: Firebase ID token -> httpOnly cookie ---
   async function exchangeTokenForSession() {
     const user = auth.currentUser;
     if (!user) throw new Error("not signed in");
@@ -528,7 +523,6 @@
     return res.json();
   }
 
-  // --- Central fetch: sends Bearer token + cookie automatically ---
   async function oriFetch(path, options = {}) {
     const user = auth.currentUser;
     const headers = new Headers(options.headers || {});
@@ -558,12 +552,10 @@
 
     window.oriUid = user.uid;
     window.oriIsGuest = user.isAnonymous;
-    window.oriAuthReady = true;
+    
     document.getElementById("auth-gate").style.display = "none";
     document.getElementById("guest-banner").style.display = user.isAnonymous ? "flex" : "none";
 
-    // Establish server session (httpOnly cookie). Bearer fallback covers
-    // browsers that block third-party cookies (e.g. Safari ITP).
     try {
       const session = await exchangeTokenForSession();
       window.oriUid = session.uid;
@@ -584,13 +576,15 @@
 
     if (!displayName) {
       document.getElementById("name-gate").style.display = "flex";
-      return;
+      return; 
     }
 
     finishAuthSetup(displayName);
   });
 
   function finishAuthSetup(displayName) {
+    window.oriAuthReady = true; 
+    
     const modeLabel = document.getElementById("current-mode-label");
     if (modeLabel) modeLabel.textContent = window.oriIsGuest ? "Guest" : (displayName || "Signed in");
     document.dispatchEvent(new CustomEvent("ori-auth-ready"));
@@ -666,9 +660,6 @@
   };
 </script>
 
-<!-- =========================================================================
-     MAIN APP LOGIC
-     ========================================================================= -->
 <script>
   const STATE = {
     sessions: [],
@@ -1014,6 +1005,11 @@
   }
 
   async function sendMessage() {
+    if (!window.oriAuthReady) {
+      alert("Please set up your profile first.");
+      return;
+    }
+
     const text = elements.textarea.value.trim();
     if ((!text && STATE.attachments.length === 0) || STATE.isResponding) return;
 
