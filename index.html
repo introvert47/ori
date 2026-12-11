@@ -795,43 +795,56 @@
   // ============================================================
   // ADMIN DASHBOARD LOGIC
   // ============================================================
-  if (window.location.hash === '#admin') {
+  function renderAdminLogin() {
     const adminModal = document.getElementById('admin-modal');
-    if (adminModal) {
-      adminModal.classList.add('open');
-      const content = document.getElementById('admin-content');
-      
-      content.innerHTML = `
-        <div style="display:flex; flex-direction:column; gap:10px; text-align:center;">
-          <p style="font-weight:600; margin-bottom:10px;">Restricted Access</p>
-          <input type="text" id="admin-user" placeholder="Admin Username" style="width:100%; padding:12px; border:2px solid #000; border-radius:8px; font-family:inherit;">
-          <input type="password" id="admin-pass" placeholder="Admin Password" style="width:100%; padding:12px; border:2px solid #000; border-radius:8px; font-family:inherit;" onkeydown="if(event.key==='Enter') loginAdmin()">
-          <button class="brutal-btn box primary" style="width:100%; margin-top:10px;" onclick="loginAdmin()">Login</button>
-        </div>
-      `;
-    }
+    const content = document.getElementById('admin-content');
+    if (!adminModal || !content) return;
+    adminModal.classList.add('open');
+    content.innerHTML = `
+      <div style="display:flex; flex-direction:column; gap:10px; text-align:center;">
+        <p style="font-weight:600; margin-bottom:10px;">Restricted Access</p>
+        <input type="text" id="admin-user" placeholder="Admin Username" style="width:100%; padding:12px; border:2px solid #000; border-radius:8px; font-family:inherit;">
+        <input type="password" id="admin-pass" placeholder="Admin Password" style="width:100%; padding:12px; border:2px solid #000; border-radius:8px; font-family:inherit;" onkeydown="if(event.key==='Enter') loginAdmin()">
+        <button class="brutal-btn box primary" style="width:100%; margin-top:10px;" onclick="loginAdmin()">Login</button>
+      </div>
+    `;
   }
 
+  if (window.location.hash === '#admin') {
+    renderAdminLogin();
+  }
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash === '#admin') renderAdminLogin();
+  });
+
   window.loginAdmin = async () => {
-    const user = document.getElementById('admin-user').value;
-    const pass = document.getElementById('admin-pass').value;
+    const userEl = document.getElementById('admin-user');
+    const passEl = document.getElementById('admin-pass');
+    const user = userEl ? userEl.value : '';
+    const pass = passEl ? passEl.value : '';
     const content = document.getElementById('admin-content');
-    
+
+    if (!user || !pass) {
+      showToast("Enter admin username and password.", "error");
+      return;
+    }
+
     content.innerHTML = '<p style="text-align:center; font-weight:bold;">Verifying...</p>';
 
     try {
-      const res = await fetch('https://ori-backend.hn3156259.workers.dev/admin/stats', {
+      const workerUrl = window.ORI_WORKER_URL || 'https://ori-backend.hn3156259.workers.dev';
+      const res = await fetch(`${workerUrl}/admin/stats`, {
         headers: { 'Authorization': 'Basic ' + btoa(user + ":" + pass) }
       });
       if (!res.ok) throw new Error("Unauthorized");
-      
+
       const data = await res.json();
-      
+
       let html = `
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; text-align:center; margin-bottom:20px;">
-          <div class="brutal-card" style="padding:10px;"><h3>${data.users}</h3><p style="font-size:0.7rem;">Users</p></div>
-          <div class="brutal-card" style="padding:10px;"><h3>${data.messages}</h3><p style="font-size:0.7rem;">Messages</p></div>
-          <div class="brutal-card" style="padding:10px;"><h3>${data.facts}</h3><p style="font-size:0.7rem;">Memories</p></div>
+          <div style="padding:10px; background:#fff; border:2px solid #000; border-radius:10px; box-shadow:3px 3px 0 #000;"><h3>${data.users}</h3><p style="font-size:0.7rem;">Users</p></div>
+          <div style="padding:10px; background:#fff; border:2px solid #000; border-radius:10px; box-shadow:3px 3px 0 #000;"><h3>${data.messages}</h3><p style="font-size:0.7rem;">Messages</p></div>
+          <div style="padding:10px; background:#fff; border:2px solid #000; border-radius:10px; box-shadow:3px 3px 0 #000;"><h3>${data.facts}</h3><p style="font-size:0.7rem;">Memories</p></div>
         </div>
         <h3 style="font-family:var(--font-marker);">API Key Status</h3>
         <table style="width:100%; border-collapse:collapse; font-size:0.8rem; margin-top:10px;">
@@ -839,22 +852,24 @@
             <th>Provider</th><th>Key</th><th>Minute</th><th>Day</th>
           </tr>
       `;
-      
-      data.keys.forEach(k => {
+
+      (data.keys || []).forEach(k => {
+        const dayCap = k.provider === 'gemini' ? 20 : 1000;
+        const dayLabel = k.day_count >= 99999 ? 'Exhausted' : `${k.day_count}/${dayCap}`;
         html += `<tr style="border-bottom:1px dashed #ccc;">
-          <td style="padding:6px 0; text-transform:capitalize;">${k.provider}</td>
+          <td style="padding:6px 0; text-transform:capitalize;">${escapeHtml(k.provider)}</td>
           <td>#${k.key_index}</td>
-          <td>${k.minute_count}/${k.provider==='gemini'?5:30}</td>
-          <td>${k.day_count}/${k.provider==='gemini'?20:1000}</td>
+          <td>${k.minute_count}/${k.provider === 'gemini' ? 5 : 30}</td>
+          <td>${dayLabel}</td>
         </tr>`;
       });
       html += '</table>';
       content.innerHTML = html;
-      
+
     } catch (err) {
       content.innerHTML = `
         <p style="color:red; font-weight:bold; text-align:center; margin-bottom:15px;">Access Denied. Check credentials.</p>
-        <button class="brutal-btn box" style="width:100%;" onclick="window.location.reload()">Try Again</button>
+        <button class="brutal-btn box" style="width:100%;" onclick="renderAdminLogin()">Try Again</button>
       `;
     }
   };
@@ -874,7 +889,7 @@
       const facts = data.facts || [];
       
       if (facts.length === 0) {
-        list.innerHTML = '<p style="text-align:center; color:#666;">Ori hasn\\'t learned anything about you yet. Keep chatting!</p>';
+        list.innerHTML = '<p style="text-align:center; color:#666;">Ori hasn\'t learned anything about you yet. Keep chatting!</p>';
         return;
       }
       
@@ -882,12 +897,16 @@
       facts.forEach(f => {
         const div = document.createElement('div');
         div.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:#fff; border:2px solid #000; padding:10px; margin-bottom:8px; border-radius:8px; box-shadow: 2px 2px 0 #000;';
-        div.innerHTML = `
-          <span style="font-size:0.9rem; font-weight:600; flex:1; margin-right:10px;">${escapeHtml(f.fact)}</span>
-          <button class="brutal-btn icon-only" style="padding:4px; color:red;" onclick="deleteMemory('${escapeHtml(f.fact)}', this)">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-          </button>
-        `;
+        const span = document.createElement('span');
+        span.style.cssText = 'font-size:0.9rem; font-weight:600; flex:1; margin-right:10px;';
+        span.textContent = f.fact;
+        const delBtn = document.createElement('button');
+        delBtn.className = 'brutal-btn icon-only';
+        delBtn.style.cssText = 'padding:4px; color:red;';
+        delBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
+        delBtn.addEventListener('click', () => deleteMemory(f.fact, delBtn));
+        div.appendChild(span);
+        div.appendChild(delBtn);
         list.appendChild(div);
       });
     } catch (err) {
@@ -1457,8 +1476,12 @@
     chip.innerHTML = `
       ${preview}
       <span>${escapeHtml(attachment.name)}</span>
-      <span class="attachment-chip-remove" onclick="removeAttachment('${escapeHtml(attachment.name)}', this)">&times;</span>
     `;
+    const removeBtn = document.createElement('span');
+    removeBtn.className = 'attachment-chip-remove';
+    removeBtn.innerHTML = '&times;';
+    removeBtn.addEventListener('click', () => removeAttachment(attachment.name, removeBtn));
+    chip.appendChild(removeBtn);
     elements.attachmentsTray.appendChild(chip);
   }
 
