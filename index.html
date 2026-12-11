@@ -243,7 +243,7 @@
 
 <div id="toast-container"></div>
 
-<div id="auth-loading" style="position:fixed; inset:0; z-index:300; display:flex; align-items: center; justify-content:center; background:#FAF8F2;">
+<div id="auth-loading" style="position:fixed; inset:0; z-index:300; display:flex; align-items:center; justify-content:center; background:#FAF8F2;">
   <h1 style="font-family: var(--font-marker); font-size: 2.4rem; opacity:0.5;">Ori</h1>
 </div>
 
@@ -255,7 +255,7 @@
       <button class="modal-close-btn" onclick="document.getElementById('admin-modal').classList.remove('open')">&times;</button>
     </div>
     <div class="modal-body" id="admin-content">
-      <p style="text-align:center; color:#555;">Loading stats...</p>
+      <!-- Content will be injected by JS -->
     </div>
   </div>
 </div>
@@ -797,50 +797,67 @@
   // ============================================================
   if (window.location.hash === '#admin') {
     const adminModal = document.getElementById('admin-modal');
-    adminModal.classList.add('open');
-    
-    const user = prompt("Enter Admin Username:");
-    const pass = prompt("Enter Admin Password:");
-    
-    if (user && pass) {
-      fetch('https://ori-backend.hn3156259.workers.dev/admin/stats', {
-        headers: { 'Authorization': 'Basic ' + btoa(user + ":" + pass) }
-      })
-      .then(res => {
-        if (!res.ok) throw new Error("Unauthorized");
-        return res.json();
-      })
-      .then(data => {
-        let html = `
-          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; text-align:center; margin-bottom:20px;">
-            <div class="brutal-card" style="padding:10px;"><h3>${data.users}</h3><p style="font-size:0.7rem;">Users</p></div>
-            <div class="brutal-card" style="padding:10px;"><h3>${data.messages}</h3><p style="font-size:0.7rem;">Messages</p></div>
-            <div class="brutal-card" style="padding:10px;"><h3>${data.facts}</h3><p style="font-size:0.7rem;">Memories</p></div>
-          </div>
-          <h3 style="font-family:var(--font-marker);">API Key Status</h3>
-          <table style="width:100%; border-collapse:collapse; font-size:0.8rem; margin-top:10px;">
-            <tr style="border-bottom:2px solid #000; text-align:left;">
-              <th>Provider</th><th>Key</th><th>Minute</th><th>Day</th>
-            </tr>
-        `;
-        data.keys.forEach(k => {
-          html += `<tr style="border-bottom:1px dashed #ccc;">
-            <td style="padding:6px 0;">${k.provider}</td>
-            <td>${k.key_index}</td>
-            <td>${k.minute_count}/${k.provider==='gemini'?5:30}</td>
-            <td>${k.day_count}/${k.provider==='gemini'?20:1000}</td>
-          </tr>`;
-        });
-        html += '</table>';
-        document.getElementById('admin-content').innerHTML = html;
-      })
-      .catch(err => {
-        document.getElementById('admin-content').innerHTML = `<p style="color:red; font-weight:bold;">Access Denied. Check your username/password.</p>`;
-      });
-    } else {
-      document.getElementById('admin-content').innerHTML = `<p style="color:red;">Cancelled.</p>`;
+    if (adminModal) {
+      adminModal.classList.add('open');
+      const content = document.getElementById('admin-content');
+      
+      content.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:10px; text-align:center;">
+          <p style="font-weight:600; margin-bottom:10px;">Restricted Access</p>
+          <input type="text" id="admin-user" placeholder="Admin Username" style="width:100%; padding:12px; border:2px solid #000; border-radius:8px; font-family:inherit;">
+          <input type="password" id="admin-pass" placeholder="Admin Password" style="width:100%; padding:12px; border:2px solid #000; border-radius:8px; font-family:inherit;" onkeydown="if(event.key==='Enter') loginAdmin()">
+          <button class="brutal-btn box primary" style="width:100%; margin-top:10px;" onclick="loginAdmin()">Login</button>
+        </div>
+      `;
     }
   }
+
+  window.loginAdmin = async () => {
+    const user = document.getElementById('admin-user').value;
+    const pass = document.getElementById('admin-pass').value;
+    const content = document.getElementById('admin-content');
+    
+    content.innerHTML = '<p style="text-align:center; font-weight:bold;">Verifying...</p>';
+
+    try {
+      const res = await fetch('https://ori-backend.hn3156259.workers.dev/admin/stats', {
+        headers: { 'Authorization': 'Basic ' + btoa(user + ":" + pass) }
+      });
+      if (!res.ok) throw new Error("Unauthorized");
+      
+      const data = await res.json();
+      
+      let html = `
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; text-align:center; margin-bottom:20px;">
+          <div class="brutal-card" style="padding:10px;"><h3>${data.users}</h3><p style="font-size:0.7rem;">Users</p></div>
+          <div class="brutal-card" style="padding:10px;"><h3>${data.messages}</h3><p style="font-size:0.7rem;">Messages</p></div>
+          <div class="brutal-card" style="padding:10px;"><h3>${data.facts}</h3><p style="font-size:0.7rem;">Memories</p></div>
+        </div>
+        <h3 style="font-family:var(--font-marker);">API Key Status</h3>
+        <table style="width:100%; border-collapse:collapse; font-size:0.8rem; margin-top:10px;">
+          <tr style="border-bottom:2px solid #000; text-align:left;">
+            <th>Provider</th><th>Key</th><th>Minute</th><th>Day</th>
+          </tr>
+      `;
+      
+      data.keys.forEach(k => {
+        html += `<tr style="border-bottom:1px dashed #ccc;">
+          <td style="padding:6px 0; text-transform:capitalize;">${k.provider}</td>
+          <td>#${k.key_index}</td>
+          <td>${k.minute_count}/${k.provider==='gemini'?5:30}</td>
+          <td>${k.day_count}/${k.provider==='gemini'?20:1000}</td>
+        </tr>`;
+      });
+      html += '</table>';
+      content.innerHTML = html;
+      
+    } catch (err) {
+      content.innerHTML = `
+        <p style="color:red; font-weight:bold; text-align:center; margin-bottom:15px;">Access Denied. Check credentials.</p>
+        <button class="brutal-btn box" style="width:100%;" onclick="window.location.reload()">Try Again</button>
+      `;
+    }
+  };
 
   // ============================================================
   // MEMORY BANK LOGIC
