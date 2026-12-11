@@ -315,7 +315,7 @@
   <div class="modal-box">
     <div class="modal-header">
       <div class="modal-title"><span>👑</span> Admin Dashboard</div>
-      <button class="modal-close-btn" onclick="document.getElementById('admin-modal').classList.remove('open')">&times;</button>
+      <button class="modal-close-btn" onclick="closeAdminModal()">&times;</button>
     </div>
     <div class="modal-body" id="admin-content"></div>
   </div>
@@ -923,8 +923,48 @@
   // ADMIN DASHBOARD LOGIC (#admin)
   // ============================================================
   let adminAuthHeader = null;
+  let adminRefreshTimer = null;
+  let adminLiveEnabled = true;
+
+  function stopAdminAutoRefresh() {
+    if (adminRefreshTimer) {
+      clearInterval(adminRefreshTimer);
+      adminRefreshTimer = null;
+    }
+  }
+
+  window.closeAdminModal = () => {
+    stopAdminAutoRefresh();
+    document.getElementById('admin-modal').classList.remove('open');
+  };
+
+  window.toggleAdminLive = () => {
+    adminLiveEnabled = !adminLiveEnabled;
+    if (adminLiveEnabled) {
+      startAdminAutoRefresh();
+      fetchAdminStats(true);
+    } else {
+      stopAdminAutoRefresh();
+      const btn = document.getElementById('admin-live-btn');
+      if (btn) btn.textContent = '⏸ Live: OFF';
+    }
+  };
+
+  function startAdminAutoRefresh() {
+    stopAdminAutoRefresh();
+    if (!adminLiveEnabled || !adminAuthHeader) return;
+    adminRefreshTimer = setInterval(() => {
+      const modal = document.getElementById('admin-modal');
+      if (!modal || !modal.classList.contains('open')) {
+        stopAdminAutoRefresh();
+        return;
+      }
+      fetchAdminStats(true);
+    }, 5000);
+  }
 
   function renderAdminLogin(errorText = '') {
+    stopAdminAutoRefresh();
     const adminModal = document.getElementById('admin-modal');
     const content = document.getElementById('admin-content');
     if (!adminModal || !content) return;
@@ -956,13 +996,33 @@
       return;
     }
     adminAuthHeader = 'Basic ' + btoa(user + ':' + pass);
-    await fetchAdminStats();
+    await fetchAdminStats(false);
+    if (adminAuthHeader && adminLiveEnabled) startAdminAutoRefresh();
   };
 
-  window.fetchAdminStats = async () => {
+  window.resetAdminKeys = async () => {
+    if (!adminAuthHeader) return;
+    if (!confirm('Reset stored daily key counters in the database?')) return;
+    try {
+      const workerUrl = window.ORI_WORKER_URL || 'https://ori-backend.hn3156259.workers.dev';
+      const res = await fetch(`${workerUrl}/admin/reset-keys`, {
+        method: 'POST',
+        headers: { 'Authorization': adminAuthHeader }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      showToast('Key counters reset.', 'success');
+      fetchAdminStats(true);
+    } catch (err) {
+      showToast('Failed to reset key counters.', 'error');
+    }
+  };
+
+  window.fetchAdminStats = async (silent = false) => {
     if (!adminAuthHeader) return renderAdminLogin();
     const content = document.getElementById('admin-content');
-    content.innerHTML = '<p style="text-align:center; font-weight:bold; padding:16px;">Loading live stats...</p>';
+    if (!silent) {
+      content.innerHTML = '<p style="text-align:center; font-weight:bold; padding:16px;">Loading live stats...</p>';
+    }
 
     try {
       const workerUrl = window.ORI_WORKER_URL || 'https://ori-backend.hn3156259.workers.dev';
@@ -1003,13 +1063,19 @@
       const geminiDayCap = keys.filter(k => k.provider === 'gemini' && k.configured).reduce((s, k) => s + k.day_cap, 0);
       const groqDayUsed = keys.filter(k => k.provider === 'groq').reduce((s, k) => s + (k.day_count >= 99999 ? k.day_cap : k.day_count), 0);
       const groqDayCap = keys.filter(k => k.provider === 'groq' && k.configured).reduce((s, k) => s + k.day_cap, 0);
+      const resetSec = data.dayResetsInSec || 0;
+      const resetH = Math.floor(resetSec / 3600);
+      const resetM = Math.floor((resetSec % 3600) / 60);
+      const updatedTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
       content.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
-          <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">LIVE DATABASE &amp; KEYS</span>
-          <div style="display:flex; gap:6px;">
-            <button class="brutal-btn box" style="padding:5px 10px; font-size:0.78rem;" onclick="fetchAdminStats()">↻ Refresh</button>
-            <button class="brutal-btn box" style="padding:5px 10px; font-size:0.78rem;" onclick="renderAdminLogin()">Sign Out</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:4px;">
+          <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">UPDATED ${updatedTime} · DAY RESETS IN ${resetH}h ${resetM}m</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="admin-live-btn" class="brutal-btn box" style="padding:5px 10px; font-size:0.76rem;" onclick="toggleAdminLive()">${adminLiveEnabled ? '🟢 Live: 5s' : '⏸ Live: OFF'}</button>
+            <button class="brutal-btn box" style="padding:5px 10px; font-size:0.76rem;" onclick="fetchAdminStats(true)">↻ Refresh</button>
+            <button class="brutal-btn box" style="padding:5px 10px; font-size:0.76rem;" onclick="resetAdminKeys()">Reset Keys</button>
+            <button class="brutal-btn box" style="padding:5px 10px; font-size:0.76rem;" onclick="renderAdminLogin()">Sign Out</button>
           </div>
         </div>
         <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; text-align:center; margin-bottom:10px;">
@@ -1021,10 +1087,10 @@
           <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${geminiDayUsed}/${geminiDayCap} · ${groqDayUsed}/${groqDayCap}</h3><p style="font-size:0.7rem; font-weight:700;">Gem · Groq Today</p></div>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:center; margin-bottom:14px;">
-          <div style="padding:10px; background:var(--hl-yellow); color:var(--text-main); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.guestSessions ?? 0}</h3><p style="font-size:0.72rem; font-weight:700;">Guest Sessions</p></div>
-          <div style="padding:10px; background:var(--hl-yellow); color:var(--text-main); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.guestMessages ?? 0}</h3><p style="font-size:0.72rem; font-weight:700;">Guest Messages</p></div>
+          <div style="padding:10px; background:var(--hl-yellow); color:#121212; border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.guestSessions ?? 0}</h3><p style="font-size:0.72rem; font-weight:700;">Guest Sessions</p></div>
+          <div style="padding:10px; background:var(--hl-yellow); color:#121212; border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.guestMessages ?? 0}</h3><p style="font-size:0.72rem; font-weight:700;">Guest Messages</p></div>
         </div>
-        <h3 style="font-family:var(--font-marker);">All 7 API Keys Status</h3>
+        <h3 style="font-family:var(--font-marker);">All ${keys.length} API Keys Status</h3>
         <div style="overflow-x:auto;">
           <table style="width:100%; border-collapse:collapse; font-size:0.78rem; margin-top:8px;">
             <tr style="border-bottom:2px solid var(--border-dark); text-align:left;">
@@ -1035,10 +1101,12 @@
         </div>
       `;
     } catch (err) {
-      content.innerHTML = `
-        <p style="color:#B91C1C; font-weight:bold; text-align:center; margin-bottom:12px;">Failed to load stats: ${escapeHtml(err.message)}</p>
-        <button class="brutal-btn box" style="width:100%;" onclick="fetchAdminStats()">Retry</button>
-      `;
+      if (!silent) {
+        content.innerHTML = `
+          <p style="color:#B91C1C; font-weight:bold; text-align:center; margin-bottom:12px;">Failed to load stats: ${escapeHtml(err.message)}</p>
+          <button class="brutal-btn box" style="width:100%;" onclick="fetchAdminStats(false)">Retry</button>
+        `;
+      }
     }
   };
 
