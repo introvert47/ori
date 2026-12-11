@@ -236,14 +236,28 @@
     ::-webkit-scrollbar-thumb { background: #D1D5DB; border: 1.5px solid #121212; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #9CA3AF; }
     .modal-box { max-width: min(360px, 92vw) !important; width: 92vw; max-height: 88vh; overflow-y: auto; }
+    #admin-modal .modal-box { max-width: 600px !important; width: 95vw; }
   </style>
 </head>
 <body>
 
 <div id="toast-container"></div>
 
-<div id="auth-loading" style="position:fixed; inset:0; z-index:300; display:flex; align-items:center; justify-content:center; background:#FAF8F2;">
+<div id="auth-loading" style="position:fixed; inset:0; z-index:300; display:flex; align-items: center; justify-content:center; background:#FAF8F2;">
   <h1 style="font-family: var(--font-marker); font-size: 2.4rem; opacity:0.5;">Ori</h1>
+</div>
+
+<!-- ADMIN MODAL -->
+<div class="modal-overlay" id="admin-modal" style="z-index: 9999;">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title"><span>👑</span> Admin Dashboard</div>
+      <button class="modal-close-btn" onclick="document.getElementById('admin-modal').classList.remove('open')">&times;</button>
+    </div>
+    <div class="modal-body" id="admin-content">
+      <p style="text-align:center; color:#555;">Loading stats...</p>
+    </div>
+  </div>
 </div>
 
 <div class="modal-overlay" id="auth-gate" style="display:none; z-index:300;">
@@ -252,7 +266,6 @@
       <h1 style="font-family: var(--font-marker); font-size: 2.4rem; margin-bottom: 4px;">Ori</h1>
       <p style="color:#555; margin-bottom: 22px;">Remembers, adapts, has opinions.<br>Pick how you want in.</p>
       
-      <!-- AGE CHECK ADDED HERE -->
       <label style="display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:16px; cursor:pointer; font-size:0.9rem; font-weight:600; color:#333;">
         <input type="checkbox" id="age-checkbox" onchange="toggleAuthButtons()" style="width:18px; height:18px; accent-color:var(--border-dark); cursor:pointer;">
         I am 13 years or older
@@ -434,6 +447,7 @@
   </section>
 </main>
 
+<!-- SETTINGS MODAL -->
 <div class="modal-overlay" id="settings-modal" onclick="handleModalBackdropClick(event)">
   <div class="modal-box">
     <div class="modal-header">
@@ -445,6 +459,11 @@
         <button id="settings-google-btn" class="brutal-btn box primary" style="display:none; width:100%;" onclick="closeSettingsModal(); handleAuthClick('google');">Sign in with Google</button>
       </div>
       
+      <!-- NEW MEMORY BANK BUTTON -->
+      <div class="form-group">
+        <button class="brutal-btn box" style="width:100%; background: var(--hl-blue);" onclick="openMemoryModal()">🧠 Memory Bank</button>
+      </div>
+
       <div class="form-group"><button class="brutal-btn box" style="width:100%;" onclick="exportCurrentChat()">Export this chat</button></div>
       <div class="form-group"><button class="brutal-btn box" style="width:100%;" onclick="openPrivacyModal()">Privacy &amp; terms</button></div>
       <div class="form-group"><button class="brutal-btn box" style="width:100%; background: var(--hl-red);" onclick="oriDeleteAccount()">Delete my account</button></div>
@@ -456,7 +475,22 @@
   </div>
 </div>
 
-<!-- UPDATED PRIVACY POLICY -->
+<!-- MEMORY BANK MODAL -->
+<div class="modal-overlay" id="memory-modal" onclick="handleModalBackdropClick(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title"><span>🧠</span> Memory Bank</div>
+      <button class="modal-close-btn" onclick="closeMemoryModal()">&times;</button>
+    </div>
+    <div class="modal-body" id="memory-list" style="max-height: 60vh; overflow-y: auto;">
+      <p style="color:#555;">Loading memories...</p>
+    </div>
+    <div class="modal-footer">
+      <button class="brutal-btn pill" onclick="closeMemoryModal()">Close</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="privacy-modal" onclick="handleModalBackdropClick(event)">
   <div class="modal-box" style="max-width: 520px;">
     <div class="modal-header">
@@ -471,12 +505,13 @@
 
       <p><strong>3. What We Store</strong><br>To make the app work, we store your messages, chat titles, and (if you use Google login) your display name and email. If you use Guest mode, your data is tied to a temporary anonymous ID. We also store chat context and facts extracted by the AI to provide a continuous memory experience.</p>
 
-      <p><strong>4. How Your Data is Shared</strong><br>To generate replies, your messages are transmitted securely to third-party AI providers (Google Gemini and Groq). These providers process the text to generate a response. We do not sell your personal data to advertisers or third parties.</p>
+      <p><strong>4. How Your Data is Shared</strong><br>To generate replies, your messages are transmitted securely to third-party AI providers (Google Gemini and Groq). These providers process the text to generate a response. We do not sell your personal data to advertisers or third parties. If you ask a question that requires real-time information, Ori may use Google Search to fetch live data from the web.</p>
 
       <p><strong>5. AI Limitations & Accuracy</strong><br>Ori is an AI, not a human. It can make mistakes, hallucinate facts, or provide inaccurate information. You should never rely on Ori for medical, legal, financial, or emergency advice. Always consult a qualified professional for serious matters.</p>
 
       <p><strong>6. Your Controls & Data Deletion</strong><br>You have full control over your data. You can:
         <ul>
+          <li>View and delete individual memories using the "Memory Bank" in Settings.</li>
           <li>Export any chat as a text file.</li>
           <li>Delete individual chats from the sidebar.</li>
           <li>Delete your entire account (which permanently removes all your messages, memory, and usage data from our database).</li>
@@ -517,7 +552,6 @@
   window.oriIsGuest = true;
   window.oriAuthReady = false;
 
-  // AGE CHECK TOGGLE
   window.toggleAuthButtons = () => {
     const isChecked = document.getElementById('age-checkbox').checked;
     document.getElementById('btn-google').disabled = !isChecked;
@@ -693,15 +727,24 @@
         method: "POST",
         body: JSON.stringify({ displayName: clean }),
       });
-      const data = await res.json();
       if (!res.ok) {
-        errorEl.textContent = data.message || "That name wasn't accepted — try something simpler.";
+        const text = await res.text();
+        try {
+          const data = JSON.parse(text);
+          errorEl.textContent = data.message || "That name wasn't accepted.";
+        } catch (e) {
+          errorEl.textContent = "Server error (check DevTools).";
+          console.error("Backend crashed with:", text);
+        }
         return;
       }
+      
+      const data = await res.json();
       document.getElementById("name-gate").style.display = "none";
       finishAuthSetup(data.displayName);
     } catch (err) {
-      errorEl.textContent = "Couldn't save that — check your connection and try again.";
+      console.error("Connection failed:", err);
+      errorEl.textContent = "Network error — check your connection.";
     }
   };
 
@@ -749,6 +792,115 @@
     scrollBottomBtn: document.getElementById('scroll-bottom-btn')
   };
 
+  // ============================================================
+  // ADMIN DASHBOARD LOGIC
+  // ============================================================
+  if (window.location.hash === '#admin') {
+    const adminModal = document.getElementById('admin-modal');
+    adminModal.classList.add('open');
+    
+    const user = prompt("Enter Admin Username:");
+    const pass = prompt("Enter Admin Password:");
+    
+    if (user && pass) {
+      fetch('https://ori-backend.hn3156259.workers.dev/admin/stats', {
+        headers: { 'Authorization': 'Basic ' + btoa(user + ":" + pass) }
+      })
+      .then(res => {
+        if (!res.ok) throw new Error("Unauthorized");
+        return res.json();
+      })
+      .then(data => {
+        let html = `
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; text-align:center; margin-bottom:20px;">
+            <div class="brutal-card" style="padding:10px;"><h3>${data.users}</h3><p style="font-size:0.7rem;">Users</p></div>
+            <div class="brutal-card" style="padding:10px;"><h3>${data.messages}</h3><p style="font-size:0.7rem;">Messages</p></div>
+            <div class="brutal-card" style="padding:10px;"><h3>${data.facts}</h3><p style="font-size:0.7rem;">Memories</p></div>
+          </div>
+          <h3 style="font-family:var(--font-marker);">API Key Status</h3>
+          <table style="width:100%; border-collapse:collapse; font-size:0.8rem; margin-top:10px;">
+            <tr style="border-bottom:2px solid #000; text-align:left;">
+              <th>Provider</th><th>Key</th><th>Minute</th><th>Day</th>
+            </tr>
+        `;
+        data.keys.forEach(k => {
+          html += `<tr style="border-bottom:1px dashed #ccc;">
+            <td style="padding:6px 0;">${k.provider}</td>
+            <td>${k.key_index}</td>
+            <td>${k.minute_count}/${k.provider==='gemini'?5:30}</td>
+            <td>${k.day_count}/${k.provider==='gemini'?20:1000}</td>
+          </tr>`;
+        });
+        html += '</table>';
+        document.getElementById('admin-content').innerHTML = html;
+      })
+      .catch(err => {
+        document.getElementById('admin-content').innerHTML = `<p style="color:red; font-weight:bold;">Access Denied. Check your username/password.</p>`;
+      });
+    } else {
+      document.getElementById('admin-content').innerHTML = `<p style="color:red;">Cancelled.</p>`;
+    }
+  }
+
+  // ============================================================
+  // MEMORY BANK LOGIC
+  // ============================================================
+  window.openMemoryModal = async () => {
+    closeSettingsModal();
+    document.getElementById('memory-modal').classList.add('open');
+    const list = document.getElementById('memory-list');
+    list.innerHTML = '<p>Loading...</p>';
+    
+    try {
+      const res = await window.oriFetch("/memory");
+      const data = await res.json();
+      const facts = data.facts || [];
+      
+      if (facts.length === 0) {
+        list.innerHTML = '<p style="text-align:center; color:#666;">Ori hasn\\'t learned anything about you yet. Keep chatting!</p>';
+        return;
+      }
+      
+      list.innerHTML = '';
+      facts.forEach(f => {
+        const div = document.createElement('div');
+        div.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:#fff; border:2px solid #000; padding:10px; margin-bottom:8px; border-radius:8px; box-shadow: 2px 2px 0 #000;';
+        div.innerHTML = `
+          <span style="font-size:0.9rem; font-weight:600; flex:1; margin-right:10px;">${escapeHtml(f.fact)}</span>
+          <button class="brutal-btn icon-only" style="padding:4px; color:red;" onclick="deleteMemory('${escapeHtml(f.fact)}', this)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          </button>
+        `;
+        list.appendChild(div);
+      });
+    } catch (err) {
+      list.innerHTML = '<p style="color:red;">Failed to load memory.</p>';
+    }
+  };
+
+  window.deleteMemory = async (fact, btn) => {
+    if (!confirm("Forget this fact?")) return;
+    btn.disabled = true;
+    try {
+      await window.oriFetch("/memory", {
+        method: "DELETE",
+        body: JSON.stringify({ fact })
+      });
+      btn.closest('div').remove();
+      showToast("Memory deleted.", "success");
+    } catch (err) {
+      showToast("Failed to delete memory.", "error");
+      btn.disabled = false;
+    }
+  };
+
+  window.closeMemoryModal = () => {
+    document.getElementById('memory-modal').classList.remove('open');
+  };
+
+  // ============================================================
+  // APP LOGIC
+  // ============================================================
   window.showToast = (message, type = 'info') => {
     const container = document.getElementById('toast-container');
     const toast = document.createElement('div');
