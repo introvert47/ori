@@ -351,7 +351,7 @@
     </div>
     <div class="modal-body">
       <p style="font-size:0.95rem; line-height:1.5; color:#333;">
-        Guest mode gives you <strong>15 messages</strong> every 5 hours.<br><br>
+        Guest mode gives you <strong>10 messages</strong> every 5 hours.<br><br>
         To keep your chat history, memory, and get <strong>40 messages</strong>, sign in with Google.
       </p>
     </div>
@@ -1389,42 +1389,12 @@
     } catch {}
   }
 
-  function getCachedTitle(chatId, fallback) {
-    try {
-      const map = JSON.parse(localStorage.getItem('ori_chat_titles') || '{}');
-      return map[chatId] || fallback;
-    } catch {
-      return fallback;
-    }
-  }
-
-  function setCachedTitle(chatId, title) {
-    try {
-      const map = JSON.parse(localStorage.getItem('ori_chat_titles') || '{}');
-      map[chatId] = title;
-      localStorage.setItem('ori_chat_titles', JSON.stringify(map));
-    } catch {}
-  }
-
-  async function autoTitleChat(sessionId, userMessage, assistantReply) {
-    if (!sessionId || !userMessage) return;
-    try {
-      const res = await window.oriFetch('/chat/title', {
-        method: 'POST',
-        body: JSON.stringify({ userMessage, assistantReply }),
-      });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data.title) {
-        setCachedTitle(sessionId, data.title);
-        const s = STATE.sessions.find(x => x.id === sessionId);
-        if (s) {
-          s.title = data.title;
-          if (window.oriIsGuest) saveGuestSessions();
-          renderHistorySidebar();
-        }
-      }
-    } catch {}
+  function formatChatTitle(text) {
+    if (!text) return 'New chat';
+    let clean = String(text).trim().replace(/\s+/g, ' ');
+    clean = clean.replace(/^(hey|hi|hello)\s+(ori[,!.\s]*)/i, '').trim() || clean;
+    clean = clean.charAt(0).toUpperCase() + clean.slice(1);
+    return clean.slice(0, 32) || 'New chat';
   }
 
   const STARTER_POOL = {
@@ -1502,7 +1472,7 @@
       const chats = data.chats || [];
       STATE.sessions = chats.slice().reverse().map(c => ({
         id: c.chat_id,
-        title: getCachedTitle(c.chat_id, (c.snippet || 'New chat').slice(0, 32)),
+        title: formatChatTitle(c.snippet),
         messages: [],
       }));
       renderHistorySidebar();
@@ -1730,7 +1700,7 @@
     if (!STATE.currentSessionId) {
       const newSession = {
         id: 'session_' + Date.now(),
-        title: text.slice(0, 32) || 'Chat ' + new Date().toLocaleDateString(),
+        title: formatChatTitle(text) || 'Chat ' + new Date().toLocaleDateString(),
         messages: []
       };
       STATE.sessions.push(newSession);
@@ -1768,7 +1738,6 @@
 
       if (responseText) {
         activeSession.messages.push({ role: 'bot', content: responseText, timestamp: timeStr });
-        const isFirstTurn = activeSession.messages.length === 2;
         if (window.oriIsGuest) {
           saveGuestSessions();
         } else {
@@ -1777,9 +1746,6 @@
           await loadSessionsFromServer();
           const refreshed = STATE.sessions.find(s => s.id === sessionId);
           if (refreshed) refreshed.messages = sentMessages;
-        }
-        if (isFirstTurn && text) {
-          autoTitleChat(activeSession.id, text, responseText);
         }
       }
       refreshUsageCounter();
