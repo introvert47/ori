@@ -125,8 +125,8 @@
     /* Toast Notifications */
     #toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
     .toast {
-      background: #FFF; border: 2px solid #000; border-radius: 8px; padding: 12px 16px;
-      font-weight: 600; font-size: 0.9rem; box-shadow: 4px 4px 0 #000;
+      background: var(--surface-bg); color: var(--text-main); border: 2px solid var(--border-dark); border-radius: 8px; padding: 12px 16px;
+      font-weight: 600; font-size: 0.9rem; box-shadow: 4px 4px 0 var(--shadow-color);
       display: flex; align-items: center; gap: 8px; transform: translateX(120%);
       transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: auto;
     }
@@ -194,11 +194,13 @@
     .history-item:hover { transform: translate(-1.5px, -1.5px); box-shadow: 4px 4px 0 var(--shadow-color); background: var(--accent-user-bubble); }
     .history-item.active { background: var(--hl-yellow); border-color: var(--border-dark); }
     .history-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; margin-right: 8px; }
-    .history-delete-btn { opacity: 0.4; background: none; border: none; cursor: pointer; padding: 2px; display: flex; align-items: center; transition: opacity 0.15s, color 0.15s; }
+    .history-delete-btn { opacity: 0.55; background: none; border: none; color: var(--text-main); cursor: pointer; padding: 2px; display: flex; align-items: center; transition: opacity 0.15s, color 0.15s; }
     .history-item:hover .history-delete-btn { opacity: 1; }
     .history-delete-btn:hover { color: #DC2626; }
-    .sidebar-footer { padding-top: 10px; border-top: 1.5px dashed rgba(0, 0, 0, 0.18); display: flex; flex-direction: column; gap: 8px; }
-    .backend-badge { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: #F3F4F6; border: 1.5px solid #000; border-radius: 8px; font-size: 0.78rem; font-family: var(--font-code); font-weight: 600; }
+    .sidebar-footer { padding-top: 10px; border-top: 1.5px dashed rgba(128, 128, 128, 0.35); display: flex; flex-direction: column; gap: 8px; }
+    .backend-badge { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--surface-bg); color: var(--text-main); border: 1.5px solid var(--border-dark); border-radius: 8px; font-size: 0.78rem; font-family: var(--font-code); font-weight: 600; }
+    .chat-search-input { width: 100%; padding: 8px 10px; border: 2px solid var(--border-dark); border-radius: 9px; background: var(--surface-bg); color: var(--text-main); font-family: var(--font-body); font-size: 0.84rem; font-weight: 600; outline: none; }
+    .chat-search-input::placeholder { color: var(--text-muted); }
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #22C55E; border: 1px solid #000; display: inline-block; margin-right: 6px; }
     .chat-main-area { flex: 1; display: flex; flex-direction: column; height: 100%; position: relative; overflow: hidden; }
     .messages-viewport { flex: 1; overflow-y: auto; padding: 24px 24px 260px 64px; scroll-behavior: smooth; display: flex; flex-direction: column; gap: 20px; }
@@ -225,13 +227,13 @@
     .message-bubble { padding: 14px 18px; border: 2.5px solid var(--border-dark); border-radius: 14px; box-shadow: 3.5px 3.5px 0 var(--shadow-color); font-size: 0.98rem; line-height: 1.6; color: var(--text-main); position: relative; word-break: break-word; }
     .message-row.user .message-bubble { background: var(--accent-user-bubble); border-radius: 16px 4px 16px 16px; font-weight: 500; }
     .message-row.bot .message-bubble { background: var(--accent-bot-bubble); border-radius: 4px 16px 16px 16px; }
-    .message-meta { display: flex; align-items: center; gap: 10px; font-size: 0.76rem; color: #6B7280; font-weight: 600; padding: 0 4px; }
-    .message-actions { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
-    .action-icon-btn { background: #FFFFFF; border: 1.5px solid var(--border-dark); border-radius: 6px; box-shadow: 1.5px 1.5px 0 var(--shadow-color); padding: 4px 8px; cursor: pointer; font-size: 0.78rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; color: #374151; transition: all 0.1s; }
-    .action-icon-btn:hover { background: #FFFBEB; transform: translate(-1px, -1px); box-shadow: 2.5px 2.5px 0 var(--shadow-color); }
+    .message-meta { display: flex; align-items: center; gap: 10px; font-size: 0.76rem; color: var(--text-muted); font-weight: 600; padding: 0 4px; }
+    .message-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .action-icon-btn { background: var(--surface-bg); border: 1.5px solid var(--border-dark); border-radius: 6px; box-shadow: 1.5px 1.5px 0 var(--shadow-color); padding: 4px 8px; cursor: pointer; font-size: 0.78rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; color: var(--text-main); transition: all 0.1s; }
+    .action-icon-btn:hover { background: var(--accent-user-bubble); transform: translate(-1px, -1px); box-shadow: 2.5px 2.5px 0 var(--shadow-color); }
     
     .message-bubble pre { background: #18181B; color: #F4F4F5; padding: 12px 14px; border: 2px solid #000; border-radius: 10px; box-shadow: 3px 3px 0 #000; overflow-x: auto; font-family: var(--font-code); font-size: 0.88rem; margin: 10px 0; position: relative; }
-    .message-bubble code { font-family: var(--font-code); background: rgba(0, 0, 0, 0.07); padding: 2px 6px; border-radius: 4px; font-size: 0.88em; border: 1px solid rgba(0,0,0,0.15); }
+    .message-bubble code { font-family: var(--font-code); background: rgba(128, 128, 128, 0.16); padding: 2px 6px; border-radius: 4px; font-size: 0.88em; border: 1px solid rgba(128, 128, 128, 0.3); }
     .message-bubble pre code { background: transparent; padding: 0; border: none; color: inherit; }
     .code-header { display: flex; align-items: center; justify-content: space-between; background: #27272A; color: #D4D4D8; font-family: var(--font-code); font-size: 0.75rem; padding: 4px 10px; border-radius: 8px 8px 0 0; border-bottom: 1px solid #3F3F46; margin: -12px -14px 10px -14px; }
     .copy-code-btn { background: #3F3F46; color: #FFF; border: 1px solid #52525B; border-radius: 4px; padding: 2px 6px; font-size: 0.72rem; cursor: pointer; font-family: var(--font-body); font-weight: 600; }
@@ -240,7 +242,7 @@
     .message-bubble p + p { margin-top: 8px; }
 
     .typing-indicator { display: inline-flex; align-items: center; gap: 6px; padding: 12px 18px; }
-    .typing-dot { width: 8px; height: 8px; background: #111; border-radius: 50%; animation: bounce 1.2s infinite ease-in-out; }
+    .typing-dot { width: 8px; height: 8px; background: var(--text-main); border-radius: 50%; animation: bounce 1.2s infinite ease-in-out; }
     .typing-dot:nth-child(1) { animation-delay: -0.32s; }
     .typing-dot:nth-child(2) { animation-delay: -0.16s; }
     @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1.0); } }
@@ -248,9 +250,9 @@
     .input-dock { position: absolute; bottom: 0; left: 0; right: 0; padding: 12px 24px 20px 64px; background: linear-gradient(to top, var(--dock-grad) 75%, transparent 100%); z-index: 25; pointer-events: none; }
     .input-dock-container { max-width: 820px; margin: 0 auto; pointer-events: auto; display: flex; flex-direction: column; gap: 8px; }
     
-    .chat-footer-contact { text-align: center; font-size: 0.75rem; color: #6B7280; font-weight: 600; margin-top: 4px; pointer-events: auto; }
-    .chat-footer-contact a { color: #2563EB; text-decoration: underline; text-underline-offset: 2px; }
-    .chat-footer-contact a:hover { color: #1D4ED8; }
+    .chat-footer-contact { text-align: center; font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-top: 4px; pointer-events: auto; }
+    .chat-footer-contact a { color: #3B82F6; text-decoration: underline; text-underline-offset: 2px; }
+    .chat-footer-contact a:hover { color: #2563EB; }
 
     .input-main-box { background: var(--surface-bg); border: var(--border-width) solid var(--border-dark); border-radius: 16px; box-shadow: 5px 5px 0 var(--shadow-color); display: flex; flex-direction: column; overflow: hidden; transition: box-shadow 0.15s ease, transform 0.15s ease; }
     .input-main-box:focus-within { box-shadow: 7px 7px 0 var(--shadow-color); transform: translate(-1px, -1px); }
@@ -260,17 +262,19 @@
     .input-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px 10px 12px; background: var(--surface-alt); border-top: 1.5px dashed rgba(0, 0, 0, 0.15); }
     .toolbar-left { display: flex; align-items: center; gap: 6px; }
     .toolbar-right { display: flex; align-items: center; gap: 12px; }
-    .key-hint { font-size: 0.72rem; color: #6B7280; font-weight: 600; display: none; }
+    .key-hint { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; display: none; }
     @media (min-width: 1024px) { .key-hint { display: inline-block; margin-right: 8px; } }
     
     .toolbar-btn { background: var(--surface-bg); border: 1.5px solid var(--border-dark); border-radius: 8px; padding: 6px 9px; cursor: pointer; font-family: var(--font-body); font-weight: 700; font-size: 0.8rem; display: flex; align-items: center; gap: 4px; box-shadow: 2px 2px 0 var(--shadow-color); transition: all 0.1s; color: var(--text-main); }
-    .toolbar-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--shadow-color); background: #FEF9C3; }
+    .toolbar-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--shadow-color); background: var(--accent-user-bubble); }
+    .toolbar-btn.active { background: var(--accent-primary); color: #121212; }
     .send-btn { background: var(--accent-primary); border: 2px solid var(--border-dark); border-radius: 10px; padding: 8px 18px; font-family: var(--font-body); font-weight: 800; font-size: 0.95rem; color: #000; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 3px 3px 0 var(--shadow-color); transition: all 0.1s; }
-    .send-btn:hover:not(:disabled) { background: #FFE033; transform: translate(-1.5px, -1.5px); box-shadow: 4.5px 4.5px 0 var(--shadow-color); }
+    .send-btn:hover:not(:disabled) { background: var(--accent-hover); transform: translate(-1.5px, -1.5px); box-shadow: 4.5px 4.5px 0 var(--shadow-color); }
+    .send-btn.stop { background: var(--hl-red); color: var(--text-main); }
     .send-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: 1px 1px 0 var(--shadow-color); }
     
     .attachments-tray { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 2px; }
-    .attachment-chip { background: #FFF; border: 1.5px solid #000; border-radius: 6px; padding: 4px 8px; font-size: 0.78rem; font-weight: 600; display: flex; align-items: center; gap: 6px; box-shadow: 2px 2px 0 #000; }
+    .attachment-chip { background: var(--surface-bg); color: var(--text-main); border: 1.5px solid var(--border-dark); border-radius: 6px; padding: 4px 8px; font-size: 0.78rem; font-weight: 600; display: flex; align-items: center; gap: 6px; box-shadow: 2px 2px 0 var(--shadow-color); }
     .attachment-chip-remove { cursor: pointer; font-weight: 800; color: #EF4444; }
 
     .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
@@ -370,7 +374,7 @@
   </div>
 </div>
 
-<div id="rate-limit-banner" style="display:none; align-items:center; justify-content:center; gap:10px; padding:8px 16px; background:#FCA5A5; border-bottom: 2px dashed #000; font-size:0.8rem; font-weight:700; text-align:center;">
+<div id="rate-limit-banner" style="display:none; align-items:center; justify-content:center; gap:10px; padding:8px 16px; background:#FCA5A5; color:#121212; border-bottom: 2px dashed #000; font-size:0.8rem; font-weight:700; text-align:center;">
   <span id="rate-limit-text">You've hit your message limit.</span>
 </div>
 
@@ -417,6 +421,7 @@
       <button class="brutal-btn icon-only" style="padding: 4px; box-shadow: 1.5px 1.5px 0 #000;" onclick="toggleSidebar()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
     </div>
     <button class="brutal-btn box primary" style="width: 100%; font-size: 0.9rem;" onclick="createNewChat()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg> Start New Topic</button>
+    <input type="text" id="chat-search-input" class="chat-search-input" placeholder="🔍 Search chats..." oninput="renderHistorySidebar()">
     <div class="chat-history-list" id="history-container"></div>
     
     <div class="sidebar-footer">
@@ -485,7 +490,7 @@
             </div>
             <div class="toolbar-right">
               <span class="key-hint"><strong>Shift + Enter</strong> for newline</span>
-              <button class="send-btn" id="send-btn" onclick="sendMessage()">
+              <button class="send-btn" id="send-btn" onclick="handleSendOrStop()">
                 <span>Send</span>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
               </button>
@@ -514,6 +519,17 @@
         <button id="settings-google-btn" class="brutal-btn box primary" style="display:none; width:100%;" onclick="closeSettingsModal(); handleAuthClick('google');">Sign in with Google</button>
       </div>
       
+      <!-- PERSONA SELECTOR -->
+      <div class="form-group">
+        <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Persona</div>
+        <select id="persona-select" onchange="setPersona(this.value)" style="width:100%; padding:10px; border:2px solid var(--border-dark); border-radius:10px; background:var(--surface-bg); color:var(--text-main); font-family:var(--font-body); font-weight:700; font-size:0.9rem;">
+          <option value="default">Default (Ori — Friend)</option>
+          <option value="coder">Code Expert</option>
+          <option value="writer">Creative Writer</option>
+          <option value="concise">Concise &amp; Direct</option>
+        </select>
+      </div>
+
       <!-- THEME SWITCHER -->
       <div class="form-group">
         <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Theme</div>
@@ -863,6 +879,8 @@
     currentSessionId: null,
     attachments: [],
     isResponding: false,
+    abortController: null,
+    persona: localStorage.getItem('ori_persona') || 'default',
     speechRecognition: null,
     isListening: false
   };
@@ -964,6 +982,11 @@
         </tr>`;
       }).join('');
 
+      const geminiDayUsed = keys.filter(k => k.provider === 'gemini').reduce((s, k) => s + (k.day_count >= 99999 ? k.day_cap : k.day_count), 0);
+      const geminiDayCap = keys.filter(k => k.provider === 'gemini' && k.configured).reduce((s, k) => s + k.day_cap, 0);
+      const groqDayUsed = keys.filter(k => k.provider === 'groq').reduce((s, k) => s + (k.day_count >= 99999 ? k.day_cap : k.day_count), 0);
+      const groqDayCap = keys.filter(k => k.provider === 'groq' && k.configured).reduce((s, k) => s + k.day_cap, 0);
+
       content.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
           <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">LIVE DATABASE &amp; KEYS</span>
@@ -972,11 +995,17 @@
             <button class="brutal-btn box" style="padding:5px 10px; font-size:0.78rem;" onclick="renderAdminLogin()">Sign Out</button>
           </div>
         </div>
-        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; text-align:center; margin-bottom:14px;">
-          <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.users}</h3><p style="font-size:0.72rem; font-weight:700;">Google Users</p></div>
-          <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.messages}</h3><p style="font-size:0.72rem; font-weight:700;">User Messages</p></div>
-          <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.facts}</h3><p style="font-size:0.72rem; font-weight:700;">Memories</p></div>
-          <div style="padding:10px; background:var(--hl-yellow); color:#121212; border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.guestSessions ?? 0}</h3><p style="font-size:0.72rem; font-weight:700;">Guest Sessions</p></div>
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; text-align:center; margin-bottom:10px;">
+          <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.users}</h3><p style="font-size:0.7rem; font-weight:700;">Google Users</p></div>
+          <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.activeUsers24h ?? 0}</h3><p style="font-size:0.7rem; font-weight:700;">Active (24h)</p></div>
+          <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.chats ?? 0}</h3><p style="font-size:0.7rem; font-weight:700;">Total Chats</p></div>
+          <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.messages}</h3><p style="font-size:0.7rem; font-weight:700;">User Messages</p></div>
+          <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.facts}</h3><p style="font-size:0.7rem; font-weight:700;">Memories</p></div>
+          <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${geminiDayUsed}/${geminiDayCap} · ${groqDayUsed}/${groqDayCap}</h3><p style="font-size:0.7rem; font-weight:700;">Gem · Groq Today</p></div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:center; margin-bottom:14px;">
+          <div style="padding:10px; background:var(--hl-yellow); color:var(--text-main); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.guestSessions ?? 0}</h3><p style="font-size:0.72rem; font-weight:700;">Guest Sessions</p></div>
+          <div style="padding:10px; background:var(--hl-yellow); color:var(--text-main); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.guestMessages ?? 0}</h3><p style="font-size:0.72rem; font-weight:700;">Guest Messages</p></div>
         </div>
         <h3 style="font-family:var(--font-marker);">All 7 API Keys Status</h3>
         <div style="overflow-x:auto;">
@@ -997,8 +1026,15 @@
   };
 
   // ============================================================
-  // THEME LOGIC
+  // THEME & PERSONA LOGIC
   // ============================================================
+  window.setPersona = (persona) => {
+    STATE.persona = persona || 'default';
+    localStorage.setItem('ori_persona', STATE.persona);
+    const sel = document.getElementById('persona-select');
+    if (sel) sel.value = STATE.persona;
+  };
+  setPersona(STATE.persona);
   window.setTheme = (theme) => {
     const t = theme || 'paper';
     if (t === 'paper') {
@@ -1159,10 +1195,12 @@
 
     try {
       const activeSession = getCurrentSession();
+      STATE.abortController = new AbortController();
       const payload = {
         chatId: STATE.currentSessionId || "pending",
         message,
         thinking: false,
+        persona: STATE.persona,
         attachments: (attachments || []).map(a => ({ mimeType: a.type, data: a.base64 })),
       };
       if (window.oriIsGuest && activeSession) {
@@ -1171,6 +1209,7 @@
       const res = await window.oriFetch("/", {
         method: "POST",
         body: JSON.stringify(payload),
+        signal: STATE.abortController.signal,
       });
 
       if (res.status === 429) {
@@ -1219,8 +1258,20 @@
       return fullText;
       
     } catch (err) {
+      if (err.name === 'AbortError') {
+        const rows = elements.messagesList.querySelectorAll('.message-row.bot .message-bubble');
+        const lastBubble = rows[rows.length - 1];
+        if (lastBubble && lastBubble.innerText.trim().length > 1) {
+          attachMessageActions(lastBubble);
+          return lastBubble.innerText;
+        }
+        if (lastBubble) lastBubble.closest('.message-row').remove();
+        return null;
+      }
       console.error("Ori backend error:", err);
       throw err;
+    } finally {
+      STATE.abortController = null;
     }
   }
 
@@ -1449,12 +1500,19 @@
 
   function renderHistorySidebar() {
     elements.historyContainer.innerHTML = '';
-    if (STATE.sessions.length === 0) {
-      elements.historyContainer.innerHTML = `<div style="font-size: 0.8rem; color: #9CA3AF; text-align: center; padding: 20px 0;">No conversations yet.</div>`;
+    const query = (document.getElementById('chat-search-input')?.value || '').trim().toLowerCase();
+    const filtered = STATE.sessions.slice().reverse().filter(s => {
+      if (!query) return true;
+      if ((s.title || '').toLowerCase().includes(query)) return true;
+      return Array.isArray(s.messages) && s.messages.some(m => (m.content || '').toLowerCase().includes(query));
+    });
+
+    if (filtered.length === 0) {
+      elements.historyContainer.innerHTML = `<div style="font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 20px 0;">${query ? 'No matching chats.' : 'No conversations yet.'}</div>`;
       return;
     }
 
-    STATE.sessions.slice().reverse().forEach(session => {
+    filtered.forEach(session => {
       const item = document.createElement('div');
       item.className = `history-item ${session.id === STATE.currentSessionId ? 'active' : ''}`;
       item.onclick = () => selectSession(session.id);
@@ -1494,6 +1552,26 @@
     sendMessage();
   }
 
+  function setSendBtnStopMode(isStop) {
+    if (!elements.sendBtn) return;
+    if (isStop) {
+      elements.sendBtn.disabled = false;
+      elements.sendBtn.classList.add('stop');
+      elements.sendBtn.innerHTML = `<span>Stop</span><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>`;
+    } else {
+      elements.sendBtn.classList.remove('stop');
+      elements.sendBtn.innerHTML = `<span>Send</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`;
+    }
+  }
+
+  function handleSendOrStop() {
+    if (STATE.isResponding && STATE.abortController) {
+      STATE.abortController.abort();
+      return;
+    }
+    sendMessage();
+  }
+
   async function sendMessage() {
     if (!window.oriAuthReady) {
       showToast("Please set up your profile first.", 'error');
@@ -1504,7 +1582,7 @@
     if ((!text && STATE.attachments.length === 0) || STATE.isResponding) return;
 
     STATE.isResponding = true;
-    elements.sendBtn.disabled = true;
+    setSendBtnStopMode(true);
     elements.heroWelcome.style.display = 'none';
     
     const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -1568,6 +1646,7 @@
       }
     } finally {
       STATE.isResponding = false;
+      setSendBtnStopMode(false);
       elements.sendBtn.disabled = false;
       scrollToBottom();
     }
@@ -1591,6 +1670,8 @@
           <span>${timestamp}</span>
           <div class="message-actions" style="display:none;">
              <button class="action-icon-btn" onclick="copyMessageText(this)" title="Copy text"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy</button>
+             <button class="action-icon-btn" onclick="speakMessage(this)" title="Read aloud">🔊 Play</button>
+             <button class="action-icon-btn" onclick="regenerateResponse(this)" title="Regenerate response">↻ Regenerate</button>
              <button class="action-icon-btn" onclick="thumbsFeedback(this, true)" title="Helpful">👍</button>
              <button class="action-icon-btn" onclick="thumbsFeedback(this, false)" title="Needs work">👎</button>
           </div>
@@ -1629,6 +1710,76 @@
   function thumbsFeedback(btn, isPositive) {
     btn.style.background = isPositive ? 'var(--hl-green)' : 'var(--hl-red)';
     btn.disabled = true;
+  }
+
+  function speakMessage(btn) {
+    if (!('speechSynthesis' in window)) {
+      showToast("Text-to-speech is not supported in this browser.", 'error');
+      return;
+    }
+    if (window.speechSynthesis.speaking) {
+      window.speechSynthesis.cancel();
+      if (btn.dataset.speaking === '1') {
+        btn.dataset.speaking = '0';
+        btn.textContent = '🔊 Play';
+        return;
+      }
+    }
+    const bubble = btn.closest('.bubble-wrapper').querySelector('.message-bubble');
+    const text = bubble ? bubble.innerText.trim() : '';
+    if (!text) return;
+    const utter = new SpeechSynthesisUtterance(text);
+    btn.dataset.speaking = '1';
+    btn.textContent = '⏹ Stop';
+    utter.onend = utter.onerror = () => {
+      btn.dataset.speaking = '0';
+      btn.textContent = '🔊 Play';
+    };
+    window.speechSynthesis.speak(utter);
+  }
+
+  async function regenerateResponse(btn) {
+    if (STATE.isResponding) return;
+    const botRow = btn.closest('.message-row');
+    let prev = botRow ? botRow.previousElementSibling : null;
+    while (prev && !prev.classList.contains('user')) {
+      prev = prev.previousElementSibling;
+    }
+    const userText = prev?.querySelector('.message-bubble')?.innerText?.trim();
+    if (!userText) {
+      showToast("Could not find the prompt to regenerate.", 'error');
+      return;
+    }
+    if (botRow) botRow.remove();
+    const activeSession = getCurrentSession();
+    if (activeSession && activeSession.messages.length && activeSession.messages[activeSession.messages.length - 1].role === 'bot') {
+      activeSession.messages.pop();
+    }
+
+    STATE.isResponding = true;
+    setSendBtnStopMode(true);
+    elements.typingIndicator.style.display = 'flex';
+    scrollToBottom(true);
+
+    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    try {
+      const responseText = await sendToBackend({ message: userText, attachments: [] });
+      elements.typingIndicator.style.display = 'none';
+      if (responseText && activeSession) {
+        activeSession.messages.push({ role: 'bot', content: responseText, timestamp: timeStr });
+        if (window.oriIsGuest) saveGuestSessions();
+      }
+    } catch (err) {
+      elements.typingIndicator.style.display = 'none';
+      if (err.message !== "Rate limited") {
+        appendMessageBubble('bot', `⚠️ **Error:** ${err.message}`, timeStr, true);
+      }
+    } finally {
+      STATE.isResponding = false;
+      setSendBtnStopMode(false);
+      elements.sendBtn.disabled = false;
+      scrollToBottom();
+    }
   }
 
   const MAX_ATTACHMENT_BYTES = 15 * 1024 * 1024;
