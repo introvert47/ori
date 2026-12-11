@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;500;700&family=Kalam:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
 
   <style>
     :root {
@@ -432,6 +433,7 @@
       
       <div class="backend-badge" id="backend-status-pill">
         <div><span class="status-dot"></span><span id="current-mode-label">Guest</span></div>
+        <span id="usage-counter" style="font-size:0.72rem; color:var(--text-muted);"></span>
         <span style="cursor: pointer; text-decoration: underline;" onclick="openSettingsModal()">Settings</span>
       </div>
       <button class="brutal-btn box" style="width: 100%; font-size: 0.8rem; padding: 6px;" onclick="clearAllHistory()">Clear All History</button>
@@ -1258,7 +1260,7 @@
             const data = JSON.parse(line.slice(6));
             if (data.text) {
               fullText += data.text;
-              botBubble.innerHTML = marked.parse(fullText);
+              botBubble.innerHTML = renderSafeMarkdown(fullText);
               scrollToBottom();
             }
           }
@@ -1302,7 +1304,60 @@
 
   document.addEventListener('ori-auth-ready', () => {
     loadSessionsFromServer();
+    refreshUsageCounter();
   });
+
+  async function refreshUsageCounter() {
+    const el = document.getElementById('usage-counter');
+    if (!el || !window.oriUid) return;
+    try {
+      const res = await window.oriFetch('/usage');
+      if (!res.ok) return;
+      const data = await res.json();
+      el.textContent = `${data.remaining}/${data.limit} left`;
+      if (data.remaining === 0 && data.resetAt) {
+        showRateLimitBanner(data.resetAt);
+      }
+    } catch {}
+  }
+
+  function getCachedTitle(chatId, fallback) {
+    try {
+      const map = JSON.parse(localStorage.getItem('ori_chat_titles') || '{}');
+      return map[chatId] || fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function setCachedTitle(chatId, title) {
+    try {
+      const map = JSON.parse(localStorage.getItem('ori_chat_titles') || '{}');
+      map[chatId] = title;
+      localStorage.setItem('ori_chat_titles', JSON.stringify(map));
+    } catch {}
+  }
+
+  async function autoTitleChat(sessionId, userMessage, assistantReply) {
+    if (!sessionId || !userMessage) return;
+    try {
+      const res = await window.oriFetch('/chat/title', {
+        method: 'POST',
+        body: JSON.stringify({ userMessage, assistantReply }),
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.title) {
+        setCachedTitle(sessionId, data.title);
+        const s = STATE.sessions.find(x => x.id === sessionId);
+        if (s) {
+          s.title = data.title;
+          if (window.oriIsGuest) saveGuestSessions();
+          renderHistorySidebar();
+        }
+      }
+    } catch {}
+  }
 
   const STARTER_POOL = {
     Plan: [
@@ -1379,7 +1434,7 @@
       const chats = data.chats || [];
       STATE.sessions = chats.slice().reverse().map(c => ({
         id: c.chat_id,
-        title: (c.snippet || 'New chat').slice(0, 32),
+        title: getCachedTitle(c.chat_id, (c.snippet || 'New chat').slice(0, 32)),
         messages: [],
       }));
       renderHistorySidebar();
@@ -1535,10 +1590,11 @@
 
       item.innerHTML = `
         <span class="history-title" title="${escapeHtml(session.title)}">${escapeHtml(session.title)}</span>
-        <button class="history-delete-btn" onclick="deleteSession(event, '${session.id}')" title="Delete chat">
+        <button class="history-delete-btn" title="Delete chat">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
         </button>
       `;
+      item.querySelector('.history-delete-btn').addEventListener('click', (e) => deleteSession(e, session.id));
       elements.historyContainer.appendChild(item);
     });
   }
@@ -1644,6 +1700,7 @@
 
       if (responseText) {
         activeSession.messages.push({ role: 'bot', content: responseText, timestamp: timeStr });
+        const isFirstTurn = activeSession.messages.length === 2;
         if (window.oriIsGuest) {
           saveGuestSessions();
         } else {
@@ -1653,7 +1710,11 @@
           const refreshed = STATE.sessions.find(s => s.id === sessionId);
           if (refreshed) refreshed.messages = sentMessages;
         }
+        if (isFirstTurn && text) {
+          autoTitleChat(activeSession.id, text, responseText);
+        }
       }
+      refreshUsageCounter();
 
     } catch (err) {
       elements.typingIndicator.style.display = 'none';
@@ -1676,7 +1737,7 @@
     const isUser = role === 'user';
     const avatarContent = isUser ? 'ME' : 'ORI';
     
-    const htmlContent = isUser ? escapeHtml(content).replace(/\n/g, '<br>') : marked.parse(content || '');
+    const htmlContent = isUser ? escapeHtml(content).replace(/\n/g, '<br>') : renderSafeMarkdown(content || '');
 
     row.innerHTML = `
       <div class="avatar-badge">${avatarContent}</div>
@@ -1705,6 +1766,11 @@
   function attachMessageActions(bubble) {
     const meta = bubble.closest('.bubble-wrapper').querySelector('.message-actions');
     if (meta) meta.style.display = 'flex';
+  }
+
+  function renderSafeMarkdown(md) {
+    const html = marked.parse(md || '');
+    return window.DOMPurify ? window.DOMPurify.sanitize(html) : escapeHtml(md || '');
   }
 
   function escapeHtml(string) {
@@ -1785,6 +1851,7 @@
         activeSession.messages.push({ role: 'bot', content: responseText, timestamp: timeStr });
         if (window.oriIsGuest) saveGuestSessions();
       }
+      refreshUsageCounter();
     } catch (err) {
       elements.typingIndicator.style.display = 'none';
       if (err.message !== "Rate limited") {
