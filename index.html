@@ -753,30 +753,27 @@
       console.warn("Session exchange failed, using token-only auth:", err);
     }
 
-    if (user.isAnonymous) {
-      finishAuthSetup("Guest");
-      return;
-    }
-
     // If user previously chatted as guest, import local guest chats into their Google account
-    try {
-      const rawGuest = localStorage.getItem("ori_guest_sessions");
-      if (rawGuest) {
-        const guestChats = JSON.parse(rawGuest);
-        if (Array.isArray(guestChats) && guestChats.some(c => Array.isArray(c.messages) && c.messages.length > 0)) {
-          const importRes = await oriFetch("/chats/import", {
-            method: "POST",
-            body: JSON.stringify({ chats: guestChats }),
-          });
-          if (importRes.ok) {
+    if (!user.isAnonymous) {
+      try {
+        const rawGuest = localStorage.getItem("ori_guest_sessions");
+        if (rawGuest) {
+          const guestChats = JSON.parse(rawGuest);
+          if (Array.isArray(guestChats) && guestChats.some(c => Array.isArray(c.messages) && c.messages.length > 0)) {
+            const importRes = await oriFetch("/chats/import", {
+              method: "POST",
+              body: JSON.stringify({ chats: guestChats }),
+            });
+            if (importRes.ok) {
+              localStorage.removeItem("ori_guest_sessions");
+            }
+          } else {
             localStorage.removeItem("ori_guest_sessions");
           }
-        } else {
-          localStorage.removeItem("ori_guest_sessions");
         }
+      } catch (err) {
+        console.warn("Guest chat import failed:", err);
       }
-    } catch (err) {
-      console.warn("Guest chat import failed:", err);
     }
 
     const nameCacheKey = `ori_display_name_${user.uid}`;
