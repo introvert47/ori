@@ -41,26 +41,26 @@
       --font-code: 'JetBrains Mono', monospace;
     }
     [data-theme="dark"] {
-      --bg-paper: #141418;
-      --bg-grid: rgba(255, 255, 255, 0.06);
-      --margin-line: rgba(248, 113, 113, 0.25);
-      --border-dark: #E4E4E7;
+      --bg-paper: #0F1117;
+      --bg-grid: rgba(255, 255, 255, 0.045);
+      --margin-line: rgba(244, 63, 94, 0.25);
+      --border-dark: #3B4254;
       --shadow-color: #000000;
-      --surface-bg: #1E1E24;
-      --surface-alt: #18181D;
-      --text-main: #F4F4F5;
-      --text-muted: #A1A1AA;
-      --header-bg: rgba(20, 20, 24, 0.92);
-      --dock-grad: rgba(20, 20, 24, 1);
-      --accent-primary: #FACC15;
-      --accent-hover: #FDE047;
-      --accent-user-bubble: #2E2A14;
-      --accent-bot-bubble: #1E1E24;
-      --hl-yellow: #713F12;
-      --hl-blue: #1E3A5F;
-      --hl-pink: #500724;
-      --hl-green: #14532D;
-      --hl-red: #7F1D1D;
+      --surface-bg: #181B24;
+      --surface-alt: #13161E;
+      --text-main: #F3F4F6;
+      --text-muted: #9CA3AF;
+      --header-bg: rgba(15, 17, 23, 0.92);
+      --dock-grad: rgba(15, 17, 23, 1);
+      --accent-primary: #FFE600;
+      --accent-hover: #FFF066;
+      --accent-user-bubble: #1E293B;
+      --accent-bot-bubble: #181B24;
+      --hl-yellow: #FFE600;
+      --hl-blue: #7DD3FC;
+      --hl-pink: #F9A8D4;
+      --hl-green: #86EFAC;
+      --hl-red: #FCA5A5;
     }
     [data-theme="mint"] {
       --bg-paper: #ECFDF5;
@@ -150,7 +150,7 @@
     .brand-group { display: flex; align-items: center; gap: 12px; cursor: pointer; }
     .brand-logo-box { width: 36px; height: 36px; background: #18181B; color: #FFFFFF; border-radius: 9px; border: 2px solid #000; display: flex; align-items: center; justify-content: center; box-shadow: 2px 2px 0 #000; }
     .brand-name { font-family: var(--font-marker); font-size: 1.85rem; font-weight: 700; letter-spacing: -0.5px; color: var(--text-main); display: flex; align-items: baseline; gap: 6px; }
-    .brand-tag { font-family: var(--font-body); font-size: 0.65rem; font-weight: 800; background: var(--hl-yellow); color: var(--text-main); border: 1.5px solid var(--border-dark); padding: 1px 5px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .brand-tag { font-family: var(--font-body); font-size: 0.65rem; font-weight: 800; background: var(--hl-yellow); color: #121212; border: 1.5px solid var(--border-dark); padding: 1px 5px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
     .nav-links { display: flex; align-items: center; gap: 20px; }
     .show-mobile-only { display: none !important; }
     .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); z-index: 998; transition: opacity 0.2s ease; }
@@ -192,7 +192,8 @@
     .chat-history-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
     .history-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--surface-bg); color: var(--text-main); border: 2px solid var(--border-dark); border-radius: 9px; box-shadow: 2.5px 2.5px 0 var(--shadow-color); cursor: pointer; font-size: 0.88rem; font-weight: 600; transition: all 0.1s; }
     .history-item:hover { transform: translate(-1.5px, -1.5px); box-shadow: 4px 4px 0 var(--shadow-color); background: var(--accent-user-bubble); }
-    .history-item.active { background: var(--hl-yellow); border-color: var(--border-dark); }
+    .history-item.active { background: var(--hl-yellow); color: #121212; border-color: var(--border-dark); }
+    .history-item.active .history-delete-btn { color: #121212; }
     .history-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; margin-right: 8px; }
     .history-delete-btn { opacity: 0.55; background: none; border: none; color: var(--text-main); cursor: pointer; padding: 2px; display: flex; align-items: center; transition: opacity 0.15s, color 0.15s; }
     .history-item:hover .history-delete-btn { opacity: 1; }
@@ -214,13 +215,13 @@
     .prompt-starters { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; width: 100%; max-width: 760px; margin-top: 36px; }
     .prompt-chip { background: var(--surface-bg); border: 2px solid var(--border-dark); border-radius: 12px; box-shadow: 3px 3px 0 var(--shadow-color); padding: 14px 16px; text-align: left; cursor: pointer; transition: all 0.12s ease; display: flex; flex-direction: column; gap: 4px; }
     .prompt-chip:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--shadow-color); background: var(--accent-user-bubble); }
-    .prompt-chip-badge { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: inline-block; width: fit-content; padding: 2px 6px; border: 1.5px solid var(--border-dark); border-radius: 4px; margin-bottom: 4px; color: var(--text-main); }
+    .prompt-chip-badge { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: inline-block; width: fit-content; padding: 2px 6px; border: 1.5px solid var(--border-dark); border-radius: 4px; margin-bottom: 4px; color: #121212; }
     .prompt-chip-text { font-size: 0.92rem; font-weight: 600; color: var(--text-main); line-height: 1.35; }
 
     .message-row { display: flex; gap: 14px; max-width: 820px; width: 100%; margin: 0 auto; animation: slideUp 0.18s ease-out; }
     .message-row.user { flex-direction: row-reverse; }
     .avatar-badge { width: 38px; height: 38px; border: 2px solid var(--border-dark); border-radius: 10px; box-shadow: 2.5px 2.5px 0 var(--shadow-color); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; flex-shrink: 0; background: #FFFFFF; }
-    .message-row.user .avatar-badge { background: var(--hl-yellow); }
+    .message-row.user .avatar-badge { background: var(--hl-yellow); color: #121212; }
     .message-row.bot .avatar-badge { background: #18181B; color: #FFF; }
     .bubble-wrapper { display: flex; flex-direction: column; gap: 6px; max-width: 82%; }
     .message-row.user .bubble-wrapper { align-items: flex-end; }
@@ -524,7 +525,6 @@
         <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Persona</div>
         <select id="persona-select" onchange="setPersona(this.value)" style="width:100%; padding:10px; border:2px solid var(--border-dark); border-radius:10px; background:var(--surface-bg); color:var(--text-main); font-family:var(--font-body); font-weight:700; font-size:0.9rem;">
           <option value="default">Default (Ori — Friend)</option>
-          <option value="coder">Code Expert</option>
           <option value="writer">Creative Writer</option>
           <option value="concise">Concise &amp; Direct</option>
         </select>
@@ -777,23 +777,35 @@
       console.warn("Guest chat import failed:", err);
     }
 
-    let displayName = null;
+    const nameCacheKey = `ori_display_name_${user.uid}`;
+    let displayName = localStorage.getItem(nameCacheKey) || null;
+    let profileChecked = false;
     try {
       const res = await oriFetch("/profile");
       if (res.ok) {
+        profileChecked = true;
         const data = await res.json();
-        displayName = data.displayName;
+        if (data.displayName) {
+          displayName = data.displayName;
+          localStorage.setItem(nameCacheKey, displayName);
+        } else if (displayName) {
+          // Restore cached name to backend if DB row didn't have it yet
+          await oriFetch("/profile", {
+            method: "POST",
+            body: JSON.stringify({ displayName }),
+          }).catch(() => {});
+        }
       }
     } catch (err) {
       console.error("profile check failed", err);
     }
 
-    if (!displayName) {
+    if (!displayName && profileChecked) {
       document.getElementById("name-gate").style.display = "flex";
       return; 
     }
 
-    finishAuthSetup(displayName);
+    finishAuthSetup(displayName || "Friend");
   });
 
   function finishAuthSetup(displayName) {
@@ -848,6 +860,9 @@
       }
       
       const data = await res.json();
+      if (auth.currentUser) {
+        localStorage.setItem(`ori_display_name_${auth.currentUser.uid}`, data.displayName);
+      }
       document.getElementById("name-gate").style.display = "none";
       finishAuthSetup(data.displayName);
     } catch (err) {
@@ -1029,7 +1044,8 @@
   // THEME & PERSONA LOGIC
   // ============================================================
   window.setPersona = (persona) => {
-    STATE.persona = persona || 'default';
+    const valid = ['default', 'writer', 'concise'];
+    STATE.persona = valid.includes(persona) ? persona : 'default';
     localStorage.setItem('ori_persona', STATE.persona);
     const sel = document.getElementById('persona-select');
     if (sel) sel.value = STATE.persona;
