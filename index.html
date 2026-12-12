@@ -321,6 +321,26 @@
   </div>
 </div>
 
+<!-- DELETE ACCOUNT MODAL -->
+<div class="modal-overlay" id="delete-account-modal" style="z-index: 500;">
+  <div class="modal-box" style="max-width: 400px; text-align:center;">
+    <div class="modal-header">
+      <div class="modal-title"><span>⚠️</span> Delete Account</div>
+      <button class="modal-close-btn" onclick="document.getElementById('delete-account-modal').classList.remove('open')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:0.95rem; line-height:1.5; color:var(--text-main);">
+        Are you sure you want to delete your account?<br><br>
+        This will <strong>permanently delete</strong> all your chats, memories, and data. This action cannot be undone.
+      </p>
+    </div>
+    <div class="modal-footer" style="justify-content:center; gap:10px;">
+      <button class="brutal-btn box" onclick="document.getElementById('delete-account-modal').classList.remove('open')">Cancel</button>
+      <button class="brutal-btn box primary" style="background:var(--hl-red); color:#121212;" onclick="confirmDeleteAccount()">Yes, Delete Everything</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="auth-gate" style="display:none; z-index:300;">
   <div class="modal-box" style="max-width: 360px; text-align:center;">
     <div class="modal-body" style="padding-top: 28px;">
@@ -351,7 +371,8 @@
     </div>
     <div class="modal-body">
       <p style="font-size:0.95rem; line-height:1.5; color:#333;">
-        Guest mode gives you <strong>10 messages</strong> every 5 hours.<br><br>
+        Guest mode gives you <strong>15 messages</strong> every 5 hours.<br><br>
+        <strong>Note:</strong> Guest accounts and their chats are automatically deleted after 24 hours to keep the app clean.<br><br>
         To keep your chat history, memory, and get <strong>40 messages</strong>, sign in with Google.
       </p>
     </div>
@@ -522,6 +543,15 @@
         <button id="settings-google-btn" class="brutal-btn box primary" style="display:none; width:100%;" onclick="closeSettingsModal(); handleAuthClick('google');">Sign in with Google</button>
       </div>
       
+      <!-- NAME CHANGE -->
+      <div class="form-group">
+        <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Your Name</div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="settings-name-input" style="flex:1; padding:10px; border:2px solid var(--border-dark); border-radius:10px; background:var(--surface-bg); color:var(--text-main); font-family:var(--font-body); font-weight:700; font-size:0.9rem;" maxlength="30" placeholder="What to call you...">
+          <button class="brutal-btn box primary" onclick="saveSettingsName()">Save</button>
+        </div>
+      </div>
+
       <!-- PERSONA SELECTOR -->
       <div class="form-group">
         <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Persona</div>
@@ -600,6 +630,7 @@
           <li>Delete individual chats from the sidebar.</li>
           <li>Delete your entire account (which permanently removes all your messages, memory, and usage data from our database).</li>
         </ul>
+        <strong>Note:</strong> Guest accounts and their chats are automatically deleted 24 hours after their last activity.
       </p>
 
       <p><strong>7. Contact & Contributions</strong><br>Ori is an independent, open project built by Hamza. If you find a bug or want to contribute, you can email us at: <a href="mailto:hn3156359@gmail.com">hn3156359@gmail.com</a>.</p>
@@ -754,7 +785,6 @@
       console.warn("Session exchange failed, using token-only auth:", err);
     }
 
-    // If user previously chatted as guest, import local guest chats into their Google account
     if (!user.isAnonymous) {
       try {
         const rawGuest = localStorage.getItem("ori_guest_sessions");
@@ -788,12 +818,6 @@
         if (data.displayName) {
           displayName = data.displayName;
           localStorage.setItem(nameCacheKey, displayName);
-        } else if (displayName) {
-          // Restore cached name to backend if DB row didn't have it yet
-          await oriFetch("/profile", {
-            method: "POST",
-            body: JSON.stringify({ displayName }),
-          }).catch(() => {});
         }
       }
     } catch (err) {
@@ -805,16 +829,16 @@
       return; 
     }
 
-    finishAuthSetup(displayName || "Friend");
+    checkPrivacyAndStart(displayName || "Friend");
   });
 
-  function finishAuthSetup(displayName) {
+  function checkPrivacyAndStart(displayName) {
     const modeLabel = document.getElementById("current-mode-label");
     if (modeLabel) modeLabel.textContent = window.oriIsGuest ? "Guest" : (displayName || "Signed in");
 
     if (!localStorage.getItem("ori_seen_terms")) {
       window.oriAuthReady = false;
-      setTimeout(() => { openPrivacyModal(); }, 400);
+      document.getElementById('privacy-modal').classList.add('open');
     } else {
       window.oriAuthReady = true;
       document.dispatchEvent(new CustomEvent("ori-auth-ready"));
@@ -864,7 +888,7 @@
         localStorage.setItem(`ori_display_name_${auth.currentUser.uid}`, data.displayName);
       }
       document.getElementById("name-gate").style.display = "none";
-      finishAuthSetup(data.displayName);
+      checkPrivacyAndStart(data.displayName);
     } catch (err) {
       console.error("Connection failed:", err);
       errorEl.textContent = "Network error — check your connection.";
@@ -876,8 +900,12 @@
     location.reload();
   };
 
-  window.oriDeleteAccount = async () => {
-    if (!confirm("Delete your account and all chats? This can't be undone.")) return;
+  window.oriDeleteAccount = () => {
+    document.getElementById('delete-account-modal').classList.add('open');
+  };
+
+  window.confirmDeleteAccount = async () => {
+    document.getElementById('delete-account-modal').classList.remove('open');
     try {
       await oriFetch("/account", { method: "DELETE" });
       await deleteUser(auth.currentUser);
@@ -1132,6 +1160,42 @@
     });
   };
   setTheme(localStorage.getItem('ori_theme') || 'paper');
+
+  window.openSettingsModal = () => {
+    const nameInput = document.getElementById('settings-name-input');
+    if (nameInput && auth.currentUser) {
+      nameInput.value = localStorage.getItem(`ori_display_name_${auth.currentUser.uid}`) || '';
+    }
+    elements.settingsModal.classList.add('open');
+  };
+
+  window.saveSettingsName = async () => {
+    const input = document.getElementById('settings-name-input');
+    const raw = input.value;
+    const clean = (raw || "").trim().replace(/[\x00-\x1F\x7F<>`$]/g, "");
+    if (clean.length < 1 || clean.length > 30) {
+      showToast("Enter 1-30 characters.", "error");
+      return;
+    }
+    try {
+      const res = await window.oriFetch("/profile", {
+        method: "POST",
+        body: JSON.stringify({ displayName: clean }),
+      });
+      if (!res.ok) {
+        showToast("Failed to update name.", "error");
+        return;
+      }
+      const data = await res.json();
+      if (auth.currentUser) {
+        localStorage.setItem(`ori_display_name_${auth.currentUser.uid}`, data.displayName);
+      }
+      document.getElementById('current-mode-label').textContent = data.displayName;
+      showToast("Name updated!", "success");
+    } catch (err) {
+      showToast("Network error.", "error");
+    }
+  };
 
   // ============================================================
   // MEMORY BANK LOGIC
@@ -1879,9 +1943,13 @@
     try {
       const responseText = await sendToBackend({ message: userText, attachments: [] });
       elements.typingIndicator.style.display = 'none';
-      if (responseText && activeSession) {
+      if (responseText) {
         activeSession.messages.push({ role: 'bot', content: responseText, timestamp: timeStr });
-        if (window.oriIsGuest) saveGuestSessions();
+        if (window.oriIsGuest) {
+          saveGuestSessions();
+        } else {
+          await loadSessionsFromServer();
+        }
       }
       refreshUsageCounter();
     } catch (err) {
@@ -1892,7 +1960,6 @@
     } finally {
       STATE.isResponding = false;
       setSendBtnStopMode(false);
-      elements.sendBtn.disabled = false;
       scrollToBottom();
     }
   }
@@ -1936,12 +2003,8 @@
     chip.innerHTML = `
       ${preview}
       <span>${escapeHtml(attachment.name)}</span>
+      <span class="attachment-chip-remove" onclick="removeAttachment('${escapeHtml(attachment.name)}', this)">&times;</span>
     `;
-    const removeBtn = document.createElement('span');
-    removeBtn.className = 'attachment-chip-remove';
-    removeBtn.innerHTML = '&times;';
-    removeBtn.addEventListener('click', () => removeAttachment(attachment.name, removeBtn));
-    chip.appendChild(removeBtn);
     elements.attachmentsTray.appendChild(chip);
   }
 
@@ -1979,7 +2042,7 @@
     };
     STATE.speechRecognition.onend = () => {
       STATE.isListening = false;
-      elements.micBtn.style.background = '#FFFFFF';
+      elements.micBtn.style.background = 'var(--surface-bg)';
       elements.micText.textContent = 'Voice';
     };
   }
@@ -2021,7 +2084,6 @@
     }
   }
 
-  function openSettingsModal() { elements.settingsModal.classList.add('open'); }
   function closeSettingsModal() { elements.settingsModal.classList.remove('open'); }
   function openPrivacyModal() { document.getElementById('privacy-modal').classList.add('open'); }
   function closePrivacyModal() { document.getElementById('privacy-modal').classList.remove('open'); }
