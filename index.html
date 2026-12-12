@@ -522,6 +522,15 @@
         <button id="settings-google-btn" class="brutal-btn box primary" style="display:none; width:100%;" onclick="closeSettingsModal(); handleAuthClick('google');">Sign in with Google</button>
       </div>
       
+      <!-- DISPLAY NAME -->
+      <div class="form-group">
+        <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">What Ori Calls You</div>
+        <div style="display:flex; gap:8px;">
+          <input id="settings-name-input" type="text" maxlength="30" placeholder="Your name" style="flex:1; padding:9px 12px; border:2px solid var(--border-dark); border-radius:10px; background:var(--surface-bg); color:var(--text-main); font-family:var(--font-body); font-weight:600; font-size:0.9rem;">
+          <button type="button" class="brutal-btn box primary" style="padding:9px 14px; font-size:0.85rem;" onclick="updateSettingsDisplayName()">Save</button>
+        </div>
+      </div>
+
       <!-- PERSONA SELECTOR -->
       <div class="form-group">
         <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Persona</div>
@@ -809,10 +818,14 @@
   });
 
   function finishAuthSetup(displayName) {
+    window.oriDisplayName = displayName || "";
     const modeLabel = document.getElementById("current-mode-label");
     if (modeLabel) modeLabel.textContent = window.oriIsGuest ? "Guest" : (displayName || "Signed in");
+    const settingsNameInput = document.getElementById("settings-name-input");
+    if (settingsNameInput && displayName) settingsNameInput.value = displayName;
 
-    if (!localStorage.getItem("ori_seen_terms")) {
+    const termsKey = window.oriUid ? `ori_seen_terms_${window.oriUid}` : "ori_seen_terms";
+    if (!localStorage.getItem(termsKey)) {
       window.oriAuthReady = false;
       setTimeout(() => { openPrivacyModal(); }, 400);
     } else {
@@ -822,12 +835,44 @@
   }
 
   window.acceptPrivacy = () => {
-    localStorage.setItem("ori_seen_terms", "1");
+    const termsKey = window.oriUid ? `ori_seen_terms_${window.oriUid}` : "ori_seen_terms";
+    localStorage.setItem(termsKey, "1");
     document.getElementById('privacy-modal').classList.remove('open');
     window.oriAuthReady = true;
     document.dispatchEvent(new CustomEvent("ori-auth-ready"));
     if (window.innerWidth > 820) {
       document.getElementById('user-textarea').focus();
+    }
+  };
+
+  window.updateSettingsDisplayName = async () => {
+    const input = document.getElementById("settings-name-input");
+    const raw = input ? input.value : "";
+    const clean = (raw || "").trim().replace(/[\x00-\x1F\x7F<>`$]/g, "");
+    if (clean.length < 1 || clean.length > 30) {
+      showToast("Enter 1-30 characters — letters, numbers, or spaces.", "error");
+      return;
+    }
+    try {
+      const res = await oriFetch("/profile", {
+        method: "POST",
+        body: JSON.stringify({ displayName: clean }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        showToast(data.message || "Could not update name.", "error");
+        return;
+      }
+      const data = await res.json();
+      window.oriDisplayName = data.displayName;
+      if (auth.currentUser) {
+        localStorage.setItem(`ori_display_name_${auth.currentUser.uid}`, data.displayName);
+      }
+      const modeLabel = document.getElementById("current-mode-label");
+      if (modeLabel && !window.oriIsGuest) modeLabel.textContent = data.displayName;
+      showToast(`Ori will call you ${data.displayName}!`, "success");
+    } catch {
+      showToast("Network error updating name.", "error");
     }
   };
 
@@ -878,12 +923,19 @@
 
   window.oriDeleteAccount = async () => {
     if (!confirm("Delete your account and all chats? This can't be undone.")) return;
+    const uid = window.oriUid;
     try {
       await oriFetch("/account", { method: "DELETE" });
-      await deleteUser(auth.currentUser);
+      if (auth.currentUser) await deleteUser(auth.currentUser);
     } catch (err) {
       console.error(err);
     }
+    if (uid) {
+      localStorage.removeItem(`ori_seen_terms_${uid}`);
+      localStorage.removeItem(`ori_display_name_${uid}`);
+    }
+    localStorage.removeItem("ori_seen_terms");
+    localStorage.removeItem("ori_guest_sessions");
     location.reload();
   };
 </script>
@@ -2039,7 +2091,11 @@
     }
   }
 
-  function openSettingsModal() { elements.settingsModal.classList.add('open'); }
+  function openSettingsModal() {
+    const settingsNameInput = document.getElementById('settings-name-input');
+    if (settingsNameInput && window.oriDisplayName) settingsNameInput.value = window.oriDisplayName;
+    elements.settingsModal.classList.add('open');
+  }
   function closeSettingsModal() { elements.settingsModal.classList.remove('open'); }
   function openPrivacyModal() { document.getElementById('privacy-modal').classList.add('open'); }
   function closePrivacyModal() { document.getElementById('privacy-modal').classList.remove('open'); }
