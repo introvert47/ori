@@ -2,7 +2,7 @@
 
 A Neo-Brutalist daily AI companion that remembers, adapts, and has opinions — built by **Hamza Nasir**.
 
-**Live App:** [ori-002.vercel.app](ori-002.vercel.app)
+**Live App:** [ori-002.vercel.app](https://ori-002.vercel.app/)
 
 ---
 
