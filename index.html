@@ -1163,8 +1163,8 @@
 
   window.openSettingsModal = () => {
     const nameInput = document.getElementById('settings-name-input');
-    if (nameInput && auth.currentUser) {
-      nameInput.value = localStorage.getItem(`ori_display_name_${auth.currentUser.uid}`) || '';
+    if (nameInput && window.oriUid) {
+      nameInput.value = localStorage.getItem(`ori_display_name_${window.oriUid}`) || '';
     }
     elements.settingsModal.classList.add('open');
   };
@@ -1187,8 +1187,8 @@
         return;
       }
       const data = await res.json();
-      if (auth.currentUser) {
-        localStorage.setItem(`ori_display_name_${auth.currentUser.uid}`, data.displayName);
+      if (window.oriUid) {
+        localStorage.setItem(`ori_display_name_${window.oriUid}`, data.displayName);
       }
       document.getElementById('current-mode-label').textContent = data.displayName;
       showToast("Name updated!", "success");
