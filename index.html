@@ -230,6 +230,13 @@
     .message-row.user .message-bubble { background: var(--accent-user-bubble); border-radius: 16px 4px 16px 16px; font-weight: 500; }
     .message-row.bot .message-bubble { background: var(--accent-bot-bubble); border-radius: 4px 16px 16px 16px; }
     .message-meta { display: flex; align-items: center; gap: 10px; font-size: 0.76rem; color: var(--text-muted); font-weight: 600; padding: 0 4px; }
+    .sources-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .sources-label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); }
+    .source-card { display: flex; flex-direction: column; gap: 2px; padding: 8px 11px; background: var(--surface-bg); border: 2px solid var(--border-dark); border-radius: 10px; box-shadow: 2px 2px 0 var(--shadow-color); text-decoration: none; color: var(--text-main); transition: transform 0.1s; }
+    .source-card:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--shadow-color); background: var(--accent-user-bubble); }
+    .source-domain { font-size: 0.7rem; font-family: var(--font-code); color: var(--text-muted); }
+    .source-title { font-size: 0.84rem; font-weight: 700; color: #3B82F6; }
+    .source-snippet { font-size: 0.76rem; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .message-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .action-icon-btn { background: var(--surface-bg); border: 1.5px solid var(--border-dark); border-radius: 6px; box-shadow: 1.5px 1.5px 0 var(--shadow-color); padding: 4px 8px; cursor: pointer; font-size: 0.78rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; color: var(--text-main); transition: all 0.1s; }
     .action-icon-btn:hover { background: var(--accent-user-bubble); transform: translate(-1px, -1px); box-shadow: 2.5px 2.5px 0 var(--shadow-color); }
@@ -1287,7 +1294,7 @@
     }
 
     // Time-sensitive facts: current roles, news, scores, prices, weather, today's events, live status
-    if (/\b(current|currently|latest|newest|breaking|news|headlines|today'?s?|tonight|yesterday|right now|live status|is .+ down|weather|forecast|temperature|rain|score|scores|who won|match result|standings|points table|price|stock|stocks|share price|bitcoin|btc|eth|crypto|gold rate|dollar rate|exchange rate|usd to|pkr to|prime minister|president|ceo of|governor of|king of|release date|election|schedule)\b/i.test(lower)) {
+    if (/\b(current|currently|latest|newest|breaking|news|headlines|today'?s?|tonight|yesterday|right now|live status|is .+ down|weather|forecast|temperature|rain|score|scores|who won|match result|standings|points table|price|stock|stocks|share price|bitcoin|btc|eth|crypto|gold rate|dollar rate|exchange rate|usd to|pkr to|prime minister|pm|president|ceo of|governor of|king of|release date|election|schedule)\b/i.test(lower)) {
       return true;
     }
     if (/\b(aaj ka|aaj ki|taaza|khabar|mausam|kitna rate|kya rate)\b/i.test(lower)) {
@@ -1340,6 +1347,7 @@
       
       const botBubble = appendMessageBubble('bot', '', '', true);
       let fullText = '';
+      let streamSources = [];
       
       while (true) {
         const { done, value } = await reader.read();
@@ -1357,6 +1365,9 @@
               botBubble.innerHTML = renderSafeMarkdown(fullText);
               scrollToBottom();
             }
+            if (Array.isArray(data.sources) && data.sources.length > 0) {
+              streamSources = data.sources;
+            }
           }
         }
       }
@@ -1364,6 +1375,10 @@
       if (!fullText.trim() || fullText.trim().length <= 1) {
         botBubble.closest('.message-row').remove();
         throw new Error("Ori didn't say anything. Please try again.");
+      }
+
+      if (streamSources.length > 0) {
+        renderMessageSources(botBubble, streamSources);
       }
       
       attachMessageActions(botBubble);
@@ -1823,6 +1838,37 @@
     return bubble;
   }
 
+  function renderMessageSources(bubble, sources) {
+    const wrapper = bubble.closest('.bubble-wrapper');
+    if (!wrapper || !Array.isArray(sources) || sources.length === 0) return;
+    const valid = sources.filter(s => s && typeof s.url === 'string' && /^https?:\/\//i.test(s.url));
+    if (valid.length === 0) return;
+    const container = document.createElement('div');
+    container.className = 'sources-list';
+    const label = document.createElement('div');
+    label.className = 'sources-label';
+    label.textContent = 'Sources';
+    container.appendChild(label);
+    valid.forEach(s => {
+      let host = '';
+      try { host = new URL(s.url).hostname; } catch {}
+      const a = document.createElement('a');
+      a.className = 'source-card';
+      a.href = s.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.innerHTML = `
+        <span class="source-domain">${escapeHtml(host)}</span>
+        <span class="source-title">${escapeHtml(s.title || s.url)}</span>
+        ${s.snippet ? `<span class="source-snippet">${escapeHtml(s.snippet)}</span>` : ''}
+      `;
+      container.appendChild(a);
+    });
+    const meta = wrapper.querySelector('.message-meta');
+    if (meta) wrapper.insertBefore(container, meta);
+    else wrapper.appendChild(container);
+  }
+
   function attachMessageActions(bubble) {
     const meta = bubble.closest('.bubble-wrapper').querySelector('.message-actions');
     if (meta) meta.style.display = 'flex';
@@ -2061,4 +2107,4 @@
   }
 </script>
 </body>
-</html>
+</html>s
