@@ -205,7 +205,7 @@
     .chat-search-input::placeholder { color: var(--text-muted); }
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #22C55E; border: 1px solid #000; display: inline-block; margin-right: 6px; }
     .chat-main-area { flex: 1; display: flex; flex-direction: column; height: 100%; position: relative; overflow: hidden; }
-    .messages-viewport { flex: 1; overflow-y: auto; padding: 24px 24px 260px 64px; scroll-behavior: smooth; display: flex; flex-direction: column; gap: 20px; }
+    .messages-viewport { flex: 1; overflow-y: auto; padding: 24px 24px 260px 64px; display: flex; flex-direction: column; gap: 20px; }
     
     .hero-welcome { max-width: 780px; margin: 20px auto 40px auto; text-align: center; display: flex; flex-direction: column; align-items: center; animation: fadeIn 0.3s ease; }
     .hero-title-container { position: relative; display: inline-block; margin-bottom: 8px; }
@@ -224,7 +224,7 @@
     .avatar-badge { width: 38px; height: 38px; border: 2px solid var(--border-dark); border-radius: 10px; box-shadow: 2.5px 2.5px 0 var(--shadow-color); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; flex-shrink: 0; background: #FFFFFF; }
     .message-row.user .avatar-badge { background: var(--hl-yellow); color: #121212; }
     .message-row.bot .avatar-badge { background: #18181B; color: #FFF; }
-    .bubble-wrapper { display: flex; flex-direction: column; gap: 6px; max-width: 82%; }
+    .bubble-wrapper { display: flex; flex-direction: column; gap: 6px; max-width: 82%; min-width: 0; }
     .message-row.user .bubble-wrapper { align-items: flex-end; }
     .message-bubble { padding: 14px 18px; border: 2.5px solid var(--border-dark); border-radius: 14px; box-shadow: 3.5px 3.5px 0 var(--shadow-color); font-size: 0.98rem; line-height: 1.6; color: var(--text-main); position: relative; word-break: break-word; }
     .message-row.user .message-bubble { background: var(--accent-user-bubble); border-radius: 16px 4px 16px 16px; font-weight: 500; }
@@ -242,6 +242,28 @@
     .copy-code-btn:hover { background: #52525B; }
     .message-bubble ul, .message-bubble ol { margin-left: 20px; margin-top: 6px; margin-bottom: 6px; }
     .message-bubble p + p { margin-top: 8px; }
+
+    /* Markdown content inside bubbles */
+    .message-bubble { max-width: 100%; }
+    .message-bubble h1, .message-bubble h2, .message-bubble h3, .message-bubble h4 { margin: 14px 0 6px; line-height: 1.3; font-weight: 700; }
+    .message-bubble h1 { font-size: 1.25rem; }
+    .message-bubble h2 { font-size: 1.15rem; }
+    .message-bubble h3 { font-size: 1.05rem; }
+    .message-bubble h4 { font-size: 1rem; }
+    .message-bubble > :first-child { margin-top: 0; }
+    .message-bubble li { margin: 2px 0; }
+    .message-bubble blockquote { margin: 8px 0; padding: 4px 12px; border-left: 4px solid var(--border-dark); color: var(--text-muted); }
+    .message-bubble hr { border: none; border-top: 2px dashed rgba(128, 128, 128, 0.4); margin: 12px 0; }
+    .message-bubble a { color: #2563EB; text-decoration: underline; text-underline-offset: 2px; }
+    .message-bubble sup, .message-bubble sub { line-height: 0; }
+
+    /* Tables: scroll sideways instead of squeezing words into pieces */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; margin: 10px 0; border: 2px solid var(--border-dark); border-radius: 10px; background: var(--surface-bg); }
+    .table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.55; }
+    .table-wrap th, .table-wrap td { padding: 8px 12px; min-width: 110px; vertical-align: top; text-align: start; border-bottom: 1px solid rgba(128, 128, 128, 0.3); border-inline-end: 1px solid rgba(128, 128, 128, 0.2); word-break: normal; overflow-wrap: break-word; }
+    .table-wrap th { background: var(--accent-user-bubble); font-weight: 700; color: var(--text-main); }
+    .table-wrap tr:last-child td { border-bottom: none; }
+    .table-wrap th:last-child, .table-wrap td:last-child { border-inline-end: none; }
 
     .typing-indicator { display: inline-flex; align-items: center; gap: 6px; padding: 12px 18px; }
     .typing-dot { width: 8px; height: 8px; background: var(--text-main); border-radius: 50%; animation: bounce 1.2s infinite ease-in-out; }
@@ -298,7 +320,7 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #D1D5DB; border: 1.5px solid #121212; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #9CA3AF; }
-    .modal-box { max-width: min(360px, 92vw) !important; width: 92vw; max-height: 88vh; overflow-y: auto; }
+    .modal-box { max-width: min(360px, 92vw); width: 92vw; max-height: 88vh; overflow-y: auto; }
     #admin-modal .modal-box { max-width: 680px !important; width: 95vw; }
   </style>
 </head>
@@ -757,7 +779,14 @@
     if (settingsBtn) settingsBtn.style.display = blockStyle;
 
     try {
-      const session = await exchangeTokenForSession();
+      let session;
+      try {
+        session = await exchangeTokenForSession();
+      } catch (firstErr) {
+        // One quick retry: a failed exchange used to leave a stale cookie in charge.
+        await new Promise((r) => setTimeout(r, 700));
+        session = await exchangeTokenForSession();
+      }
       window.oriUid = session.uid;
     } catch (err) {
       console.warn("Session exchange failed, using token-only auth:", err);
@@ -917,18 +946,35 @@
   };
 
   window.oriSignOut = async () => {
-    await signOut(auth);
+    // Drop the server-side session first so the old account's cookie can't linger.
+    try { await oriFetch("/auth/logout", { method: "POST" }); } catch (err) { console.warn("Logout cleanup failed:", err); }
+    try { localStorage.removeItem("ori_guest_sessions"); } catch {}
+    try { await signOut(auth); } catch (err) { console.error(err); }
     location.reload();
   };
 
   window.oriDeleteAccount = async () => {
     if (!confirm("Delete your account and all chats? This can't be undone.")) return;
     const uid = window.oriUid;
+    let serverOk = true;
     try {
-      await oriFetch("/account", { method: "DELETE" });
-      if (auth.currentUser) await deleteUser(auth.currentUser);
+      const r = await oriFetch("/account", { method: "DELETE" });
+      serverOk = r.ok;
     } catch (err) {
       console.error(err);
+      serverOk = false;
+    }
+    if (!serverOk) {
+      alert("Couldn't delete your account right now. Please check your connection and try again.");
+      return;
+    }
+    let loginRemoved = true;
+    try {
+      if (auth.currentUser) await deleteUser(auth.currentUser);
+    } catch (err) {
+      loginRemoved = false;
+      console.error(err);
+      try { await signOut(auth); } catch {}
     }
     if (uid) {
       localStorage.removeItem(`ori_seen_terms_${uid}`);
@@ -936,6 +982,9 @@
     }
     localStorage.removeItem("ori_seen_terms");
     localStorage.removeItem("ori_guest_sessions");
+    if (!loginRemoved) {
+      alert("Your chats and memory were deleted. For security, your sign-in itself couldn't be removed automatically. Sign in again and delete once more if you want it gone completely.");
+    }
     location.reload();
   };
 </script>
@@ -1332,20 +1381,54 @@
     rateLimitInterval = setInterval(update, 30000);
   }
 
-  async function sendToBackend({ message, attachments }) {
+  function toFriendlyError(err) {
+    const m = String((err && err.message) || '');
+    if (err && err.name === 'TypeError' && /fetch|network|load failed/i.test(m)) {
+      return new Error("Couldn't reach Ori's server. Check your connection and try again.");
+    }
+    return err;
+  }
+
+  async function sendToBackend({ message, attachments, regenerate = false }) {
     if (!window.oriAuthReady || !window.oriUid) {
       showToast("Still signing you in — try again in a second.", 'error');
       return;
     }
 
+    let botBubble = null;
+    let fullText = '';
+    let renderTimer = null;
+    let lastRender = 0;
+
+    // Re-parsing markdown on every tiny chunk made long replies lag; render at most every ~60ms.
+    const renderNow = () => {
+      renderTimer = null;
+      lastRender = performance.now();
+      if (!botBubble) return;
+      botBubble.innerHTML = renderSafeMarkdown(fullText);
+      scrollToBottom();
+    };
+    const scheduleRender = () => {
+      if (renderTimer) return;
+      renderTimer = setTimeout(renderNow, Math.max(0, 60 - (performance.now() - lastRender)));
+    };
+    const finishRender = () => {
+      if (renderTimer) { clearTimeout(renderTimer); renderTimer = null; }
+      renderNow();
+    };
+
     try {
       const activeSession = getCurrentSession();
       STATE.abortController = new AbortController();
+      let tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
       const payload = {
         chatId: STATE.currentSessionId || "pending",
         message,
         thinking: false,
         persona: STATE.persona,
+        tz,
+        regenerate: !!regenerate,
         attachments: (attachments || []).map(a => ({ mimeType: a.type, data: a.base64 })),
       };
       if (window.oriIsGuest && activeSession) {
@@ -1367,8 +1450,8 @@
       }
 
       if (res.status === 429) {
-        const data = await res.json();
-        showRateLimitBanner(data.resetAt);
+        const data = await res.json().catch(() => ({}));
+        if (data.resetAt) showRateLimitBanner(data.resetAt);
         throw new Error("Rate limited");
       }
       if (!res.ok) {
@@ -1379,51 +1462,68 @@
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
-      
-      const botBubble = appendMessageBubble('bot', '', '', true);
-      let fullText = '';
-      
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n\n');
-        buffer = lines.pop(); 
+      let interrupted = false;
+      let serverError = null;
 
-        for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            const data = JSON.parse(line.slice(6));
-            if (data.text) {
-              fullText += data.text;
-              botBubble.innerHTML = renderSafeMarkdown(fullText);
-              scrollToBottom();
+      const handleEvent = (rawEvent) => {
+        for (const line of rawEvent.split('\n')) {
+          if (!line.startsWith('data:')) continue;
+          let data;
+          try { data = JSON.parse(line.slice(5).trim()); } catch { continue; }
+          if (data.error) { serverError = data.error; continue; }
+          if (data.text) {
+            if (!botBubble) {
+              // First words arrived: swap the "thinking" indicator for the real bubble.
+              elements.typingIndicator.style.display = 'none';
+              botBubble = appendMessageBubble('bot', '', '', true);
             }
+            fullText += data.text;
+            scheduleRender();
           }
         }
+      };
+
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const events = buffer.split('\n\n');
+          buffer = events.pop();
+          for (const ev of events) handleEvent(ev);
+        }
+        buffer += decoder.decode();
+        if (buffer.trim()) handleEvent(buffer);
+      } catch (readErr) {
+        if (readErr.name === 'AbortError') throw readErr;
+        if (!fullText.trim()) throw readErr;
+        interrupted = true; // keep what we already received
       }
-      
+      finishRender();
+
+      if (serverError && !fullText.trim()) throw new Error(serverError);
       if (!fullText.trim() || fullText.trim().length <= 1) {
-        botBubble.closest('.message-row').remove();
+        if (botBubble) botBubble.closest('.message-row').remove();
         throw new Error("Ori didn't say anything. Please try again.");
       }
-      
+      if (interrupted) showToast("Connection dropped — the reply may be cut off.", 'error');
+
       attachMessageActions(botBubble);
       return fullText;
-      
+
     } catch (err) {
+      if (renderTimer) { clearTimeout(renderTimer); renderTimer = null; }
       if (err.name === 'AbortError') {
-        const rows = elements.messagesList.querySelectorAll('.message-row.bot .message-bubble');
-        const lastBubble = rows[rows.length - 1];
-        if (lastBubble && lastBubble.innerText.trim().length > 1) {
-          attachMessageActions(lastBubble);
-          return lastBubble.innerText;
+        if (botBubble && fullText.trim().length > 1) {
+          botBubble.innerHTML = renderSafeMarkdown(fullText);
+          attachMessageActions(botBubble);
+          return fullText;
         }
-        if (lastBubble) lastBubble.closest('.message-row').remove();
+        if (botBubble) botBubble.closest('.message-row').remove();
         return null;
       }
       console.error("Ori backend error:", err);
-      throw err;
+      throw toFriendlyError(err);
     } finally {
       STATE.abortController = null;
     }
@@ -1549,12 +1649,47 @@
     }
   }
 
+  // Refreshes the sidebar list in the background without replacing the session objects
+  // that are in use (so a reply in progress can never be orphaned).
+  async function softRefreshSessions() {
+    if (!window.oriUid || window.oriIsGuest) return;
+    try {
+      const res = await window.oriFetch("/chats");
+      if (!res.ok) return;
+      const data = await res.json();
+      const byId = new Map(STATE.sessions.map(s => [s.id, s]));
+      const merged = (data.chats || []).slice().reverse().map(c => {
+        const existing = byId.get(c.chat_id);
+        if (existing) {
+          if (!existing.title) existing.title = formatChatTitle(c.snippet);
+          return existing;
+        }
+        return { id: c.chat_id, title: formatChatTitle(c.snippet), messages: [] };
+      });
+      const current = getCurrentSession();
+      if (current && !merged.includes(current)) merged.push(current);
+      STATE.sessions = merged;
+      renderHistorySidebar();
+    } catch (err) {
+      console.error('Failed to refresh chat list', err);
+    }
+  }
+
   function getCurrentSession() {
     if (!STATE.currentSessionId) return null;
     return STATE.sessions.find(s => s.id === STATE.currentSessionId) || null;
   }
 
+  function guardBusy() {
+    if (STATE.isResponding) {
+      showToast("Ori is still replying — wait for it to finish or press Stop first.", 'error');
+      return true;
+    }
+    return false;
+  }
+
   function createNewChat() {
+    if (guardBusy()) return;
     STATE.currentSessionId = null;
     elements.messagesList.innerHTML = '';
     elements.heroWelcome.style.display = 'flex';
@@ -1575,6 +1710,7 @@
   }
 
   async function selectSession(sessionId) {
+    if (guardBusy()) return;
     STATE.currentSessionId = sessionId;
     elements.heroWelcome.style.display = 'none';
     elements.messagesList.innerHTML = '';
@@ -1595,6 +1731,7 @@
     try {
       const res = await window.oriFetch(`/messages?chatId=${encodeURIComponent(sessionId)}`);
       const data = await res.json();
+      if (STATE.currentSessionId !== sessionId) return; // user moved on while this was loading
       const messages = (data.messages || []).map(m => ({
         role: m.role === 'assistant' ? 'bot' : 'user',
         content: m.content,
@@ -1616,6 +1753,7 @@
 
   async function deleteSession(e, sessionId) {
     e.stopPropagation();
+    if (guardBusy()) return;
     if (window.oriIsGuest) {
       STATE.sessions = STATE.sessions.filter(s => s.id !== sessionId);
       saveGuestSessions();
@@ -1652,6 +1790,7 @@
   }
 
   async function clearAllHistory() {
+    if (guardBusy()) return;
     if (!confirm("Clear all conversation history?")) return;
     if (window.oriIsGuest) {
       STATE.sessions = [];
@@ -1758,13 +1897,18 @@
 
     const text = elements.textarea.value.trim();
     if ((!text && STATE.attachments.length === 0) || STATE.isResponding) return;
+    if (rateLimitInterval) {
+      showToast("You've reached your message limit for now. The banner above shows when it resets.", 'error');
+      return;
+    }
 
     STATE.isResponding = true;
     setSendBtnStopMode(true);
     elements.heroWelcome.style.display = 'none';
-    
+
     const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
+    let createdSession = false;
     if (!STATE.currentSessionId) {
       const newSession = {
         id: 'session_' + Date.now(),
@@ -1773,6 +1917,7 @@
       };
       STATE.sessions.push(newSession);
       STATE.currentSessionId = newSession.id;
+      createdSession = true;
     }
 
     const activeSession = getCurrentSession();
@@ -1783,7 +1928,7 @@
       userDisplayContent = (text ? text + '\n\n' : '') + fileBadges;
     }
 
-    appendMessageBubble('user', userDisplayContent, timeStr, true);
+    const userBubble = appendMessageBubble('user', userDisplayContent, timeStr, true);
     activeSession.messages.push({ role: 'user', content: userDisplayContent, timestamp: timeStr });
     renderHistorySidebar();
 
@@ -1809,24 +1954,36 @@
         if (window.oriIsGuest) {
           saveGuestSessions();
         } else {
-          const sentMessages = activeSession.messages;
-          const sessionId = STATE.currentSessionId;
-          await loadSessionsFromServer();
-          const refreshed = STATE.sessions.find(s => s.id === sessionId);
-          if (refreshed) refreshed.messages = sentMessages;
+          softRefreshSessions(); // background; never blocks the Send button
         }
       }
       refreshUsageCounter();
 
     } catch (err) {
       elements.typingIndicator.style.display = 'none';
-      if (err.message !== "Rate limited") {
+      if (err.message === "Rate limited") {
+        // Nothing was sent, so take the message back and let the user re-send after the reset.
+        const row = userBubble ? userBubble.closest('.message-row') : null;
+        if (row) row.remove();
+        activeSession.messages.pop();
+        if (createdSession && activeSession.messages.length === 0) {
+          STATE.sessions = STATE.sessions.filter(s => s !== activeSession);
+          STATE.currentSessionId = null;
+          elements.heroWelcome.style.display = 'flex';
+        }
+        elements.textarea.value = text;
+        elements.textarea.dispatchEvent(new Event('input'));
+        STATE.attachments = sentAttachments;
+        sentAttachments.forEach(renderAttachmentChip);
+        renderHistorySidebar();
+      } else {
         appendMessageBubble('bot', `⚠️ **Error:** ${err.message}`, timeStr, true);
+        refreshUsageCounter();
       }
     } finally {
       STATE.isResponding = false;
       setSendBtnStopMode(false);
-      elements.sendBtn.disabled = false;
+      elements.sendBtn.disabled = !!rateLimitInterval;
       scrollToBottom();
     }
   }
@@ -1860,7 +2017,7 @@
 
     elements.messagesList.appendChild(row);
     const bubble = row.querySelector('.message-bubble');
-    if (isUser) bubble.innerHTML = `<p>${escapeHtml(content).replace(/\n/g, '<br>')}</p>`;
+    if (isUser) bubble.innerHTML = `<p dir="auto">${escapeHtml(content).replace(/\n/g, '<br>')}</p>`;
     
     return bubble;
   }
@@ -1870,9 +2027,40 @@
     if (meta) meta.style.display = 'flex';
   }
 
+  function ensurePurifyHook() {
+    if (window.__oriPurifyHook || !window.DOMPurify) return;
+    window.__oriPurifyHook = true;
+    window.DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+      if (node.tagName === 'A') {
+        node.setAttribute('target', '_blank');
+        node.setAttribute('rel', 'noopener noreferrer');
+      }
+    });
+  }
+
   function renderSafeMarkdown(md) {
-    const html = marked.parse(md || '');
-    return window.DOMPurify ? window.DOMPurify.sanitize(html) : escapeHtml(md || '');
+    let html;
+    try {
+      html = marked.parse(md || '');
+    } catch (e) {
+      return escapeHtml(md || '');
+    }
+    if (!window.DOMPurify) return escapeHtml(md || '');
+    ensurePurifyHook();
+    const clean = window.DOMPurify.sanitize(html);
+
+    const tpl = document.createElement('template');
+    tpl.innerHTML = clean;
+    // Wide tables scroll sideways inside the bubble instead of squeezing words apart.
+    tpl.content.querySelectorAll('table').forEach((t) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+      t.parentNode.insertBefore(wrap, t);
+      wrap.appendChild(t);
+    });
+    // Let each block pick its own direction so Urdu/Arabic text lays out right-to-left.
+    tpl.content.querySelectorAll('p, li, td, th, h1, h2, h3, h4, h5, h6, blockquote').forEach((el) => el.setAttribute('dir', 'auto'));
+    return tpl.innerHTML;
   }
 
   function escapeHtml(string) {
@@ -1924,21 +2112,49 @@
 
   async function regenerateResponse(btn) {
     if (STATE.isResponding) return;
-    const botRow = btn.closest('.message-row');
-    let prev = botRow ? botRow.previousElementSibling : null;
-    while (prev && !prev.classList.contains('user')) {
-      prev = prev.previousElementSibling;
+    if (rateLimitInterval) {
+      showToast("You've reached your message limit for now. The banner above shows when it resets.", 'error');
+      return;
     }
-    const userText = prev?.querySelector('.message-bubble')?.innerText?.trim();
+    const botRow = btn.closest('.message-row');
+    const allBotRows = elements.messagesList.querySelectorAll('.message-row.bot');
+    if (botRow && allBotRows.length && allBotRows[allBotRows.length - 1] !== botRow) {
+      showToast("You can only regenerate the latest reply.", 'error');
+      return;
+    }
+    const activeSession = getCurrentSession();
+
+    let userText = '';
+    if (activeSession) {
+      for (let i = activeSession.messages.length - 1; i >= 0; i--) {
+        if (activeSession.messages[i].role === 'user') { userText = activeSession.messages[i].content; break; }
+      }
+    }
+    if (!userText) {
+      let prev = botRow ? botRow.previousElementSibling : null;
+      while (prev && !prev.classList.contains('user')) {
+        prev = prev.previousElementSibling;
+      }
+      userText = prev?.querySelector('.message-bubble')?.innerText?.trim() || '';
+    }
     if (!userText) {
       showToast("Could not find the prompt to regenerate.", 'error');
       return;
     }
-    if (botRow) botRow.remove();
-    const activeSession = getCurrentSession();
+
+    let oldBot = null;
     if (activeSession && activeSession.messages.length && activeSession.messages[activeSession.messages.length - 1].role === 'bot') {
-      activeSession.messages.pop();
+      oldBot = activeSession.messages.pop();
     }
+    if (botRow) botRow.remove();
+    // If the new answer fails, put the old one back instead of leaving a hole.
+    const restoreOld = () => {
+      if (!oldBot) return;
+      const b = appendMessageBubble('bot', oldBot.content, oldBot.timestamp || '', false);
+      attachMessageActions(b);
+      if (activeSession) activeSession.messages.push(oldBot);
+      oldBot = null;
+    };
 
     STATE.isResponding = true;
     setSendBtnStopMode(true);
@@ -1947,22 +2163,26 @@
 
     const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     try {
-      const responseText = await sendToBackend({ message: userText, attachments: [] });
+      const responseText = await sendToBackend({ message: userText, attachments: [], regenerate: true });
       elements.typingIndicator.style.display = 'none';
       if (responseText && activeSession) {
         activeSession.messages.push({ role: 'bot', content: responseText, timestamp: timeStr });
         if (window.oriIsGuest) saveGuestSessions();
+      } else if (!responseText) {
+        restoreOld();
       }
       refreshUsageCounter();
     } catch (err) {
       elements.typingIndicator.style.display = 'none';
+      restoreOld();
       if (err.message !== "Rate limited") {
         appendMessageBubble('bot', `⚠️ **Error:** ${err.message}`, timeStr, true);
+        refreshUsageCounter();
       }
     } finally {
       STATE.isResponding = false;
       setSendBtnStopMode(false);
-      elements.sendBtn.disabled = false;
+      elements.sendBtn.disabled = !!rateLimitInterval;
       scrollToBottom();
     }
   }
@@ -2010,13 +2230,13 @@
     const removeBtn = document.createElement('span');
     removeBtn.className = 'attachment-chip-remove';
     removeBtn.innerHTML = '&times;';
-    removeBtn.addEventListener('click', () => removeAttachment(attachment.name, removeBtn));
+    removeBtn.addEventListener('click', () => removeAttachment(attachment, removeBtn));
     chip.appendChild(removeBtn);
     elements.attachmentsTray.appendChild(chip);
   }
 
-  function removeAttachment(fileName, el) {
-    STATE.attachments = STATE.attachments.filter(a => a.name !== fileName);
+  function removeAttachment(target, el) {
+    STATE.attachments = STATE.attachments.filter(a => a !== target);
     el.closest('.attachment-chip').remove();
   }
 
