@@ -680,7 +680,8 @@
       document.getElementById('guest-modal').classList.add('open');
       return;
     }
-    
+
+    document.getElementById('guest-modal')?.classList.remove('open');
     const btn = document.getElementById('btn-google');
     const originalText = btn.innerHTML;
     
@@ -1270,6 +1271,34 @@
     rateLimitInterval = setInterval(update, 30000);
   }
 
+  function needsSearch(message) {
+    if (!message) return false;
+    const text = String(message).trim();
+    if (!text) return false;
+
+    const lower = text.toLowerCase();
+    // Greetings, creative writing, how-to, explanations, planning -> false
+    if (/^(hi+|hello+|hey+|yo+|sup|salam|assalam|good (morning|afternoon|evening|night)|thanks?|thank you|ok+|okay)\b[\s!.,?]*$/i.test(lower)) {
+      return false;
+    }
+    if (/^(explain|describe|define|write (a|me)|create a|tell me a story|make a|how to|how do i|help me plan|plan my)\b/i.test(lower)
+      && !/\b(latest|today|current|news|weather|price|score|live|202[5-9]|203\d)\b/i.test(lower)) {
+      return false;
+    }
+
+    // Time-sensitive facts: current roles, news, scores, prices, weather, today's events, live status
+    if (/\b(current|currently|latest|newest|breaking|news|headlines|today'?s?|tonight|yesterday|right now|live status|is .+ down|weather|forecast|temperature|rain|score|scores|who won|match result|standings|points table|price|stock|stocks|share price|bitcoin|btc|eth|crypto|gold rate|dollar rate|exchange rate|usd to|pkr to|prime minister|president|ceo of|governor of|king of|release date|election|schedule)\b/i.test(lower)) {
+      return true;
+    }
+    if (/\b(aaj ka|aaj ki|taaza|khabar|mausam|kitna rate|kya rate)\b/i.test(lower)) {
+      return true;
+    }
+    if (/\b20(2[5-9]|3[0-9])\b/.test(lower)) {
+      return true;
+    }
+    return false;
+  }
+
   async function sendToBackend({ message, attachments }) {
     if (!window.oriAuthReady || !window.oriUid) {
       showToast("Still signing you in — try again in a second.", 'error');
@@ -1282,7 +1311,7 @@
       const payload = {
         chatId: STATE.currentSessionId || "pending",
         message,
-        thinking: false,
+        search: needsSearch(message),
         persona: STATE.persona,
         attachments: (attachments || []).map(a => ({ mimeType: a.type, data: a.base64 })),
       };
