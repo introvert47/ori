@@ -1905,6 +1905,7 @@
         messages: [],
       }));
       renderHistorySidebar();
+      chats.slice(0, 3).forEach(c => prefetchSession(c.chat_id));
     } catch (err) {
       console.error('Failed to load chat list', err);
     }
@@ -1992,8 +1993,32 @@
       return;
     }
 
+    // Show what we already have instantly (opened before, or just chatted), then refresh quietly.
+    const cached = getCurrentSession();
+    const renderMsgs = (msgs) => {
+      elements.messagesList.innerHTML = '';
+      msgs.forEach(msg => {
+        const bubble = appendMessageBubble(msg.role, msg.content, msg.timestamp || '', false);
+        if (msg.role === 'bot') attachMessageActions(bubble);
+      });
+      scrollToBottom(true);
+    };
+    const sig = (msgs) => msgs.map(m => m.role + '\u0001' + m.content).join('\u0002');
+    const hadCache = !!(cached && cached.messages && cached.messages.length);
+    let loadingEl = null;
+    if (hadCache) {
+      renderMsgs(cached.messages);
+    } else {
+      loadingEl = document.createElement('div');
+      loadingEl.className = 'chat-loading';
+      loadingEl.style.cssText = 'text-align:center; padding:24px; color:var(--text-muted); font-size:0.9rem;';
+      loadingEl.textContent = 'Loading chat…';
+      elements.messagesList.appendChild(loadingEl);
+    }
+
     try {
       const res = await window.oriFetch(`/messages?chatId=${encodeURIComponent(sessionId)}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (STATE.currentSessionId !== sessionId) return; // user moved on while this was loading
       const messages = (data.messages || []).map(m => ({
@@ -2003,16 +2028,31 @@
       }));
 
       const session = getCurrentSession();
+      if (hadCache && session && sig(session.messages) === sig(messages)) return; // nothing changed
+      if (STATE.isResponding && hadCache) return; // don't disturb a reply that is streaming in
       if (session) session.messages = messages;
-
-      messages.forEach(msg => {
-        const bubble = appendMessageBubble(msg.role, msg.content, msg.timestamp, false);
-        if (msg.role === 'bot') attachMessageActions(bubble);
-      });
-      scrollToBottom(true);
+      renderMsgs(messages);
     } catch (err) {
       console.error('Failed to load chat', err);
+      if (loadingEl) { loadingEl.textContent = "Couldn't load this chat. Tap it again to retry."; }
     }
+  }
+
+  // Warm the cache so opening a chat feels instant.
+  function prefetchSession(sessionId) {
+    if (window.oriIsGuest) return;
+    const sess = STATE.sessions.find(x => x.id === sessionId);
+    if (!sess || (sess.messages && sess.messages.length) || sess.__prefetching) return;
+    sess.__prefetching = true;
+    window.oriFetch(`/messages?chatId=${encodeURIComponent(sessionId)}`)
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (data && data.messages && !(sess.messages && sess.messages.length)) {
+          sess.messages = data.messages.map(m => ({ role: m.role === 'assistant' ? 'bot' : 'user', content: m.content, timestamp: '' }));
+        }
+      })
+      .catch(() => {})
+      .finally(() => { sess.__prefetching = false; });
   }
 
   async function renameSession(e, sessionId) {
@@ -2133,6 +2173,8 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
         </button>
       `;
+      item.addEventListener('mouseenter', () => prefetchSession(session.id));
+      item.addEventListener('touchstart', () => prefetchSession(session.id), { passive: true });
       item.querySelector('.history-delete-btn').addEventListener('click', (e) => deleteSession(e, session.id));
       item.querySelector('.history-rename-btn').addEventListener('click', (e) => renameSession(e, session.id));
       elements.historyContainer.appendChild(item);
