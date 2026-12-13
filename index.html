@@ -727,6 +727,12 @@
   window.oriIsGuest = true;
   window.oriAuthReady = false;
 
+  window.hideAuthLoading = () => {
+    const el = document.getElementById("auth-loading");
+    if (el) el.style.display = "none";
+  };
+  setTimeout(() => window.hideAuthLoading(), 10000); // safety: never trap the user on the splash
+
   window.toggleAuthButtons = () => {
     const isChecked = document.getElementById('age-checkbox').checked;
     document.getElementById('btn-google').disabled = !isChecked;
@@ -815,11 +821,12 @@
   };
 
   onAuthStateChanged(auth, async (user) => {
-    document.getElementById("auth-loading").style.display = "none";
     if (!user) {
+      window.hideAuthLoading();
       document.getElementById("auth-gate").style.display = "flex";
       return;
     }
+    // Signed-in: keep the splash up until the account, name and chat list are ready (no guest flash).
 
     window.oriUid = user.uid;
     window.oriIsGuest = user.isAnonymous;
@@ -899,6 +906,7 @@
     }
 
     if (!displayName && profileChecked) {
+      window.hideAuthLoading();
       document.getElementById("name-gate").style.display = "flex";
       return; 
     }
@@ -916,6 +924,7 @@
     const termsKey = window.oriUid ? `ori_seen_terms_${window.oriUid}` : "ori_seen_terms";
     if (!localStorage.getItem(termsKey)) {
       window.oriAuthReady = false;
+      window.hideAuthLoading();
       setTimeout(() => { openPrivacyModal(); }, 400);
     } else {
       window.oriAuthReady = true;
@@ -1789,9 +1798,10 @@
     }
   });
 
-  document.addEventListener('ori-auth-ready', () => {
-    loadSessionsFromServer();
+  document.addEventListener('ori-auth-ready', async () => {
     refreshUsageCounter();
+    try { await loadSessionsFromServer(); } catch (e) {}
+    if (window.hideAuthLoading) window.hideAuthLoading();
   });
 
   async function refreshUsageCounter() {
