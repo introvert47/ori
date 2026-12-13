@@ -344,6 +344,32 @@
     ::-webkit-scrollbar-thumb:hover { background: #9CA3AF; }
     .modal-box { max-width: min(360px, 92vw); width: 92vw; max-height: 88vh; overflow-y: auto; }
     #admin-modal .modal-box { max-width: 680px !important; width: 95vw; }
+    /* ===== Phone performance & smooth scrolling ===== */
+    .modal-overlay { overscroll-behavior: contain; }
+    .modal-box { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; max-height: 88vh; max-height: 88dvh; }
+    .modal-header { position: sticky; top: 0; z-index: 2; }
+    /* One scroller per dialog: the privacy text used to scroll inside a second scroller inside the box */
+    #privacy-modal .modal-body { max-height: none !important; overflow: visible !important; }
+    #privacy-modal .modal-box > * { flex-shrink: 0; }
+    .messages-viewport, .chat-sidebar, #history-container { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .history-item { transition: transform 0.1s, box-shadow 0.1s, background-color 0.1s; }
+    @media (max-width: 820px), (hover: none) {
+      /* Blurring the whole page behind every dialog/header is what makes scrolling stutter on phones */
+      .modal-overlay, .sidebar-backdrop, .app-header { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+      .modal-overlay { background: rgba(0, 0, 0, 0.55); }
+      .app-header { background-color: var(--surface-alt, #fff); }
+      .modal-box { animation: none; box-shadow: 4px 4px 0 var(--shadow-color); }
+      .modal-overlay.open { animation: none; }
+      .message-row { animation-duration: 0.12s; }
+    }
+    @media (hover: none) {
+      /* No sticky "hover jumps" on touch screens */
+      .brutal-btn:hover:not(:disabled), .history-item:hover, .prompt-chip:hover, .action-icon-btn:hover,
+      .toolbar-btn:hover, .send-btn:hover:not(:disabled), #scroll-bottom-btn:hover { transform: none !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body>
@@ -1277,7 +1303,8 @@
           </table>
         </div>
       `;
-      if (!silent || !window.__adminFbLoaded) loadAdminFeedback();
+      window.__adminPolls = (window.__adminPolls || 0) + 1;
+      if (!silent || !window.__adminFbLoaded || window.__adminPolls % 3 === 0) loadAdminFeedback();
     } catch (err) {
       if (!silent) {
         content.innerHTML = `
@@ -1535,14 +1562,16 @@
     }, 4000);
   };
 
+  let scrollTicking = false;
   elements.viewport.addEventListener('scroll', () => {
-    const { scrollTop, scrollHeight, clientHeight } = elements.viewport;
-    if (scrollHeight - scrollTop - clientHeight > 200) {
-      elements.scrollBottomBtn.classList.add('visible');
-    } else {
-      elements.scrollBottomBtn.classList.remove('visible');
-    }
-  });
+    if (scrollTicking) return;
+    scrollTicking = true;
+    requestAnimationFrame(() => {
+      scrollTicking = false;
+      const { scrollTop, scrollHeight, clientHeight } = elements.viewport;
+      elements.scrollBottomBtn.classList.toggle('visible', scrollHeight - scrollTop - clientHeight > 200);
+    });
+  }, { passive: true });
 
   window.scrollToBottom = (force = false) => {
     const { scrollTop, scrollHeight, clientHeight } = elements.viewport;
@@ -1648,7 +1677,7 @@
     };
     const scheduleRender = () => {
       if (renderTimer) return;
-      renderTimer = setTimeout(renderNow, Math.max(0, 60 - (performance.now() - lastRender)));
+      renderTimer = setTimeout(renderNow, Math.max(0, (window.innerWidth <= 820 ? 120 : 60) - (performance.now() - lastRender)));
     };
     const finishRender = () => {
       if (renderTimer) { clearTimeout(renderTimer); renderTimer = null; }
