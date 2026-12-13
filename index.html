@@ -899,9 +899,14 @@
       return;
     }
     // Signed-in: keep the splash up until the account, name and chat list are ready (no guest flash).
+    const splash = document.getElementById("auth-loading");
+    if (splash) splash.style.display = "flex";
 
     window.oriUid = user.uid;
     window.oriIsGuest = user.isAnonymous;
+    // Start the chat list request right away, in parallel with everything else below.
+    const guestImportPending = !user.isAnonymous && !!localStorage.getItem("ori_guest_sessions");
+    window.__chatsPrefetch = (user.isAnonymous || guestImportPending) ? null : oriFetch("/chats").catch(() => null);
     
     document.getElementById("auth-gate").style.display = "none";
 
@@ -917,19 +922,21 @@
     const settingsBtn = document.getElementById('settings-google-btn');
     if (settingsBtn) settingsBtn.style.display = blockStyle;
 
-    try {
-      let session;
+    // The cookie session is only a convenience (every request also carries the token), so don't wait for it.
+    (async () => {
       try {
-        session = await exchangeTokenForSession();
-      } catch (firstErr) {
-        // One quick retry: a failed exchange used to leave a stale cookie in charge.
-        await new Promise((r) => setTimeout(r, 700));
-        session = await exchangeTokenForSession();
+        let session;
+        try {
+          session = await exchangeTokenForSession();
+        } catch (firstErr) {
+          await new Promise((r) => setTimeout(r, 700));
+          session = await exchangeTokenForSession();
+        }
+        window.oriUid = session.uid;
+      } catch (err) {
+        console.warn("Session exchange failed, using token-only auth:", err);
       }
-      window.oriUid = session.uid;
-    } catch (err) {
-      console.warn("Session exchange failed, using token-only auth:", err);
-    }
+    })();
 
     // If user previously chatted as guest, import local guest chats into their Google account
     if (!user.isAnonymous) {
@@ -957,6 +964,22 @@
     const nameCacheKey = `ori_display_name_${user.uid}`;
     let displayName = localStorage.getItem(nameCacheKey) || null;
     let profileChecked = false;
+    if (displayName) {
+      oriFetch("/profile").then(async (r) => {
+        if (!r.ok) return;
+        const d = await r.json();
+        if (d.displayName) {
+          localStorage.setItem(nameCacheKey, d.displayName);
+          window.oriDisplayName = d.displayName;
+          const ml = document.getElementById("current-mode-label");
+          if (ml && !window.oriIsGuest) ml.textContent = d.displayName;
+        } else {
+          oriFetch("/profile", { method: "POST", body: JSON.stringify({ displayName }) }).catch(() => {});
+        }
+      }).catch(() => {});
+      finishAuthSetup(displayName);
+      return;
+    }
     try {
       const res = await oriFetch("/profile");
       if (res.ok) {
@@ -1099,6 +1122,7 @@
     // Drop the server-side session first so the old account's cookie can't linger.
     try { await oriFetch("/auth/logout", { method: "POST" }); } catch (err) { console.warn("Logout cleanup failed:", err); }
     try { localStorage.removeItem("ori_guest_sessions"); } catch {}
+    try { if (window.oriClearLocalCaches) window.oriClearLocalCaches(); } catch {}
     try { await signOut(auth); } catch (err) { console.error(err); }
     try { if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) await window.Capacitor.Plugins.FirebaseAuthentication.signOut(); } catch {}
     location.reload();
@@ -1141,6 +1165,7 @@
     }
     localStorage.removeItem("ori_seen_terms");
     localStorage.removeItem("ori_guest_sessions");
+    try { if (window.oriClearLocalCaches) window.oriClearLocalCaches(); } catch {}
     if (!loginRemoved) {
       await window.oriAlert("Almost done", "Your chats and memory were deleted. For security, your sign-in itself couldn't be removed automatically. Sign in again and delete once more if you want it gone completely.");
     }
@@ -1894,8 +1919,17 @@
   });
 
   document.addEventListener('ori-auth-ready', async () => {
-    refreshUsageCounter();
-    try { await loadSessionsFromServer(); } catch (e) {}
+    const usageP = Promise.race([Promise.resolve(refreshUsageCounter()).catch(() => {}), sleep(2500)]);
+    const cached = (!window.oriIsGuest && STATE.sessions.length === 0) ? loadChatListCache() : [];
+    if (cached.length) {
+      // Returning user: show the remembered chat list instantly, refresh it quietly.
+      STATE.sessions = cached;
+      renderHistorySidebar();
+      softRefreshSessions();
+      await usageP;
+    } else {
+      await Promise.all([usageP, loadSessionsFromServer().catch(() => {})]);
+    }
     if (window.hideAuthLoading) window.hideAuthLoading();
     maybeAnnounceApp();
   });
@@ -1979,6 +2013,55 @@
     } catch (e) {}
   }
 
+  // Recently opened chats are remembered on this device so they open instantly (cleared on sign-out).
+  const msgKey = (id) => `ori_msgs_${window.oriUid}_${id}`;
+  function saveMsgCache(chatId, msgs) {
+    if (window.oriIsGuest || !window.oriUid || !msgs || !msgs.length) return;
+    try {
+      const slim = msgs.slice(-80).map(m => ({ role: m.role, content: m.content }));
+      const json = JSON.stringify(slim);
+      if (json.length > 300000) return;
+      const idxKey = `ori_msgs_index_${window.oriUid}`;
+      let idx = [];
+      try { idx = JSON.parse(localStorage.getItem(idxKey) || '[]'); } catch (e) {}
+      idx = [chatId].concat(idx.filter(x => x !== chatId));
+      idx.slice(8).forEach(old => { try { localStorage.removeItem(msgKey(old)); } catch (e) {} });
+      localStorage.setItem(idxKey, JSON.stringify(idx.slice(0, 8)));
+      localStorage.setItem(msgKey(chatId), json);
+    } catch (e) {}
+  }
+  function loadMsgCache(chatId) {
+    try {
+      const arr = JSON.parse(localStorage.getItem(msgKey(chatId)) || '[]');
+      return Array.isArray(arr) ? arr.filter(m => m && m.content).map(m => ({ role: m.role === 'user' ? 'user' : 'bot', content: String(m.content), timestamp: '' })) : [];
+    } catch (e) { return []; }
+  }
+  window.oriClearLocalCaches = () => {
+    try {
+      Object.keys(localStorage).filter(k => k.startsWith('ori_msgs_') || k.startsWith('ori_chats_cache_')).forEach(k => localStorage.removeItem(k));
+    } catch (e) {}
+  };
+
+  // Chat list: reuse the request started during sign-in, remember the list for the next start.
+  function takeChatsRequest() {
+    const pre = window.__chatsPrefetch;
+    window.__chatsPrefetch = null;
+    return pre || window.oriFetch("/chats");
+  }
+  const chatCacheKey = () => `ori_chats_cache_${window.oriUid}`;
+  function saveChatListCache() {
+    if (window.oriIsGuest || !window.oriUid) return;
+    try {
+      localStorage.setItem(chatCacheKey(), JSON.stringify(STATE.sessions.slice(-60).map(x => ({ id: x.id, title: x.title }))));
+    } catch (e) {}
+  }
+  function loadChatListCache() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(chatCacheKey()) || '[]');
+      return Array.isArray(arr) ? arr.filter(x => x && x.id).map(x => ({ id: String(x.id), title: String(x.title || ''), messages: [] })) : [];
+    } catch (e) { return []; }
+  }
+
   async function loadSessionsFromServer() {
     if (!window.oriUid) return;
     if (window.oriIsGuest) {
@@ -1992,7 +2075,8 @@
       return;
     }
     try {
-      const res = await window.oriFetch("/chats");
+      const res = await takeChatsRequest();
+      if (!res || !res.ok) throw new Error('chat list unavailable');
       const data = await res.json();
       const chats = data.chats || [];
       STATE.sessions = chats.slice().reverse().map(c => ({
@@ -2012,8 +2096,8 @@
   async function softRefreshSessions() {
     if (!window.oriUid || window.oriIsGuest) return;
     try {
-      const res = await window.oriFetch("/chats");
-      if (!res.ok) return;
+      const res = await takeChatsRequest();
+      if (!res || !res.ok) return;
       const data = await res.json();
       const byId = new Map(STATE.sessions.map(s => [s.id, s]));
       const merged = (data.chats || []).slice().reverse().map(c => {
@@ -2091,6 +2175,10 @@
 
     // Show what we already have instantly (opened before, or just chatted), then refresh quietly.
     const cached = getCurrentSession();
+    if (cached && !window.oriIsGuest && !(cached.messages && cached.messages.length)) {
+      const remembered = loadMsgCache(sessionId);
+      if (remembered.length) cached.messages = remembered;
+    }
     const renderMsgs = (msgs) => {
       elements.messagesList.innerHTML = '';
       msgs.forEach(msg => {
@@ -2123,6 +2211,7 @@
         timestamp: '',
       }));
 
+      saveMsgCache(sessionId, messages);
       const session = getCurrentSession();
       if (hadCache && session && sig(session.messages) === sig(messages)) return; // nothing changed
       if (STATE.isResponding && hadCache) return; // don't disturb a reply that is streaming in
@@ -2145,6 +2234,7 @@
       .then(data => {
         if (data && data.messages && !(sess.messages && sess.messages.length)) {
           sess.messages = data.messages.map(m => ({ role: m.role === 'assistant' ? 'bot' : 'user', content: m.content, timestamp: '' }));
+          saveMsgCache(sessionId, sess.messages);
         }
       })
       .catch(() => {})
@@ -2249,6 +2339,7 @@
   }
 
   function renderHistorySidebar() {
+    saveChatListCache();
     elements.historyContainer.innerHTML = '';
     const query = (document.getElementById('chat-search-input')?.value || '').trim().toLowerCase();
     const filtered = STATE.sessions.slice().reverse().filter(s => {
@@ -2404,6 +2495,7 @@
 
       if (responseText) {
         activeSession.messages.push({ role: 'bot', content: responseText, timestamp: timeStr });
+        saveMsgCache(activeSession.id, activeSession.messages);
         if (window.oriIsGuest) {
           saveGuestSessions();
         } else {
