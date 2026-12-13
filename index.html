@@ -3164,10 +3164,16 @@
       if (document.documentElement.classList.contains('no-apk') || document.body.classList.contains('native-app')) return;
       if (location.hash === '#admin') return;
       if (localStorage.getItem('ori_app_announce_v1')) return;
-      localStorage.setItem('ori_app_announce_v1', '1');
     } catch (e) { return; }
-    setTimeout(async () => {
-      if (document.querySelector('.modal-overlay.open')) return;
+    // Works for guests and Google users alike. Only marked as "seen" once it is really shown;
+    // if another pop-up is open it waits and tries again instead of being lost.
+    let tries = 0;
+    const show = async () => {
+      if (document.querySelector('.modal-overlay.open')) {
+        if (++tries < 10) setTimeout(show, 3000);
+        return;
+      }
+      try { if (localStorage.getItem('ori_app_announce_v1')) return; localStorage.setItem('ori_app_announce_v1', '1'); } catch (e) { return; }
       const go = await window.oriDialog({
         title: '📱 Ori is now an app!',
         message: "Thanks for using Ori! Because you asked for it, we built the Ori app.\n\nYou can keep using Ori in your browser, or download the Android app and use it there too. Sign in with Google and your chats and memory follow you everywhere.\n\n(Android may ask you to allow installs from your browser the first time.)",
@@ -3175,7 +3181,8 @@
         cancelText: 'Maybe later',
       });
       if (go) window.downloadApp();
-    }, 1800);
+    };
+    setTimeout(show, 1800);
   }
 
   // ---- Ori's own pop-up dialogs (replace the browser's prompt / confirm / alert) ----
