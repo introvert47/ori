@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;500;700&family=Kalam:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@18.4.1/lib/marked.umd.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
 
@@ -93,13 +93,16 @@
       --accent-bot-bubble: #FFFFFF;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    /* The page itself never scrolls (only the chat list and the sidebar do), so the message box stays put on every phone. */
+    html { height: 100%; overflow: hidden; }
+    .app-header { flex-shrink: 0; }
     body {
       font-family: var(--font-body);
       background-color: var(--bg-paper);
       color: var(--text-main);
-      min-height: 100vh; min-height: 100dvh; height: 100dvh;
+      height: 100%; height: 100dvh; min-height: 0;
       display: flex; flex-direction: column;
-      position: relative; overflow-x: hidden;
+      position: relative; overflow: hidden;
       background-image: linear-gradient(to right, var(--bg-grid) 1px, transparent 1px), linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
       background-size: 26px 26px;
     }
@@ -167,7 +170,6 @@
       .brand-name { font-size: 1.55rem; }
       .brand-logo-box { width: 32px; height: 32px; }
       .nav-links { gap: 8px; }
-      .main-workspace { height: calc(100dvh - 58px); }
       .chat-sidebar { position: fixed !important; top: 0 !important; bottom: 0 !important; left: 0 !important; height: 100dvh !important; width: 85vw !important; max-width: 320px !important; z-index: 999 !important; box-shadow: 6px 0 0 rgba(0, 0, 0, 0.3); padding-top: 24px !important; }
       .chat-sidebar.collapsed { transform: translateX(-105%) !important; }
       .messages-viewport { padding: 16px 12px 280px 12px !important; }
@@ -188,7 +190,7 @@
       .chat-footer-contact { font-size: 0.6rem !important; margin-top: 6px !important; }
     }
 
-    .main-workspace { flex: 1; display: flex; position: relative; height: calc(100vh - 65px); height: calc(100dvh - 65px); overflow: hidden; z-index: 10; }
+    .main-workspace { flex: 1 1 0; min-height: 0; display: flex; position: relative; overflow: hidden; z-index: 10; }
     .chat-sidebar { width: 290px; background: var(--surface-alt); border-right: 2.5px solid var(--border-dark); display: flex; flex-direction: column; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), width 0.25s ease; z-index: 30; padding: 16px; gap: 14px; position: relative; }
     .chat-sidebar.collapsed { transform: translateX(-100%); position: absolute; bottom: 0; top: 0; }
     .sidebar-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; border-bottom: 1.5px dashed rgba(0, 0, 0, 0.18); }
@@ -380,6 +382,7 @@
     body.native-app .message-bubble, body.native-app textarea, body.native-app input { -webkit-user-select: text; user-select: text; }
     /* ===== "Get the app" buttons: hidden inside the app itself and on iPhones (APK is Android-only) ===== */
     body.native-app .get-app, html.no-apk .get-app { display: none !important; }
+    body:not(.native-app) .app-only { display: none !important; }
     /* ===== Midnight (dark) theme: contrast fixes ===== */
     :root { --link: #2563EB; --danger: #B91C1C; }
     [data-theme="dark"] {
@@ -682,6 +685,7 @@
         <button class="brutal-btn box" style="width:100%; background: var(--hl-blue);" onclick="openMemoryModal()">🧠 Memory Bank</button>
       </div>
 
+      <div class="form-group app-only"><button class="brutal-btn box" style="width:100%;" onclick="checkForAppUpdate(true)">🔄 Check for updates<span id="app-version-label"></span></button></div>
       <div class="form-group"><button class="brutal-btn box" style="width:100%;" onclick="exportCurrentChat()">Export this chat</button></div>
       <div class="form-group"><button class="brutal-btn box" style="width:100%;" onclick="openPrivacyModal()">Privacy &amp; terms</button></div>
       <div class="form-group"><button class="brutal-btn box" style="width:100%; background: var(--hl-red);" onclick="oriDeleteAccount()">Delete my account</button></div>
@@ -1940,6 +1944,7 @@
     }
     if (window.hideAuthLoading) window.hideAuthLoading();
     maybeAnnounceApp();
+    maybeAutoCheckUpdate();
   });
 
   async function refreshUsageCounter() {
@@ -2314,11 +2319,22 @@
       return;
     }
     const text = session.messages.map(m => `[${m.role}] ${m.content}`).join('\n\n');
+    // Inside the Android app a blob download does nothing, so open the share sheet instead.
+    const native = oriNative();
+    if (native) {
+      native.shareText({ filename: 'ori-chat.txt', title: 'Export chat', text })
+        .catch(() => showToast("Couldn't export the chat.", 'error'));
+      return;
+    }
     const blob = new Blob([text], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    a.href = url;
     a.download = 'ori-chat.txt';
+    document.body.appendChild(a);
     a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
   async function clearAllHistory() {
@@ -3002,7 +3018,7 @@
     chip.className = 'attachment-chip';
     const isImage = attachment.type.startsWith('image/');
     const preview = isImage
-      ? `<img src="data:${attachment.type};base64,${attachment.base64}" style="width:28px;height:28px;object-fit:cover;border-radius:4px;border:2px solid #000;">`
+      ? `<img src="data:${escapeHtml(attachment.type)};base64,${attachment.base64}" style="width:28px;height:28px;object-fit:cover;border-radius:4px;border:2px solid #000;">`
       : `<span>${attachment.type.startsWith('video/') ? '🎬' : '📎'}</span>`;
     chip.innerHTML = `
       ${preview}
@@ -3132,6 +3148,7 @@
     const settingsNameInput = document.getElementById('settings-name-input');
     if (settingsNameInput && window.oriDisplayName) settingsNameInput.value = window.oriDisplayName;
     elements.settingsModal.classList.add('open');
+    refreshVersionLabel();
   }
   function closeSettingsModal() { elements.settingsModal.classList.remove('open'); }
   function openPrivacyModal() { document.getElementById('privacy-modal').classList.add('open'); }
@@ -3146,6 +3163,7 @@
   // ---- Android app download ----
   // Put the direct link to your APK here (GitHub: Releases -> the .apk file -> copy link address).
   window.ORI_APK_URL = "https://github.com/introvert47/ori/releases/latest/download/ori.apk";
+  window.ORI_UPDATE_REPO = "introvert47/ori"; // GitHub "owner/repo" whose latest release holds the newest APK
 
   try {
     if (/iPad|iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add('no-apk');
@@ -3163,7 +3181,7 @@
       if (!window.ORI_APK_URL) return;
       if (document.documentElement.classList.contains('no-apk') || document.body.classList.contains('native-app')) return;
       if (location.hash === '#admin') return;
-      if (localStorage.getItem('ori_app_announce_v1')) return;
+      if (localStorage.getItem('ori_app_announce_v2')) return;
     } catch (e) { return; }
     // Works for guests and Google users alike. Only marked as "seen" once it is really shown;
     // if another pop-up is open it waits and tries again instead of being lost.
@@ -3173,10 +3191,10 @@
         if (++tries < 10) setTimeout(show, 3000);
         return;
       }
-      try { if (localStorage.getItem('ori_app_announce_v1')) return; localStorage.setItem('ori_app_announce_v1', '1'); } catch (e) { return; }
+      try { if (localStorage.getItem('ori_app_announce_v2')) return; localStorage.setItem('ori_app_announce_v2', '1'); } catch (e) { return; }
       const go = await window.oriDialog({
-        title: '📱 Ori is now an app!',
-        message: "Thanks for using Ori! Because you asked for it, we built the Ori app.\n\nYou can keep using Ori in your browser, or download the Android app and use it there too. Sign in with Google and your chats and memory follow you everywhere.\n\n(Android may ask you to allow installs from your browser the first time.)",
+        title: '📱 New Ori app version',
+        message: "Already using the Ori Android app? We're sorry for the trouble: the first version's update checker had a bug, so it can't update itself.\n\nPlease do this one time:\n1. Delete the old Ori app from your phone.\n2. Tap \"Download app\" below and install the new version.\n3. Sign in again. Your chats are saved on your account, so nothing is lost.\n\nAfter that, Ori updates from inside the app: Settings → Check for updates.\n\nNew here? You can use Ori right in your browser, or download the app too.",
         confirmText: 'Download app',
         cancelText: 'Maybe later',
       });
@@ -3282,9 +3300,145 @@
     const top = open[open.length - 1];
     if (top.id === 'ori-dialog') { if (window.__oriDialogCancel) window.__oriDialogCancel(); return; }
     if (top.id === 'admin-modal') { closeAdminModal(); return; }
+    if (top.id === 'ori-update-progress') return;
     if (top.id === 'privacy-modal' && !window.oriAuthReady) return;
     top.classList.remove('open');
   });
+
+  // ---- Android app only: Back button, in-app updates ----
+  function oriNative() {
+    try {
+      return (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()
+        && window.Capacitor.Plugins && window.Capacitor.Plugins.OriNative) || null;
+    } catch (e) { return null; }
+  }
+
+  // Called by MainActivity when Back is pressed. true = handled here; false = Android sends the app to the background.
+  window.__oriBack = () => {
+    const open = Array.from(document.querySelectorAll('.modal-overlay.open'));
+    if (open.length) {
+      const top = open[open.length - 1];
+      if (top.id === 'ori-update-progress') return true;
+      if (top.id === 'ori-dialog') { if (window.__oriDialogCancel) window.__oriDialogCancel(); return true; }
+      if (top.id === 'admin-modal') { closeAdminModal(); return true; }
+      if (top.id === 'privacy-modal' && !window.oriAuthReady) return false;
+      top.classList.remove('open');
+      return true;
+    }
+    if (window.innerWidth <= 820 && elements.sidebar && !elements.sidebar.classList.contains('collapsed')) { closeSidebarOnMobile(); return true; }
+    if (STATE.editing) { cancelEdit(); return true; }
+    return false;
+  };
+
+  async function refreshVersionLabel() {
+    const n = oriNative();
+    const el = document.getElementById('app-version-label');
+    if (!n || !el || el.dataset.done) return;
+    try {
+      const info = await n.getAppInfo();
+      el.textContent = ' (v' + info.versionName + ')';
+      el.dataset.done = '1';
+    } catch (e) {}
+  }
+
+  const fmtMB = (b) => (b > 0 ? (b / 1048576).toFixed(1) + ' MB' : '');
+
+  function showUpdateProgress(text) {
+    let el = document.getElementById('ori-update-progress');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'ori-update-progress';
+      el.className = 'modal-overlay open';
+      el.style.zIndex = '2100';
+      el.innerHTML = `<div class="modal-box" style="max-width:420px;">
+        <div class="modal-header"><div class="modal-title"><span>⬇️</span> Updating Ori</div></div>
+        <div class="modal-body" style="gap:12px;">
+          <p id="ori-update-text" style="margin:0; font-size:0.95rem; line-height:1.5;"></p>
+          <div style="height:14px; border:2px solid var(--border-dark); border-radius:999px; overflow:hidden; background:var(--surface-bg);">
+            <div id="ori-update-bar" style="height:100%; width:0%; background:var(--hl-blue); transition:width .2s;"></div>
+          </div>
+          <p style="margin:0; font-size:0.8rem; color:var(--text-muted);">Keep Ori open until the install screen appears.</p>
+        </div></div>`;
+      document.body.appendChild(el);
+    }
+    el.classList.add('open');
+    el.querySelector('#ori-update-text').textContent = text;
+  }
+  function hideUpdateProgress() { const el = document.getElementById('ori-update-progress'); if (el) el.remove(); }
+
+  async function startAppUpdate(info) {
+    const n = oriNative();
+    if (!n) return;
+    let sub = null;
+    try {
+      showUpdateProgress('Downloading Ori ' + info.latestVersion + '…');
+      sub = await n.addListener('downloadProgress', (p) => {
+        const bar = document.getElementById('ori-update-bar');
+        if (bar) bar.style.width = (p.percent || 0) + '%';
+        const t = document.getElementById('ori-update-text');
+        if (t) t.textContent = 'Downloading Ori ' + info.latestVersion + '… ' + (p.percent || 0) + '%';
+      });
+      const res = await n.downloadAndInstall({ url: info.apkUrl, size: info.size || 0 });
+      hideUpdateProgress();
+      if (res && res.status === 'needsPermission') {
+        await window.oriAlert('One quick permission',
+          'Android needs your OK once before Ori can update itself. On the screen that just opened, allow installs from Ori, come back, and tap "Check for updates" again.');
+      }
+    } catch (err) {
+      hideUpdateProgress();
+      await window.oriAlert('Update failed', (err && err.message) || 'The update could not be installed. Please try again.');
+    } finally {
+      try { if (sub) await sub.remove(); } catch (e) {}
+    }
+  }
+
+  window.checkForAppUpdate = async (manual = false) => {
+    const n = oriNative();
+    if (!n) { if (manual) showToast('Updates are only available in the Android app.', 'info'); return; }
+    if (manual) showToast('Checking for updates…', 'info');
+    let info;
+    try {
+      info = await n.checkForUpdate({ repo: window.ORI_UPDATE_REPO });
+    } catch (err) {
+      if (manual) await window.oriAlert('Could not check', (err && err.message) || 'Check your internet and try again.');
+      return;
+    }
+    try { localStorage.setItem('ori_update_checked', String(Date.now())); } catch (e) {}
+    if (!info || !info.updateAvailable) {
+      if (manual) await window.oriAlert("You're up to date", 'Ori ' + ((info && info.currentVersion) || '') + ' is the newest version.');
+      return;
+    }
+    if (!manual) {
+      try {
+        const [v, until] = (localStorage.getItem('ori_update_snooze') || '|0').split('|');
+        if (v === info.latestVersion && Date.now() < Number(until)) return;
+      } catch (e) {}
+    }
+    const size = fmtMB(info.size);
+    const go = await window.oriDialog({
+      title: '⬇️ Update available',
+      message: 'Ori ' + info.latestVersion + ' is ready (you have ' + info.currentVersion + ').'
+        + (size ? '\nDownload size: ' + size : '')
+        + (info.notes ? "\n\nWhat's new:\n" + info.notes : ''),
+      confirmText: 'Update now',
+      cancelText: 'Later',
+    });
+    if (go) { await startAppUpdate(info); return; }
+    try { localStorage.setItem('ori_update_snooze', info.latestVersion + '|' + (Date.now() + 24 * 3600 * 1000)); } catch (e) {}
+  };
+
+  // Quiet check after sign-in, at most every 6 hours; only speaks up when there is something new.
+  function maybeAutoCheckUpdate() {
+    if (!oriNative()) return;
+    try {
+      const last = Number(localStorage.getItem('ori_update_checked') || 0);
+      if (Date.now() - last < 6 * 3600 * 1000) return;
+    } catch (e) {}
+    setTimeout(() => {
+      if (document.querySelector('.modal-overlay.open')) return;
+      window.checkForAppUpdate(false);
+    }, 5000);
+  }
 
   // Screen-reader labels for icon-only controls and dialogs.
   function setupAccessibility() {
