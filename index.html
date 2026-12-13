@@ -1041,6 +1041,15 @@
   };
 
   window.oriSignOut = async () => {
+    const ok = await window.oriDialog({
+      title: 'Sign out?',
+      message: window.oriIsGuest
+        ? "You're in guest mode. Guest chats are only saved on this device, so signing out will delete them. Sign in with Google first if you want to keep them."
+        : "Your chats and memory stay saved in your account. You can sign back in any time.",
+      confirmText: 'Sign out',
+      danger: !!window.oriIsGuest,
+    });
+    if (!ok) return;
     // Drop the server-side session first so the old account's cookie can't linger.
     try { await oriFetch("/auth/logout", { method: "POST" }); } catch (err) { console.warn("Logout cleanup failed:", err); }
     try { localStorage.removeItem("ori_guest_sessions"); } catch {}
@@ -1049,7 +1058,15 @@
   };
 
   window.oriDeleteAccount = async () => {
-    if (!confirm("Delete your account and all chats? This can't be undone.")) return;
+    const sure = await window.oriDialog({
+      title: 'Delete your account?',
+      message: window.oriIsGuest
+        ? "This deletes your guest session and every guest chat on this device. This can't be undone."
+        : "This permanently deletes your account, all your chats and everything Ori remembers about you. This can't be undone.",
+      confirmText: 'Delete everything',
+      danger: true,
+    });
+    if (!sure) return;
     const uid = window.oriUid;
     let serverOk = true;
     try {
@@ -1060,7 +1077,7 @@
       serverOk = false;
     }
     if (!serverOk) {
-      alert("Couldn't delete your account right now. Please check your connection and try again.");
+      await window.oriAlert("Couldn't delete your account", "Please check your connection and try again.");
       return;
     }
     let loginRemoved = true;
@@ -1078,7 +1095,7 @@
     localStorage.removeItem("ori_seen_terms");
     localStorage.removeItem("ori_guest_sessions");
     if (!loginRemoved) {
-      alert("Your chats and memory were deleted. For security, your sign-in itself couldn't be removed automatically. Sign in again and delete once more if you want it gone completely.");
+      await window.oriAlert("Almost done", "Your chats and memory were deleted. For security, your sign-in itself couldn't be removed automatically. Sign in again and delete once more if you want it gone completely.");
     }
     location.reload();
   };
@@ -1364,7 +1381,8 @@
   };
 
   window.deleteAdminFeedback = async (id) => {
-    if (!adminAuthHeader || !confirm('Delete this feedback entry?')) return;
+    if (!adminAuthHeader) return;
+    if (!await window.oriDialog({ title: 'Delete feedback?', message: 'This removes this feedback entry.', confirmText: 'Delete', danger: true })) return;
     try {
       const workerUrl = window.ORI_WORKER_URL || 'https://ori-backend.hn3156259.workers.dev';
       const res = await fetch(`${workerUrl}/admin/feedback/delete`, {
@@ -1493,7 +1511,7 @@
   };
 
   window.editMemory = async (f, span) => {
-    const next = prompt("Edit this memory:", f.fact);
+    const next = await window.oriDialog({ title: 'Edit memory', input: { value: f.fact, maxLength: 200 }, confirmText: 'Save' });
     if (next === null) return;
     const clean = next.trim();
     if (clean === f.fact) return;
@@ -1511,7 +1529,7 @@
   };
 
   window.forgetAllMemory = async () => {
-    if (!confirm("Make Ori forget everything it has learned about you? This can't be undone.")) return;
+    if (!await window.oriDialog({ title: 'Forget everything?', message: "Ori will forget everything it has learned about you. This can't be undone.", confirmText: 'Forget all', danger: true })) return;
     try {
       const res = await window.oriFetch("/memory", { method: "DELETE", body: JSON.stringify({ all: true }) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1523,7 +1541,7 @@
   };
 
   window.deleteMemory = async (fact, btn) => {
-    if (!confirm("Forget this fact?")) return;
+    if (!await window.oriDialog({ title: 'Forget this?', message: fact, confirmText: 'Forget', danger: true })) return;
     btn.disabled = true;
     try {
       const res = await window.oriFetch("/memory", {
@@ -2088,7 +2106,12 @@
     e.stopPropagation();
     const session = STATE.sessions.find(x => x.id === sessionId);
     if (!session) return;
-    const next = prompt("Rename this chat (leave empty to go back to the automatic name):", session.title || '');
+    const next = await window.oriDialog({
+      title: 'Rename chat',
+      message: window.oriIsGuest ? '' : 'Leave it empty to go back to the automatic name.',
+      input: { value: session.title || '', maxLength: 60, placeholder: 'Chat name' },
+      confirmText: 'Save',
+    });
     if (next === null) return;
     const clean = next.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
     if (window.oriIsGuest) {
@@ -2153,7 +2176,7 @@
 
   async function clearAllHistory() {
     if (guardBusy()) return;
-    if (!confirm("Clear all conversation history?")) return;
+    if (!await window.oriDialog({ title: 'Clear all history?', message: 'All your chats will be deleted. This can\'t be undone.', confirmText: 'Clear everything', danger: true })) return;
     if (window.oriIsGuest) {
       STATE.sessions = [];
       localStorage.removeItem('ori_guest_sessions');
@@ -2957,6 +2980,92 @@
     }
   }
 
+  // ---- Ori's own pop-up dialogs (replace the browser's prompt / confirm / alert) ----
+  // oriDialog({title, message, confirmText, cancelText, danger, input}) -> Promise
+  //   with input: resolves to the typed text, or null if cancelled
+  //   without input: resolves to true / false
+  window.oriDialog = (opts = {}) => new Promise((resolve) => {
+    const old = document.getElementById('ori-dialog');
+    if (old) old.remove();
+    const o = Object.assign({ title: '', message: '', confirmText: 'OK', cancelText: 'Cancel', danger: false, input: null }, opts);
+    const overlay = document.createElement('div');
+    overlay.id = 'ori-dialog';
+    overlay.className = 'modal-overlay open';
+    overlay.style.zIndex = '2000';
+    const box = document.createElement('div');
+    box.className = 'modal-box';
+    box.style.maxWidth = '420px';
+    box.setAttribute('role', o.danger ? 'alertdialog' : 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', o.title || 'Dialog');
+    const header = document.createElement('div');
+    header.className = 'modal-header';
+    const title = document.createElement('div');
+    title.className = 'modal-title';
+    title.textContent = o.title;
+    header.appendChild(title);
+    const body = document.createElement('div');
+    body.className = 'modal-body';
+    body.style.gap = '12px';
+    if (o.message) {
+      const p = document.createElement('p');
+      p.style.cssText = 'font-size:0.95rem; line-height:1.5; white-space:pre-line; margin:0;';
+      p.textContent = o.message;
+      body.appendChild(p);
+    }
+    let inputEl = null;
+    if (o.input) {
+      inputEl = document.createElement('input');
+      inputEl.type = 'text';
+      inputEl.value = o.input.value || '';
+      inputEl.placeholder = o.input.placeholder || '';
+      if (o.input.maxLength) inputEl.maxLength = o.input.maxLength;
+      inputEl.setAttribute('aria-label', o.title || 'Text');
+      inputEl.style.cssText = 'width:100%; padding:12px; border:2px solid var(--border-dark); border-radius:8px; font-family:inherit; font-size:1rem; background:var(--surface-bg); color:var(--text-main);';
+      body.appendChild(inputEl);
+    }
+    const footer = document.createElement('div');
+    footer.className = 'modal-footer';
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'brutal-btn box';
+    cancelBtn.textContent = o.cancelText || 'Cancel';
+    const okBtn = document.createElement('button');
+    okBtn.type = 'button';
+    okBtn.className = 'brutal-btn box primary';
+    okBtn.textContent = o.confirmText;
+    if (o.danger) okBtn.style.background = 'var(--hl-red)';
+    if (o.cancelText !== null) footer.appendChild(cancelBtn);
+    footer.appendChild(okBtn);
+    box.appendChild(header); box.appendChild(body); box.appendChild(footer);
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+
+    const prevFocus = document.activeElement;
+    let done = false;
+    const finish = (confirmed) => {
+      if (done) return;
+      done = true;
+      const value = inputEl ? (confirmed ? inputEl.value : null) : confirmed;
+      window.__oriDialogCancel = null;
+      overlay.remove();
+      try { if (prevFocus && prevFocus.focus) prevFocus.focus(); } catch (e) {}
+      resolve(value);
+    };
+    window.__oriDialogCancel = () => finish(false);
+    okBtn.addEventListener('click', () => finish(true));
+    cancelBtn.addEventListener('click', () => finish(false));
+    overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) finish(o.cancelText === null); });
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (inputEl ? e.target === inputEl : e.target !== cancelBtn)) { e.preventDefault(); finish(true); }
+    });
+    setTimeout(() => {
+      if (inputEl) { inputEl.focus(); inputEl.select(); }
+      else (o.danger && o.cancelText !== null ? cancelBtn : okBtn).focus();
+    }, 30);
+  });
+  window.oriAlert = (title, message) => window.oriDialog({ title, message, confirmText: 'OK', cancelText: null });
+
   // Escape closes the top-most open dialog (but never the mandatory sign-in / name / privacy steps).
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
@@ -2966,6 +3075,7 @@
       return;
     }
     const top = open[open.length - 1];
+    if (top.id === 'ori-dialog') { if (window.__oriDialogCancel) window.__oriDialogCancel(); return; }
     if (top.id === 'admin-modal') { closeAdminModal(); return; }
     if (top.id === 'privacy-modal' && !window.oriAuthReady) return;
     top.classList.remove('open');
