@@ -370,6 +370,14 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
+    /* ===== Native app (Capacitor) ===== */
+    body.native-app .app-header { padding-top: calc(env(safe-area-inset-top, 0px) + 8px); }
+    body.native-app { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    body.native-app .modal-overlay { padding-top: calc(env(safe-area-inset-top, 0px) + 16px); }
+    body.native-app { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    body.native-app .message-bubble, body.native-app textarea, body.native-app input { -webkit-user-select: text; user-select: text; }
+    /* ===== "Get the app" buttons: hidden inside the app itself and on iPhones (APK is Android-only) ===== */
+    body.native-app .get-app, html.no-apk .get-app { display: none !important; }
   </style>
 </head>
 <body>
@@ -415,6 +423,9 @@
       <button class="brutal-btn box" id="btn-guest" style="width:100%; padding:14px;" onclick="handleAuthClick('guest')" disabled>
         Continue as Guest
       </button>
+      <button class="brutal-btn box get-app" style="width:100%; padding:10px; margin-top:14px; font-size:0.85rem;" onclick="downloadApp()">
+        📱 Download the Android app
+      </button>
     </div>
   </div>
 </div>
@@ -435,6 +446,7 @@
     <div class="modal-footer" style="justify-content:center; flex-direction:column;">
       <button class="brutal-btn box primary" style="width:100%;" onclick="proceedAsGuest()">Continue as Guest</button>
       <button class="brutal-btn box" style="width:100%; margin-top:8px;" onclick="handleAuthClick('google')">Sign in with Google</button>
+      <button class="brutal-btn box get-app" style="width:100%; margin-top:8px;" onclick="downloadApp()">📱 Download the Android app</button>
     </div>
   </div>
 </div>
@@ -475,6 +487,9 @@
       Continue with Google
     </button>
     
+    <button class="brutal-btn pill hide-mobile get-app" onclick="downloadApp()" title="Download the Ori Android app">
+      <span aria-hidden="true">📱</span> Download App
+    </button>
     <button class="brutal-btn pill hide-mobile" onclick="openSidebar()" title="Chat history">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 16 14"></polyline></svg>
       History
@@ -487,6 +502,7 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
       Settings
     </button>
+    <button class="brutal-btn icon-only show-mobile-only get-app" onclick="downloadApp()" title="Download the Ori Android app" aria-label="Download the Ori Android app"><span aria-hidden="true">📱</span></button>
     <button class="brutal-btn icon-only show-mobile-only" onclick="createNewChat()" title="Start New Chat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
     <button class="brutal-btn icon-only show-mobile-only" onclick="openSettingsModal()" title="Settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
     <button class="brutal-btn icon-only show-mobile-only" id="sidebar-toggle-btn" onclick="toggleSidebar()" title="Toggle History"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
@@ -504,6 +520,7 @@
     <div class="chat-history-list" id="history-container"></div>
     
     <div class="sidebar-footer">
+      <button class="brutal-btn box get-app" style="width: 100%; font-size: 0.85rem; padding: 8px;" onclick="downloadApp()">📱 Download the app</button>
       <button id="sidebar-google-btn" class="brutal-btn box primary" style="display:none; width: 100%; font-size: 0.85rem; padding: 8px;" onclick="handleAuthClick('google')">
         Sign in with Google
       </button>
@@ -600,6 +617,7 @@
     </div>
     <div class="modal-body">
       <div class="form-group">
+        <button class="brutal-btn box get-app" style="width:100%; margin-bottom:8px;" onclick="downloadApp()">📱 Download the Android app</button>
         <button id="settings-google-btn" class="brutal-btn box primary" style="display:none; width:100%;" onclick="closeSettingsModal(); handleAuthClick('google');">Sign in with Google</button>
       </div>
       
@@ -731,7 +749,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
-    getAuth, signInAnonymously, signInWithPopup, GoogleAuthProvider,
+    getAuth, signInAnonymously, signInWithPopup, signInWithCredential, GoogleAuthProvider,
     onAuthStateChanged, signOut, deleteUser
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
@@ -813,7 +831,17 @@
     btn.textContent = 'Connecting...';
 
     try {
-      await signInWithPopup(auth, provider);
+      const nativeAuth = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()
+        && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication;
+      if (nativeAuth) {
+        // Inside the Android/iOS app: Google's own account picker, then hand the token to the web Firebase SDK.
+        const result = await nativeAuth.signInWithGoogle({ skipNativeAuth: true });
+        const idToken = result && result.credential && result.credential.idToken;
+        if (!idToken) throw new Error("No Google token returned");
+        await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
+      } else {
+        await signInWithPopup(auth, provider);
+      }
     } catch (err) {
       console.error(err);
       showToast(`Google sign-in failed — try again.`, 'error');
@@ -1054,6 +1082,7 @@
     try { await oriFetch("/auth/logout", { method: "POST" }); } catch (err) { console.warn("Logout cleanup failed:", err); }
     try { localStorage.removeItem("ori_guest_sessions"); } catch {}
     try { await signOut(auth); } catch (err) { console.error(err); }
+    try { if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) await window.Capacitor.Plugins.FirebaseAuthentication.signOut(); } catch {}
     location.reload();
   };
 
@@ -1102,6 +1131,7 @@
 </script>
 
 <script>
+  try { if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) document.documentElement.classList.add('native-app'), document.addEventListener('DOMContentLoaded', () => document.body.classList.add('native-app')); } catch (e) {}
   const STATE = {
     sessions: [],
     currentSessionId: null,
@@ -1849,6 +1879,7 @@
     refreshUsageCounter();
     try { await loadSessionsFromServer(); } catch (e) {}
     if (window.hideAuthLoading) window.hideAuthLoading();
+    maybeAnnounceApp();
   });
 
   async function refreshUsageCounter() {
@@ -2978,6 +3009,41 @@
     if (e.target.classList && e.target.classList.contains('modal-overlay')) {
       e.target.classList.remove('open');
     }
+  }
+
+  // ---- Android app download ----
+  // Put the direct link to your APK here (GitHub: Releases -> the .apk file -> copy link address).
+  window.ORI_APK_URL = "";
+
+  try {
+    if (/iPad|iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add('no-apk');
+  } catch (e) {}
+
+  window.downloadApp = () => {
+    const url = window.ORI_APK_URL;
+    if (!url) { showToast("The app download link isn't ready yet. Check back soon!", 'error'); return; }
+    window.open(url, '_blank', 'noopener');
+  };
+
+  // One-time announcement for web users (not shown inside the app, on iPhones, or on the admin page).
+  function maybeAnnounceApp() {
+    try {
+      if (!window.ORI_APK_URL) return;
+      if (document.documentElement.classList.contains('no-apk') || document.body.classList.contains('native-app')) return;
+      if (location.hash === '#admin') return;
+      if (localStorage.getItem('ori_app_announce_v1')) return;
+      localStorage.setItem('ori_app_announce_v1', '1');
+    } catch (e) { return; }
+    setTimeout(async () => {
+      if (document.querySelector('.modal-overlay.open')) return;
+      const go = await window.oriDialog({
+        title: '📱 Ori is now an app!',
+        message: "Thanks for using Ori! Because you asked for it, we built the Ori app.\n\nYou can keep using Ori in your browser, or download the Android app and use it there too. Sign in with Google and your chats and memory follow you everywhere.\n\n(Android may ask you to allow installs from your browser the first time.)",
+        confirmText: 'Download app',
+        cancelText: 'Maybe later',
+      });
+      if (go) window.downloadApp();
+    }, 1800);
   }
 
   // ---- Ori's own pop-up dialogs (replace the browser's prompt / confirm / alert) ----
