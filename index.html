@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <script>try { var __t = localStorage.getItem('ori_theme'); if (__t) document.documentElement.setAttribute('data-theme', __t); } catch (e) {}</script>
+  <style>html { background: var(--bg-paper, #FAF8F2); }</style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Ori AI - Neo-Brutalist Chatbot</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -302,7 +304,7 @@
 
     .input-main-box { background: var(--surface-bg); border: var(--border-width) solid var(--border-dark); border-radius: 16px; box-shadow: 5px 5px 0 var(--shadow-color); display: flex; flex-direction: column; overflow: hidden; transition: box-shadow 0.15s ease, transform 0.15s ease; }
     .input-main-box:focus-within { box-shadow: 7px 7px 0 var(--shadow-color); transform: translate(-1px, -1px); }
-    .chat-textarea { width: 100%; min-height: 54px; max-height: 180px; padding: 14px 18px 8px 18px; border: none; outline: none; font-family: var(--font-body); font-size: 1rem; resize: none; color: var(--text-main); background: transparent; line-height: 1.5; }
+    .chat-textarea { overflow-y: hidden; overscroll-behavior: contain; width: 100%; min-height: 54px; max-height: 180px; padding: 14px 18px 8px 18px; border: none; outline: none; font-family: var(--font-body); font-size: 1rem; resize: none; color: var(--text-main); background: transparent; line-height: 1.5; }
     .chat-textarea::placeholder { color: #9CA3AF; font-weight: 500; }
     
     .input-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px 10px 12px; background: var(--surface-alt); border-top: 1.5px dashed rgba(0, 0, 0, 0.15); }
@@ -849,19 +851,25 @@
     btn.textContent = 'Connecting...';
 
     try {
-      const nativeAuth = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()
-        && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication;
+      const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+      const nativeAuth = isNative && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication;
+      if (isNative && !nativeAuth) {
+        throw new Error('FirebaseAuthentication plugin missing in this APK - run npm install, then npm run sync, and rebuild');
+      }
       if (nativeAuth) {
         // Inside the Android/iOS app: Google's own account picker, then hand the token to the web Firebase SDK.
         const result = await nativeAuth.signInWithGoogle({ skipNativeAuth: true });
         const idToken = result && result.credential && result.credential.idToken;
         if (!idToken) throw new Error("No Google token returned");
+        // Picker is closed: cover the login screen with the loader right away so it doesn't flash/refresh.
+        const _sp = document.getElementById("auth-loading"); if (_sp) _sp.style.display = "flex";
         await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
       } else {
         await signInWithPopup(auth, provider);
       }
     } catch (err) {
       console.error(err);
+      if (window.hideAuthLoading) window.hideAuthLoading();
       showToast(`Google sign-in failed — try again.`, 'error');
       btn.disabled = false;
       btn.style.opacity = '1';
@@ -1693,7 +1701,7 @@
         rateLimitInterval = null;
         banner.style.display = 'none';
         elements.sendBtn.disabled = false;
-        elements.textarea.placeholder = 'Ask Ori anything, brainstorm an idea, or paste code...';
+        elements.textarea.placeholder = window.__oriPlaceholder ? window.__oriPlaceholder() : 'Ask Ori anything, brainstorm an idea, or paste code...';
         return;
       }
       const h = Math.floor(remaining / 3600);
@@ -2375,10 +2383,20 @@
 
   function setupTextareaAutoResize() {
     const tx = elements.textarea;
-    tx.addEventListener('input', () => {
+    const fit = () => {
       tx.style.height = 'auto';
-      tx.style.height = Math.min(tx.scrollHeight, 180) + 'px';
-    });
+      const h = tx.scrollHeight;
+      tx.style.height = Math.min(h, 180) + 'px';
+      tx.style.overflowY = h > 180 ? 'auto' : 'hidden';
+    };
+    tx.addEventListener('input', fit);
+    // A long placeholder wraps on a phone and made the empty box scroll by half a line: use a short one there.
+    const shortPh = 'Message Ori…';
+    const longPh = tx.getAttribute('placeholder');
+    const setPh = () => { if (!rateLimitInterval) tx.placeholder = window.innerWidth <= 820 ? shortPh : longPh; };
+    window.__oriPlaceholder = () => (window.innerWidth <= 820 ? shortPh : longPh);
+    setPh();
+    window.addEventListener('resize', setPh);
     tx.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
@@ -2390,6 +2408,7 @@
   function clearTextarea() {
     elements.textarea.value = '';
     elements.textarea.style.height = 'auto';
+    elements.textarea.style.overflowY = 'hidden';
     elements.textarea.focus();
   }
 
@@ -3126,7 +3145,7 @@
 
   // ---- Android app download ----
   // Put the direct link to your APK here (GitHub: Releases -> the .apk file -> copy link address).
-  window.ORI_APK_URL = "";
+  window.ORI_APK_URL = "https://github.com/introvert47/ori/releases/latest/download/ori.apk";
 
   try {
     if (/iPad|iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add('no-apk');
