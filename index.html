@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;500;700&family=Kalam:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
 
   <style>
     :root {
@@ -240,6 +241,27 @@
     .code-header { display: flex; align-items: center; justify-content: space-between; background: #27272A; color: #D4D4D8; font-family: var(--font-code); font-size: 0.75rem; padding: 4px 10px; border-radius: 8px 8px 0 0; border-bottom: 1px solid #3F3F46; margin: -12px -14px 10px -14px; }
     .copy-code-btn { background: #3F3F46; color: #FFF; border: 1px solid #52525B; border-radius: 4px; padding: 2px 6px; font-size: 0.72rem; cursor: pointer; font-family: var(--font-body); font-weight: 600; }
     .copy-code-btn:hover { background: #52525B; }
+    .message-bubble pre code.hljs { background: transparent; padding: 0; }
+    .hljs-comment, .hljs-quote { color: #8b949e; font-style: italic; }
+    .hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-section, .hljs-doctag, .hljs-type, .hljs-name { color: #ff7b72; }
+    .hljs-string, .hljs-attr, .hljs-template-variable, .hljs-addition, .hljs-regexp { color: #a5d6ff; }
+    .hljs-number, .hljs-symbol, .hljs-bullet, .hljs-meta, .hljs-selector-class, .hljs-selector-id { color: #79c0ff; }
+    .hljs-title, .hljs-title.class_, .hljs-title.function_ { color: #d2a8ff; }
+    .hljs-built_in, .hljs-variable, .hljs-params, .hljs-property { color: #ffa657; }
+    .hljs-deletion { color: #ffa198; }
+    .hljs-emphasis { font-style: italic; }
+    .hljs-strong { font-weight: 700; }
+
+    .history-rename-btn { opacity: 0.55; background: none; border: none; color: var(--text-main); cursor: pointer; padding: 2px 4px; display: flex; align-items: center; font-size: 0.8rem; transition: opacity 0.15s; }
+    .history-item:hover .history-rename-btn { opacity: 1; }
+    .history-item.active .history-rename-btn { color: #121212; }
+    .history-rename-btn:hover { color: #2563EB; }
+    .edit-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--hl-yellow); color: #121212; border: 2px solid var(--border-dark); border-radius: 10px; padding: 6px 10px; font-size: 0.8rem; font-weight: 700; box-shadow: 2px 2px 0 var(--shadow-color); margin-bottom: 6px; }
+    .edit-banner button { background: #fff; border: 1.5px solid #121212; border-radius: 6px; padding: 2px 8px; font-weight: 700; cursor: pointer; color: #121212; }
+    .message-actions.user-actions { justify-content: flex-end; margin-top: 0; }
+    .memory-pause-row { display: flex; align-items: center; gap: 10px; background: var(--hl-yellow); color: #121212; border: 2px solid var(--border-dark); border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; font-weight: 700; margin-bottom: 10px; cursor: pointer; }
+    .memory-pause-row input { width: 18px; height: 18px; accent-color: #121212; }
+    .admin-fb-card { background: var(--surface-bg); border: 2px solid var(--border-dark); border-radius: 10px; padding: 10px; margin-bottom: 8px; box-shadow: 2px 2px 0 var(--shadow-color); font-size: 0.82rem; }
     .message-bubble ul, .message-bubble ol { margin-left: 20px; margin-top: 6px; margin-bottom: 6px; }
     .message-bubble p + p { margin-top: 8px; }
 
@@ -340,6 +362,13 @@
       <button class="modal-close-btn" onclick="closeAdminModal()">&times;</button>
     </div>
     <div class="modal-body" id="admin-content"></div>
+    <div id="admin-feedback-wrap" style="display:none; padding: 0 20px 20px; flex-direction: column; gap: 8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h3 style="font-family:var(--font-marker);">Feedback <span id="admin-feedback-totals" style="font-size:0.8rem; font-family:var(--font-body); color:var(--text-muted);"></span></h3>
+        <button class="brutal-btn box" style="padding:5px 10px; font-size:0.76rem;" onclick="loadAdminFeedback()">↻ Refresh feedback</button>
+      </div>
+      <div id="admin-feedback-list"></div>
+    </div>
   </div>
 </div>
 
@@ -494,9 +523,13 @@
 
     <div class="input-dock">
       <div class="input-dock-container">
+        <div class="edit-banner" id="edit-banner" style="display:none;">
+          <span>✎ Editing a message. Sending replaces it and everything after it.</span>
+          <button type="button" onclick="cancelEdit()">Cancel</button>
+        </div>
         <div class="attachments-tray" id="attachments-tray"></div>
         <div class="input-main-box">
-          <textarea id="user-textarea" class="chat-textarea" placeholder="Ask Ori anything, brainstorm an idea, or paste code..." rows="1"></textarea>
+          <textarea id="user-textarea" class="chat-textarea" placeholder="Ask Ori anything, brainstorm an idea, or paste code..." rows="1" dir="auto"></textarea>
           <div class="input-toolbar">
             <div class="toolbar-left">
               <label class="toolbar-btn" title="Attach file or code">
@@ -563,6 +596,12 @@
         </select>
       </div>
 
+      <!-- VOICE LANGUAGE -->
+      <div class="form-group">
+        <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Voice Input Language</div>
+        <select id="voice-lang-select" onchange="setVoiceLang(this.value)" style="width:100%; padding:10px; border:2px solid var(--border-dark); border-radius:10px; background:var(--surface-bg); color:var(--text-main); font-family:var(--font-body); font-weight:700; font-size:0.9rem;"></select>
+      </div>
+
       <!-- THEME SWITCHER -->
       <div class="form-group">
         <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Theme</div>
@@ -601,7 +640,26 @@
       <p style="color:#555;">Loading memories...</p>
     </div>
     <div class="modal-footer">
+      <button id="memory-forget-btn" class="brutal-btn pill" style="background: var(--hl-red); display:none;" onclick="forgetAllMemory()">Forget everything</button>
       <button class="brutal-btn pill" onclick="closeMemoryModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- FEEDBACK MODAL -->
+<div class="modal-overlay" id="feedback-modal" onclick="handleModalBackdropClick(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title"><span>👎</span> What went wrong?</div>
+      <button class="modal-close-btn" onclick="closeFeedbackModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <textarea id="feedback-text" maxlength="500" rows="4" placeholder="Optional: tell us what was off, so we can fix it." dir="auto" style="width:100%; padding:10px 12px; border:2px solid var(--border-dark); border-radius:10px; background:var(--surface-bg); color:var(--text-main); font-family:var(--font-body); font-weight:500; font-size:0.9rem; resize:vertical;"></textarea>
+      <p id="feedback-note" style="font-size:0.75rem; color:var(--text-muted); line-height:1.4;"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="brutal-btn pill" onclick="closeFeedbackModal()">Cancel</button>
+      <button id="feedback-send-btn" class="brutal-btn pill primary" onclick="submitFeedbackModal()">Send feedback</button>
     </div>
   </div>
 </div>
@@ -618,15 +676,17 @@
       
       <p><strong>2. Age Requirement</strong><br>You must be at least <strong>13 years old</strong> to use Ori. If you are under 13, you are strictly prohibited from using this service. By checking the age box and signing in, you confirm you meet this requirement.</p>
 
-      <p><strong>3. What We Store</strong><br>To make the app work, we store your messages, chat titles, and (if you use Google login) your display name and email. If you use Guest mode, your data is tied to a temporary anonymous ID. We also store chat context and facts extracted by the AI to provide a continuous memory experience.</p>
+      <p><strong>3. What We Store</strong><br>To make the app work, we store your messages, chat titles, and (if you use Google login) your display name and email. If you use Guest mode, your data is tied to a temporary anonymous ID. We also store chat context, facts extracted by the AI, and short summaries of long chats to provide a continuous memory experience.</p>
 
-      <p><strong>4. How Your Data is Shared</strong><br>To generate replies, your messages are transmitted securely to third-party AI providers (Google Gemini and Groq). These providers process the text to generate a response. We do not sell your personal data to advertisers or third parties. If you ask a question that requires real-time information, Ori may use Google Search to fetch live data from the web.</p>
+      <p><strong>4. How Your Data is Shared</strong><br>To generate replies, your messages are transmitted securely to third-party AI providers (Google Gemini and Groq). These providers process the text to generate a response. We do not sell your personal data to advertisers or third parties. Ori cannot browse the web or look up live information, so treat news, prices and anything time-sensitive as something to verify elsewhere.</p>
+
+      <p><strong>Feedback</strong><br>If you rate a reply with 👍 or 👎, we store your rating, your optional note, a short excerpt of that reply, and your display name (plus your email if you signed in with Google) so we can improve Ori. Deleting your account removes your feedback too.</p>
 
       <p><strong>5. AI Limitations & Accuracy</strong><br>Ori is an AI, not a human. It can make mistakes, hallucinate facts, or provide inaccurate information. You should never rely on Ori for medical, legal, financial, or emergency advice. Always consult a qualified professional for serious matters.</p>
 
       <p><strong>6. Your Controls & Data Deletion</strong><br>You have full control over your data. You can:
         <ul>
-          <li>View and delete individual memories using the "Memory Bank" in Settings.</li>
+          <li>View, edit and delete individual memories, pause learning, or forget everything using the "Memory Bank" in Settings.</li>
           <li>Export any chat as a text file.</li>
           <li>Delete individual chats from the sidebar.</li>
           <li>Delete your entire account (which permanently removes all your messages, memory, and usage data from our database).</li>
@@ -998,7 +1058,9 @@
     abortController: null,
     persona: localStorage.getItem('ori_persona') || 'default',
     speechRecognition: null,
-    isListening: false
+    isListening: false,
+    editing: null,
+    voiceLang: localStorage.getItem('ori_voice_lang') || 'auto'
   };
 
   const elements = {
@@ -1069,6 +1131,9 @@
     const content = document.getElementById('admin-content');
     if (!adminModal || !content) return;
     adminAuthHeader = null;
+    window.__adminFbLoaded = false;
+    const fbWrap = document.getElementById('admin-feedback-wrap');
+    if (fbWrap) fbWrap.style.display = 'none';
     adminModal.classList.add('open');
     content.innerHTML = `
       <div style="display:flex; flex-direction:column; gap:10px; text-align:center;">
@@ -1203,6 +1268,7 @@
           </table>
         </div>
       `;
+      if (!silent || !window.__adminFbLoaded) loadAdminFeedback();
     } catch (err) {
       if (!silent) {
         content.innerHTML = `
@@ -1215,6 +1281,65 @@
       }
     } finally {
       adminFetchInFlight = false;
+    }
+  };
+
+  window.loadAdminFeedback = async () => {
+    if (!adminAuthHeader) return;
+    const wrap = document.getElementById('admin-feedback-wrap');
+    const list = document.getElementById('admin-feedback-list');
+    const totals = document.getElementById('admin-feedback-totals');
+    if (!wrap || !list) return;
+    try {
+      const workerUrl = window.ORI_WORKER_URL || 'https://ori-backend.hn3156259.workers.dev';
+      const res = await fetch(`${workerUrl}/admin/feedback?limit=100&_t=${Date.now()}`, {
+        headers: { 'Authorization': adminAuthHeader },
+        cache: 'no-store'
+      });
+      if (res.status === 401) return;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      window.__adminFbLoaded = true;
+      wrap.style.display = 'flex';
+      totals.textContent = `👍 ${data.up} · 👎 ${data.down}`;
+      const items = data.feedback || [];
+      if (!items.length) {
+        list.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem;">No feedback yet.</p>';
+        return;
+      }
+      list.innerHTML = items.map(f => {
+        const who = f.email
+          ? escapeHtml(f.email) + (f.name ? ` (${escapeHtml(f.name)})` : '')
+          : (f.name ? `${escapeHtml(f.name)} · guest` : 'Unknown user');
+        const when = new Date(f.created_at * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        return `<div class="admin-fb-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div><strong>${f.rating > 0 ? '👍' : '👎'} ${who}</strong><div style="color:var(--text-muted); font-size:0.72rem;">${escapeHtml(when)}</div></div>
+            <button class="brutal-btn box" style="padding:2px 8px; font-size:0.72rem;" onclick="deleteAdminFeedback(${Number(f.id)})" aria-label="Delete this feedback">Delete</button>
+          </div>
+          ${f.comment ? `<p style="margin-top:6px; font-weight:600;" dir="auto">${escapeHtml(f.comment)}</p>` : ''}
+          ${f.reply_excerpt ? `<p style="margin-top:6px; color:var(--text-muted); font-size:0.76rem; border-left:3px solid var(--border-dark); padding-left:8px;" dir="auto">${escapeHtml(f.reply_excerpt)}</p>` : ''}
+        </div>`;
+      }).join('');
+    } catch (err) {
+      wrap.style.display = 'flex';
+      list.innerHTML = `<p style="color:#B91C1C; font-weight:700; font-size:0.85rem;">Failed to load feedback: ${escapeHtml(err.message)}</p>`;
+    }
+  };
+
+  window.deleteAdminFeedback = async (id) => {
+    if (!adminAuthHeader || !confirm('Delete this feedback entry?')) return;
+    try {
+      const workerUrl = window.ORI_WORKER_URL || 'https://ori-backend.hn3156259.workers.dev';
+      const res = await fetch(`${workerUrl}/admin/feedback/delete`, {
+        method: 'POST',
+        headers: { 'Authorization': adminAuthHeader, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      loadAdminFeedback();
+    } catch (err) {
+      showToast('Failed to delete feedback.', 'error');
     }
   };
 
@@ -1250,41 +1375,114 @@
     closeSettingsModal();
     document.getElementById('memory-modal').classList.add('open');
     const list = document.getElementById('memory-list');
+    const forgetBtn = document.getElementById('memory-forget-btn');
+    if (forgetBtn) forgetBtn.style.display = 'none';
     if (window.oriIsGuest) {
       list.innerHTML = '<p style="text-align:center; color:var(--text-muted);">Memory Bank is saved for Google accounts. Sign in with Google to use persistent memory!</p>';
       return;
     }
     list.innerHTML = '<p>Loading...</p>';
-    
+
     try {
       const res = await window.oriFetch("/memory");
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const facts = data.facts || [];
-      
+
+      list.innerHTML = '';
+
+      const pauseRow = document.createElement('label');
+      pauseRow.className = 'memory-pause-row';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.id = 'memory-pause-cb';
+      cb.checked = !!data.paused;
+      cb.addEventListener('change', () => setMemoryPaused(cb.checked, cb));
+      const pauseText = document.createElement('span');
+      pauseText.textContent = "Pause learning: Ori won't save new things about me";
+      pauseRow.appendChild(cb);
+      pauseRow.appendChild(pauseText);
+      list.appendChild(pauseRow);
+
       if (facts.length === 0) {
-        list.innerHTML = '<p style="text-align:center; color:var(--text-muted);">Ori hasn\'t learned anything about you yet. Keep chatting!</p>';
+        const empty = document.createElement('p');
+        empty.style.cssText = 'text-align:center; color:var(--text-muted);';
+        empty.textContent = "Ori hasn't learned anything about you yet. Keep chatting!";
+        list.appendChild(empty);
         return;
       }
-      
-      list.innerHTML = '';
+
+      if (forgetBtn) forgetBtn.style.display = '';
       facts.forEach(f => {
         const div = document.createElement('div');
-        div.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:var(--surface-bg); border:2px solid var(--border-dark); padding:10px; margin-bottom:8px; border-radius:8px; box-shadow: 2px 2px 0 var(--shadow-color);';
+        div.className = 'memory-item';
+        div.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:6px; background:var(--surface-bg); border:2px solid var(--border-dark); padding:10px; margin-bottom:8px; border-radius:8px; box-shadow: 2px 2px 0 var(--shadow-color);';
         const span = document.createElement('span');
-        span.style.cssText = 'font-size:0.9rem; font-weight:600; flex:1; margin-right:10px;';
+        span.style.cssText = 'font-size:0.9rem; font-weight:600; flex:1; margin-right:4px;';
+        span.setAttribute('dir', 'auto');
         span.textContent = f.fact;
+        const editBtn = document.createElement('button');
+        editBtn.className = 'brutal-btn icon-only';
+        editBtn.style.cssText = 'padding:4px;';
+        editBtn.title = 'Edit this memory';
+        editBtn.setAttribute('aria-label', 'Edit this memory');
+        editBtn.textContent = '✏️';
+        editBtn.addEventListener('click', () => editMemory(f, span));
         const delBtn = document.createElement('button');
         delBtn.className = 'brutal-btn icon-only';
         delBtn.style.cssText = 'padding:4px; color:red;';
+        delBtn.title = 'Forget this';
+        delBtn.setAttribute('aria-label', 'Forget this memory');
         delBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
         delBtn.addEventListener('click', () => deleteMemory(f.fact, delBtn));
         div.appendChild(span);
+        div.appendChild(editBtn);
         div.appendChild(delBtn);
         list.appendChild(div);
       });
     } catch (err) {
       list.innerHTML = '<p style="color:red;">Failed to load memory. Try again in a moment.</p>';
+    }
+  };
+
+  window.setMemoryPaused = async (paused, cb) => {
+    try {
+      const res = await window.oriFetch("/memory/pause", { method: "POST", body: JSON.stringify({ paused }) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      showToast(paused ? "Learning paused." : "Learning resumed.", "success");
+    } catch (err) {
+      cb.checked = !paused;
+      showToast("Couldn't change that setting. Try again.", "error");
+    }
+  };
+
+  window.editMemory = async (f, span) => {
+    const next = prompt("Edit this memory:", f.fact);
+    if (next === null) return;
+    const clean = next.trim();
+    if (clean === f.fact) return;
+    if (clean.length < 2) { showToast("Write at least a few characters.", "error"); return; }
+    try {
+      const res = await window.oriFetch("/memory/edit", { method: "POST", body: JSON.stringify({ fact: f.fact, newFact: clean }) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      f.fact = data.fact || clean;
+      span.textContent = f.fact;
+      showToast("Memory updated.", "success");
+    } catch (err) {
+      showToast("Failed to update memory.", "error");
+    }
+  };
+
+  window.forgetAllMemory = async () => {
+    if (!confirm("Make Ori forget everything it has learned about you? This can't be undone.")) return;
+    try {
+      const res = await window.oriFetch("/memory", { method: "DELETE", body: JSON.stringify({ all: true }) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      showToast("Ori has forgotten everything.", "success");
+      openMemoryModal();
+    } catch (err) {
+      showToast("Failed to clear memory.", "error");
     }
   };
 
@@ -1389,7 +1587,38 @@
     return err;
   }
 
-  async function sendToBackend({ message, attachments, regenerate = false }) {
+  function newRequestId() {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+    return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+  }
+
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+  // The server says it already received this request (our automatic re-send after a network blip).
+  // For signed-in users the reply is saved server-side, so we fetch it instead of asking twice.
+  async function recoverReplyAfterDuplicate(chatId, userText) {
+    if (window.oriIsGuest) return null;
+    for (let i = 0; i < 6; i++) {
+      await sleep(2000);
+      if (STATE.abortController && STATE.abortController.signal.aborted) {
+        const e = new Error('aborted'); e.name = 'AbortError'; throw e;
+      }
+      try {
+        const res = await window.oriFetch(`/messages?chatId=${encodeURIComponent(chatId)}`);
+        if (!res.ok) continue;
+        const data = await res.json();
+        const msgs = data.messages || [];
+        const last = msgs[msgs.length - 1];
+        const prev = msgs[msgs.length - 2];
+        if (last && last.role === 'assistant' && prev && prev.role === 'user' && (!userText || prev.content.startsWith(userText))) {
+          return last.content;
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  async function sendToBackend({ message, attachments, regenerate = false, editDrop = 0 }) {
     if (!window.oriAuthReady || !window.oriUid) {
       showToast("Still signing you in — try again in a second.", 'error');
       return;
@@ -1415,6 +1644,7 @@
     const finishRender = () => {
       if (renderTimer) { clearTimeout(renderTimer); renderTimer = null; }
       renderNow();
+      if (botBubble) enhanceCodeBlocks(botBubble);
     };
 
     try {
@@ -1428,9 +1658,12 @@
         thinking: false,
         persona: STATE.persona,
         tz,
+        requestId: newRequestId(),
         regenerate: !!regenerate,
         attachments: (attachments || []).map(a => ({ mimeType: a.type, data: a.base64 })),
+        attachmentNames: (attachments || []).map(a => a.name),
       };
+      if (editDrop > 0 && !window.oriIsGuest) payload.editDrop = editDrop;
       if (window.oriIsGuest && activeSession) {
         payload.history = activeSession.messages.slice(-11, -1).map(m => ({ role: m.role, content: m.content }));
       }
@@ -1446,7 +1679,22 @@
         if (netErr.name === 'AbortError') throw netErr;
         await new Promise(r => setTimeout(r, 350));
         if (STATE.abortController.signal.aborted) throw netErr;
+        // Same requestId: if the first attempt actually reached the server, it answers 409 instead of doing the work twice.
         res = await window.oriFetch("/", fetchOpts);
+      }
+
+      if (res.status === 409) {
+        const recovered = await recoverReplyAfterDuplicate(payload.chatId, message);
+        if (!recovered) {
+          throw new Error(window.oriIsGuest
+            ? "The connection dropped. Please send that message again."
+            : "Your message went through, but the reply didn't reach you. Reopen this chat in a moment to see it.");
+        }
+        elements.typingIndicator.style.display = 'none';
+        botBubble = appendMessageBubble('bot', recovered, '', true);
+        attachMessageActions(botBubble);
+        scrollToBottom(true);
+        return recovered;
       }
 
       if (res.status === 429) {
@@ -1516,6 +1764,7 @@
       if (err.name === 'AbortError') {
         if (botBubble && fullText.trim().length > 1) {
           botBubble.innerHTML = renderSafeMarkdown(fullText);
+          enhanceCodeBlocks(botBubble);
           attachMessageActions(botBubble);
           return fullText;
         }
@@ -1532,6 +1781,8 @@
   window.addEventListener('DOMContentLoaded', () => {
     setupTextareaAutoResize();
     setupSpeechRecognition();
+    setupVoiceLangSelect();
+    setupAccessibility();
     renderPromptStarters();
     if (window.innerWidth > 820) {
       setTimeout(() => elements.textarea.focus(), 300);
@@ -1640,7 +1891,7 @@
       const chats = data.chats || [];
       STATE.sessions = chats.slice().reverse().map(c => ({
         id: c.chat_id,
-        title: formatChatTitle(c.snippet),
+        title: c.custom_title || formatChatTitle(c.snippet),
         messages: [],
       }));
       renderHistorySidebar();
@@ -1661,10 +1912,11 @@
       const merged = (data.chats || []).slice().reverse().map(c => {
         const existing = byId.get(c.chat_id);
         if (existing) {
-          if (!existing.title) existing.title = formatChatTitle(c.snippet);
+          if (c.custom_title) existing.title = c.custom_title;
+          else if (!existing.title) existing.title = formatChatTitle(c.snippet);
           return existing;
         }
-        return { id: c.chat_id, title: formatChatTitle(c.snippet), messages: [] };
+        return { id: c.chat_id, title: c.custom_title || formatChatTitle(c.snippet), messages: [] };
       });
       const current = getCurrentSession();
       if (current && !merged.includes(current)) merged.push(current);
@@ -1690,6 +1942,7 @@
 
   function createNewChat() {
     if (guardBusy()) return;
+    cancelEdit();
     STATE.currentSessionId = null;
     elements.messagesList.innerHTML = '';
     elements.heroWelcome.style.display = 'flex';
@@ -1711,6 +1964,7 @@
 
   async function selectSession(sessionId) {
     if (guardBusy()) return;
+    cancelEdit();
     STATE.currentSessionId = sessionId;
     elements.heroWelcome.style.display = 'none';
     elements.messagesList.innerHTML = '';
@@ -1748,6 +2002,35 @@
       scrollToBottom(true);
     } catch (err) {
       console.error('Failed to load chat', err);
+    }
+  }
+
+  async function renameSession(e, sessionId) {
+    e.stopPropagation();
+    const session = STATE.sessions.find(x => x.id === sessionId);
+    if (!session) return;
+    const next = prompt("Rename this chat (leave empty to go back to the automatic name):", session.title || '');
+    if (next === null) return;
+    const clean = next.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (window.oriIsGuest) {
+      if (!clean) { showToast("Type a name for the chat.", 'error'); return; }
+      session.title = clean;
+      saveGuestSessions();
+      renderHistorySidebar();
+      return;
+    }
+    try {
+      const res = await window.oriFetch("/chats/rename", { method: "POST", body: JSON.stringify({ chatId: sessionId, title: clean }) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (data.title) {
+        session.title = data.title;
+        renderHistorySidebar();
+      } else {
+        await softRefreshSessions();
+      }
+    } catch (err) {
+      showToast("Couldn't rename the chat. Try again.", 'error');
     }
   }
 
@@ -1835,11 +2118,13 @@
 
       item.innerHTML = `
         <span class="history-title" title="${escapeHtml(session.title)}">${escapeHtml(session.title)}</span>
-        <button class="history-delete-btn" title="Delete chat">
+        <button class="history-rename-btn" title="Rename chat" aria-label="Rename chat">✎</button>
+        <button class="history-delete-btn" title="Delete chat" aria-label="Delete chat">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
         </button>
       `;
       item.querySelector('.history-delete-btn').addEventListener('click', (e) => deleteSession(e, session.id));
+      item.querySelector('.history-rename-btn').addEventListener('click', (e) => renameSession(e, session.id));
       elements.historyContainer.appendChild(item);
     });
   }
@@ -1908,6 +2193,10 @@
 
     const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
+    const edit = STATE.editing;
+    STATE.editing = null;
+    hideEditBanner();
+
     let createdSession = false;
     if (!STATE.currentSessionId) {
       const newSession = {
@@ -1921,6 +2210,16 @@
     }
 
     const activeSession = getCurrentSession();
+
+    // Edit and resend: the edited message and everything after it are replaced.
+    let editDrop = 0;
+    let backupMessages = null;
+    if (edit && activeSession && activeSession.messages[edit.index] && activeSession.messages[edit.index].role === 'user') {
+      backupMessages = activeSession.messages.slice();
+      editDrop = activeSession.messages.length - edit.index;
+      activeSession.messages = activeSession.messages.slice(0, edit.index);
+      removeRowsFrom(edit.index);
+    }
 
     let userDisplayContent = text;
     if (STATE.attachments.length > 0) {
@@ -1945,6 +2244,7 @@
       const responseText = await sendToBackend({
         message: text,
         attachments: sentAttachments,
+        editDrop,
       });
 
       elements.typingIndicator.style.display = 'none';
@@ -1962,14 +2262,21 @@
     } catch (err) {
       elements.typingIndicator.style.display = 'none';
       if (err.message === "Rate limited") {
-        // Nothing was sent, so take the message back and let the user re-send after the reset.
-        const row = userBubble ? userBubble.closest('.message-row') : null;
-        if (row) row.remove();
-        activeSession.messages.pop();
-        if (createdSession && activeSession.messages.length === 0) {
-          STATE.sessions = STATE.sessions.filter(s => s !== activeSession);
-          STATE.currentSessionId = null;
-          elements.heroWelcome.style.display = 'flex';
+        // Nothing was sent, so put everything back and let the user re-send after the reset.
+        if (backupMessages) {
+          activeSession.messages = backupMessages;
+          rerenderSession(activeSession);
+          STATE.editing = edit;
+          document.getElementById('edit-banner').style.display = 'flex';
+        } else {
+          const row = userBubble ? userBubble.closest('.message-row') : null;
+          if (row) row.remove();
+          activeSession.messages.pop();
+          if (createdSession && activeSession.messages.length === 0) {
+            STATE.sessions = STATE.sessions.filter(s => s !== activeSession);
+            STATE.currentSessionId = null;
+            elements.heroWelcome.style.display = 'flex';
+          }
         }
         elements.textarea.value = text;
         elements.textarea.dispatchEvent(new Event('input'));
@@ -1977,7 +2284,7 @@
         sentAttachments.forEach(renderAttachmentChip);
         renderHistorySidebar();
       } else {
-        appendMessageBubble('bot', `⚠️ **Error:** ${err.message}`, timeStr, true);
+        appendErrorBubble(err.message, timeStr);
         refreshUsageCounter();
       }
     } finally {
@@ -1988,6 +2295,134 @@
     }
   }
 
+  const stripBadges = (t) => String(t || '').replace(/(?:\n\n)?(?:📎 \*\[[^\]]*\]\*\s*)+$/u, '').trim();
+
+  function hideEditBanner() {
+    const b = document.getElementById('edit-banner');
+    if (b) b.style.display = 'none';
+  }
+
+  function cancelEdit() {
+    if (!STATE.editing) return;
+    const was = STATE.editing;
+    STATE.editing = null;
+    hideEditBanner();
+    if (elements.textarea.value.trim() === was.original) {
+      elements.textarea.value = '';
+      elements.textarea.style.height = 'auto';
+    }
+  }
+
+  function startEditMessage(btn) {
+    if (guardBusy()) return;
+    const row = btn.closest('.message-row');
+    const rows = Array.from(elements.messagesList.querySelectorAll('.message-row')).filter(r => !r.classList.contains('ephemeral'));
+    const idx = rows.indexOf(row);
+    const session = getCurrentSession();
+    const msg = session && session.messages[idx];
+    if (!msg || msg.role !== 'user') {
+      showToast("Couldn't find that message to edit.", 'error');
+      return;
+    }
+    const textOnly = stripBadges(msg.content);
+    STATE.editing = { index: idx, original: textOnly };
+    elements.textarea.value = textOnly;
+    elements.textarea.dispatchEvent(new Event('input'));
+    document.getElementById('edit-banner').style.display = 'flex';
+    elements.textarea.focus();
+  }
+
+  // Removes the chat row at this message index and everything after it (error rows included).
+  function removeRowsFrom(index) {
+    const rows = Array.from(elements.messagesList.children);
+    let n = -1;
+    let start = -1;
+    for (let i = 0; i < rows.length; i++) {
+      if (!rows[i].classList.contains('ephemeral')) {
+        n++;
+        if (n === index) { start = i; break; }
+      }
+    }
+    if (start < 0) return;
+    for (let i = rows.length - 1; i >= start; i--) rows[i].remove();
+  }
+
+  function rerenderSession(session) {
+    elements.messagesList.innerHTML = '';
+    (session.messages || []).forEach(msg => {
+      const b = appendMessageBubble(msg.role, msg.content, msg.timestamp || '', false);
+      if (msg.role === 'bot') attachMessageActions(b);
+    });
+    scrollToBottom(true);
+  }
+
+  function appendErrorBubble(text, timeStr) {
+    const b = appendMessageBubble('bot', `⚠️ **Error:** ${text}`, timeStr || '', true);
+    const row = b.closest('.message-row');
+    if (row) row.classList.add('ephemeral');
+    return b;
+  }
+
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    return new Promise((resolve, reject) => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed; opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        const done = document.execCommand('copy');
+        ta.remove();
+        done ? resolve() : reject(new Error('copy failed'));
+      } catch (e) { reject(e); }
+    });
+  }
+
+  // Adds a language label + Copy button to each code block and colors it when highlight.js is available.
+  function enhanceCodeBlocks(root) {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll('pre').forEach((pre) => {
+      if (pre.dataset.enhanced) return;
+      const code = pre.querySelector('code');
+      if (!code) return;
+      pre.dataset.enhanced = '1';
+      const cls = Array.from(code.classList).find(c => c.startsWith('language-'));
+      const lang = cls ? cls.slice(9) : '';
+      if (window.hljs && lang) {
+        try { if (window.hljs.getLanguage(lang)) window.hljs.highlightElement(code); } catch (e) {}
+      }
+      const header = document.createElement('div');
+      header.className = 'code-header';
+      const label = document.createElement('span');
+      label.textContent = lang || 'code';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-code-btn';
+      btn.textContent = 'Copy';
+      btn.setAttribute('aria-label', 'Copy code');
+      btn.addEventListener('click', () => {
+        copyTextToClipboard(code.textContent).then(() => {
+          btn.textContent = 'Copied ✓';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
+        }).catch(() => showToast("Couldn't copy the code.", 'error'));
+      });
+      header.appendChild(label);
+      header.appendChild(btn);
+      pre.insertBefore(header, pre.firstChild);
+    });
+  }
+
+  // The bubble's text without the code-block toolbars (so Copy / Play don't include "Copy" labels).
+  function getBubbleText(bubble) {
+    if (!bubble) return '';
+    const heads = Array.from(bubble.querySelectorAll('.code-header'));
+    heads.forEach(h => { h.style.display = 'none'; });
+    const t = bubble.innerText || bubble.textContent || '';
+    heads.forEach(h => { h.style.display = ''; });
+    return t;
+  }
+
   function appendMessageBubble(role, content, timestamp, shouldAnimate = true) {
     const row = document.createElement('div');
     row.className = `message-row ${role}`;
@@ -1995,30 +2430,39 @@
 
     const isUser = role === 'user';
     const avatarContent = isUser ? 'ME' : 'ORI';
-    
-    const htmlContent = isUser ? escapeHtml(content).replace(/\n/g, '<br>') : renderSafeMarkdown(content || '');
+
+    const actionsHtml = isUser
+      ? `<div class="message-actions user-actions">
+             <button type="button" class="action-icon-btn" onclick="startEditMessage(this)" title="Edit this message" aria-label="Edit this message">✎ Edit</button>
+          </div>`
+      : `<div class="message-actions" style="display:none;">
+             <button class="action-icon-btn" onclick="copyMessageText(this)" title="Copy text"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy</button>
+             <button class="action-icon-btn" onclick="speakMessage(this)" title="Read aloud">🔊 Play</button>
+             <button class="action-icon-btn" onclick="regenerateResponse(this)" title="Regenerate response">↻ Regenerate</button>
+             <button class="action-icon-btn" data-feedback="up" onclick="thumbsFeedback(this, true)" title="Helpful" aria-label="Helpful">👍</button>
+             <button class="action-icon-btn" data-feedback="down" onclick="thumbsFeedback(this, false)" title="Needs work" aria-label="Needs work">👎</button>
+          </div>`;
 
     row.innerHTML = `
       <div class="avatar-badge">${avatarContent}</div>
       <div class="bubble-wrapper">
-        <div class="message-bubble">${htmlContent}</div>
+        <div class="message-bubble"></div>
         <div class="message-meta">
-          <span>${timestamp}</span>
-          <div class="message-actions" style="display:none;">
-             <button class="action-icon-btn" onclick="copyMessageText(this)" title="Copy text"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy</button>
-             <button class="action-icon-btn" onclick="speakMessage(this)" title="Read aloud">🔊 Play</button>
-             <button class="action-icon-btn" onclick="regenerateResponse(this)" title="Regenerate response">↻ Regenerate</button>
-             <button class="action-icon-btn" onclick="thumbsFeedback(this, true)" title="Helpful">👍</button>
-             <button class="action-icon-btn" onclick="thumbsFeedback(this, false)" title="Needs work">👎</button>
-          </div>
+          <span>${escapeHtml(timestamp)}</span>
+          ${actionsHtml}
         </div>
       </div>
     `;
 
     elements.messagesList.appendChild(row);
     const bubble = row.querySelector('.message-bubble');
-    if (isUser) bubble.innerHTML = `<p dir="auto">${escapeHtml(content).replace(/\n/g, '<br>')}</p>`;
-    
+    if (isUser) {
+      bubble.innerHTML = `<p dir="auto">${escapeHtml(content).replace(/\n/g, '<br>')}</p>`;
+    } else {
+      bubble.innerHTML = renderSafeMarkdown(content || '');
+      if (content) enhanceCodeBlocks(bubble);
+    }
+
     return bubble;
   }
 
@@ -2071,17 +2515,87 @@
 
   function copyMessageText(btn) {
     const bubble = btn.closest('.bubble-wrapper').querySelector('.message-bubble');
-    const text = bubble.innerText;
-    navigator.clipboard.writeText(text).then(() => {
+    const text = getBubbleText(bubble);
+    copyTextToClipboard(text).then(() => {
       const originalText = btn.innerHTML;
       btn.innerHTML = '✓ Copied!';
       setTimeout(() => btn.innerHTML = originalText, 1400);
     });
   }
 
+  async function submitFeedback({ rating, comment = '', replyExcerpt = '' }) {
+    try {
+      const res = await window.oriFetch('/feedback', {
+        method: 'POST',
+        body: JSON.stringify({ rating, comment, replyExcerpt, chatId: STATE.currentSessionId || '' })
+      });
+      if (res.status === 429) {
+        const d = await res.json().catch(() => ({}));
+        showToast(d.message || "You're sending feedback very quickly. Try again in a bit.", 'error');
+        return false;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return true;
+    } catch (e) {
+      showToast("Couldn't send feedback. Please try again.", 'error');
+      return false;
+    }
+  }
+
   function thumbsFeedback(btn, isPositive) {
-    btn.style.background = isPositive ? 'var(--hl-green)' : 'var(--hl-red)';
-    btn.disabled = true;
+    const bubble = btn.closest('.bubble-wrapper').querySelector('.message-bubble');
+    const excerpt = getBubbleText(bubble).trim().slice(0, 300);
+    const actions = btn.closest('.message-actions');
+    const markDone = () => {
+      actions.querySelectorAll('[data-feedback]').forEach(b => { b.disabled = true; });
+      btn.style.background = isPositive ? 'var(--hl-green)' : 'var(--hl-red)';
+    };
+    if (isPositive) {
+      btn.disabled = true;
+      submitFeedback({ rating: 'up', replyExcerpt: excerpt }).then(ok => {
+        if (ok) { markDone(); showToast('Thanks for the feedback!', 'success'); }
+        else btn.disabled = false;
+      });
+      return;
+    }
+    openFeedbackModal({ excerpt, onSent: markDone });
+  }
+
+  let feedbackCtx = null;
+
+  function openFeedbackModal(ctx) {
+    feedbackCtx = ctx;
+    const note = document.getElementById('feedback-note');
+    note.textContent = window.oriIsGuest
+      ? 'Sent to the developer with the name you entered and a short excerpt of this reply.'
+      : 'Sent to the developer with your name and email, and a short excerpt of this reply.';
+    const ta = document.getElementById('feedback-text');
+    ta.value = '';
+    document.getElementById('feedback-modal').classList.add('open');
+    setTimeout(() => ta.focus(), 50);
+  }
+
+  function closeFeedbackModal() {
+    document.getElementById('feedback-modal').classList.remove('open');
+    feedbackCtx = null;
+  }
+
+  async function submitFeedbackModal() {
+    const c = feedbackCtx;
+    if (!c) return;
+    const sendBtn = document.getElementById('feedback-send-btn');
+    sendBtn.disabled = true;
+    const ok = await submitFeedback({
+      rating: 'down',
+      comment: document.getElementById('feedback-text').value.trim(),
+      replyExcerpt: c.excerpt
+    });
+    sendBtn.disabled = false;
+    if (ok) {
+      c.onSent();
+      closeFeedbackModal();
+      showToast('Thanks, your feedback was sent.', 'success');
+    }
   }
 
   function speakMessage(btn) {
@@ -2098,7 +2612,7 @@
       }
     }
     const bubble = btn.closest('.bubble-wrapper').querySelector('.message-bubble');
-    const text = bubble ? bubble.innerText.trim() : '';
+    const text = bubble ? getBubbleText(bubble).trim() : '';
     if (!text) return;
     const utter = new SpeechSynthesisUtterance(text);
     btn.dataset.speaking = '1';
@@ -2127,7 +2641,7 @@
     let userText = '';
     if (activeSession) {
       for (let i = activeSession.messages.length - 1; i >= 0; i--) {
-        if (activeSession.messages[i].role === 'user') { userText = activeSession.messages[i].content; break; }
+        if (activeSession.messages[i].role === 'user') { userText = stripBadges(activeSession.messages[i].content); break; }
       }
     }
     if (!userText) {
@@ -2135,7 +2649,7 @@
       while (prev && !prev.classList.contains('user')) {
         prev = prev.previousElementSibling;
       }
-      userText = prev?.querySelector('.message-bubble')?.innerText?.trim() || '';
+      userText = stripBadges(getBubbleText(prev?.querySelector('.message-bubble')).trim());
     }
     if (!userText) {
       showToast("Could not find the prompt to regenerate.", 'error');
@@ -2176,7 +2690,7 @@
       elements.typingIndicator.style.display = 'none';
       restoreOld();
       if (err.message !== "Rate limited") {
-        appendMessageBubble('bot', `⚠️ **Error:** ${err.message}`, timeStr, true);
+        appendErrorBubble(err.message, timeStr);
         refreshUsageCounter();
       }
     } finally {
@@ -2230,6 +2744,8 @@
     const removeBtn = document.createElement('span');
     removeBtn.className = 'attachment-chip-remove';
     removeBtn.innerHTML = '&times;';
+    removeBtn.setAttribute('role', 'button');
+    removeBtn.setAttribute('aria-label', 'Remove ' + attachment.name);
     removeBtn.addEventListener('click', () => removeAttachment(attachment, removeBtn));
     chip.appendChild(removeBtn);
     elements.attachmentsTray.appendChild(chip);
@@ -2274,10 +2790,44 @@
     };
   }
 
+  const VOICE_LANGS = [
+    ['auto', 'Automatic (my browser language)'],
+    ['en-US', 'English (US)'], ['en-GB', 'English (UK)'], ['en-IN', 'English (India)'], ['en-AU', 'English (Australia)'],
+    ['es-ES', 'Spanish (Spain)'], ['es-MX', 'Spanish (Mexico)'], ['pt-BR', 'Portuguese (Brazil)'], ['pt-PT', 'Portuguese (Portugal)'],
+    ['fr-FR', 'French'], ['de-DE', 'German'], ['it-IT', 'Italian'], ['nl-NL', 'Dutch'], ['sv-SE', 'Swedish'],
+    ['nb-NO', 'Norwegian'], ['da-DK', 'Danish'], ['fi-FI', 'Finnish'], ['pl-PL', 'Polish'], ['cs-CZ', 'Czech'],
+    ['ro-RO', 'Romanian'], ['hu-HU', 'Hungarian'], ['el-GR', 'Greek'], ['uk-UA', 'Ukrainian'], ['ru-RU', 'Russian'],
+    ['tr-TR', 'Turkish'], ['he-IL', 'Hebrew'], ['ar-SA', 'Arabic'], ['fa-IR', 'Persian'],
+    ['hi-IN', 'Hindi'], ['ur-PK', 'Urdu'], ['bn-BD', 'Bengali'], ['pa-IN', 'Punjabi'], ['ta-IN', 'Tamil'],
+    ['te-IN', 'Telugu'], ['mr-IN', 'Marathi'], ['gu-IN', 'Gujarati'],
+    ['id-ID', 'Indonesian'], ['ms-MY', 'Malay'], ['fil-PH', 'Filipino'], ['vi-VN', 'Vietnamese'], ['th-TH', 'Thai'],
+    ['ja-JP', 'Japanese'], ['ko-KR', 'Korean'], ['zh-CN', 'Chinese (Simplified)'], ['zh-TW', 'Chinese (Traditional)'],
+    ['sw-KE', 'Swahili'], ['af-ZA', 'Afrikaans'], ['am-ET', 'Amharic'],
+  ];
+
+  function resolveVoiceLang() {
+    const v = STATE.voiceLang;
+    return v && v !== 'auto' ? v : (navigator.language || 'en-US');
+  }
+
+  function setupVoiceLangSelect() {
+    const sel = document.getElementById('voice-lang-select');
+    if (!sel) return;
+    sel.innerHTML = VOICE_LANGS.map(([code, label]) => `<option value="${code}">${label}</option>`).join('');
+    sel.value = VOICE_LANGS.some(l => l[0] === STATE.voiceLang) ? STATE.voiceLang : 'auto';
+  }
+
+  function setVoiceLang(v) {
+    STATE.voiceLang = v;
+    try { localStorage.setItem('ori_voice_lang', v); } catch (e) {}
+    if (STATE.speechRecognition) STATE.speechRecognition.lang = resolveVoiceLang();
+  }
+
   function toggleVoiceInput() {
     if (!STATE.speechRecognition) return;
     if (!STATE.isListening) {
       try {
+        STATE.speechRecognition.lang = resolveVoiceLang();
         STATE.speechRecognition.start();
         STATE.isListening = true;
         elements.micBtn.style.background = 'var(--hl-pink)';
@@ -2324,6 +2874,36 @@
     if (e.target.classList && e.target.classList.contains('modal-overlay')) {
       e.target.classList.remove('open');
     }
+  }
+
+  // Escape closes the top-most open dialog (but never the mandatory sign-in / name / privacy steps).
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = Array.from(document.querySelectorAll('.modal-overlay.open'));
+    if (!open.length) {
+      if (STATE.editing) cancelEdit();
+      return;
+    }
+    const top = open[open.length - 1];
+    if (top.id === 'admin-modal') { closeAdminModal(); return; }
+    if (top.id === 'privacy-modal' && !window.oriAuthReady) return;
+    top.classList.remove('open');
+  });
+
+  // Screen-reader labels for icon-only controls and dialogs.
+  function setupAccessibility() {
+    document.querySelectorAll('.modal-overlay').forEach(o => {
+      const box = o.querySelector('.modal-box');
+      if (!box) return;
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      const title = box.querySelector('.modal-title');
+      if (title) box.setAttribute('aria-label', title.textContent.replace(/\s+/g, ' ').trim());
+    });
+    document.querySelectorAll('.modal-close-btn').forEach(b => b.setAttribute('aria-label', 'Close'));
+    document.querySelectorAll('button[title]:not([aria-label])').forEach(b => b.setAttribute('aria-label', b.getAttribute('title')));
+    const sendBtn = document.getElementById('send-btn');
+    if (sendBtn) sendBtn.setAttribute('aria-live', 'polite');
   }
 </script>
 </body>
