@@ -378,6 +378,25 @@
     body.native-app .message-bubble, body.native-app textarea, body.native-app input { -webkit-user-select: text; user-select: text; }
     /* ===== "Get the app" buttons: hidden inside the app itself and on iPhones (APK is Android-only) ===== */
     body.native-app .get-app, html.no-apk .get-app { display: none !important; }
+    /* ===== Midnight (dark) theme: contrast fixes ===== */
+    :root { --link: #2563EB; --danger: #B91C1C; }
+    [data-theme="dark"] {
+      --border-dark: #5A6479; --shadow-color: #05070B; --text-muted: #AEB6C4;
+      --surface-bg: #1A1E29; --accent-user-bubble: #26324A; --accent-bot-bubble: #1A1E29;
+      --link: #8CC4FF; --danger: #FCA5A5;
+    }
+    [data-theme="dark"] .app-header { border-bottom-color: var(--border-dark); }
+    [data-theme="dark"] .message-bubble pre { background: #0A0C11; border-color: var(--border-dark); box-shadow: 3px 3px 0 var(--shadow-color); }
+    [data-theme="dark"] .code-header { background: #151922; border-bottom-color: var(--border-dark); }
+    [data-theme="dark"] .message-bubble code { background: rgba(255,255,255,0.10); border-color: rgba(255,255,255,0.22); }
+    [data-theme="dark"] .message-bubble pre code { background: transparent; border: none; }
+    [data-theme="dark"] .message-bubble th { background: #232A3A; }
+    [data-theme="dark"] .message-bubble th, [data-theme="dark"] .message-bubble td { border-color: var(--border-dark); }
+    .message-bubble a, .hero-author span, .chat-footer-contact a { color: var(--link); }
+    .history-rename-btn:hover, .chat-footer-contact a:hover { color: var(--link); }
+    .action-icon-btn:disabled { opacity: 0.55; cursor: default; }
+    .action-icon-btn.selected { outline: 2px solid var(--border-dark); }
+    @media (hover: none) { .message-actions .action-icon-btn { min-height: 34px; min-width: 38px; } }
   </style>
 </head>
 <body>
@@ -410,9 +429,9 @@
   <div class="modal-box" style="max-width: 360px; text-align:center;">
     <div class="modal-body" style="padding-top: 28px;">
       <h1 style="font-family: var(--font-marker); font-size: 2.4rem; margin-bottom: 4px;">Ori</h1>
-      <p style="color:#555; margin-bottom: 22px;">Remembers, adapts, has opinions.<br>Pick how you want in.</p>
+      <p style="color:var(--text-muted); margin-bottom: 22px;">Remembers, adapts, has opinions.<br>Pick how you want in.</p>
       
-      <label style="display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:16px; cursor:pointer; font-size:0.9rem; font-weight:600; color:#333;">
+      <label style="display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:16px; cursor:pointer; font-size:0.9rem; font-weight:600; color:var(--text-main);">
         <input type="checkbox" id="age-checkbox" onchange="toggleAuthButtons()" style="width:18px; height:18px; accent-color:var(--border-dark); cursor:pointer;">
         I am 13 years or older
       </label>
@@ -438,7 +457,7 @@
       <button class="modal-close-btn" onclick="closeGuestModal()">&times;</button>
     </div>
     <div class="modal-body">
-      <p style="font-size:0.95rem; line-height:1.5; color:#333;">
+      <p style="font-size:0.95rem; line-height:1.5; color:var(--text-main);">
         Guest mode gives you <strong>10 messages</strong> every 5 hours.<br><br>
         To keep your chat history, memory, and get <strong>40 messages</strong>, sign in with Google.
       </p>
@@ -455,11 +474,11 @@
   <div class="modal-box" style="max-width: 360px; text-align:center;">
     <div class="modal-body" style="padding-top: 28px;">
       <h1 style="font-size: 1.4rem; margin-bottom: 6px;">What should we call you?</h1>
-      <p style="color:#555; margin-bottom: 16px; font-size:0.85rem;">Ori will use this to talk to you — letters, numbers, or spaces, 1-30 characters.</p>
+      <p style="color:var(--text-muted); margin-bottom: 16px; font-size:0.85rem;">Ori will use this to talk to you — letters, numbers, or spaces, 1-30 characters.</p>
       <input id="name-gate-input" type="text" maxlength="30" placeholder="Your name"
              style="width:100%; padding:12px; border:3px solid #000; border-radius:10px; font-family:inherit; font-size:1rem; margin-bottom:10px; text-align:center;"
              onkeydown="if(event.key==='Enter') submitDisplayName()">
-      <p id="name-gate-error" style="color:#B91C1C; font-size:0.78rem; min-height:16px; margin-bottom:8px;"></p>
+      <p id="name-gate-error" style="color:var(--danger); font-size:0.78rem; min-height:16px; margin-bottom:8px;"></p>
       <button class="brutal-btn box primary" style="width:100%; padding:12px;" onclick="submitDisplayName()">Continue</button>
     </div>
   </div>
@@ -502,7 +521,6 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
       Settings
     </button>
-    <button class="brutal-btn icon-only show-mobile-only get-app" onclick="downloadApp()" title="Download the Ori Android app" aria-label="Download the Ori Android app"><span aria-hidden="true">📱</span></button>
     <button class="brutal-btn icon-only show-mobile-only" onclick="createNewChat()" title="Start New Chat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
     <button class="brutal-btn icon-only show-mobile-only" onclick="openSettingsModal()" title="Settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
     <button class="brutal-btn icon-only show-mobile-only" id="sidebar-toggle-btn" onclick="toggleSidebar()" title="Toggle History"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
@@ -681,7 +699,7 @@
       <button class="modal-close-btn" onclick="closeMemoryModal()">&times;</button>
     </div>
     <div class="modal-body" id="memory-list" style="max-height: 60vh; overflow-y: auto;">
-      <p style="color:#555;">Loading memories...</p>
+      <p style="color:var(--text-muted);">Loading memories...</p>
     </div>
     <div class="modal-footer">
       <button id="memory-forget-btn" class="brutal-btn pill" style="background: var(--hl-red); display:none;" onclick="forgetAllMemory()">Forget everything</button>
@@ -2678,18 +2696,21 @@
   }
 
   function thumbsFeedback(btn, isPositive) {
+    if (btn.dataset.busy === '1') return;
+    if (btn.classList.contains('selected')) { showToast('Already sent. Thank you!', 'success'); return; }
     const bubble = btn.closest('.bubble-wrapper').querySelector('.message-bubble');
     const excerpt = getBubbleText(bubble).trim().slice(0, 300);
     const actions = btn.closest('.message-actions');
     const markDone = () => {
-      actions.querySelectorAll('[data-feedback]').forEach(b => { b.disabled = true; });
+      actions.querySelectorAll('[data-feedback]').forEach(b => { b.classList.remove('selected'); b.style.background = ''; });
+      btn.classList.add('selected');
       btn.style.background = isPositive ? 'var(--hl-green)' : 'var(--hl-red)';
     };
     if (isPositive) {
-      btn.disabled = true;
+      btn.dataset.busy = '1';
       submitFeedback({ rating: 'up', replyExcerpt: excerpt }).then(ok => {
+        btn.dataset.busy = '';
         if (ok) { markDone(); showToast('Thanks for the feedback!', 'success'); }
-        else btn.disabled = false;
       });
       return;
     }
