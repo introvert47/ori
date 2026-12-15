@@ -2,10 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <script>try { var __t = localStorage.getItem('ori_theme'); if (__t) document.documentElement.setAttribute('data-theme', __t); } catch (e) {}</script>
+  <script>try { var __t = localStorage.getItem('ori_theme') || 'auto'; if (__t === 'auto') __t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'paper'; if (__t && __t !== 'paper') document.documentElement.setAttribute('data-theme', __t); var __s = parseInt(localStorage.getItem('ori_text_size') || '100', 10); if (__s && __s !== 100) document.documentElement.style.fontSize = __s + '%'; } catch (e) {}</script>
   <style>html { background: var(--bg-paper, #FAF8F2); }</style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-  <title>Ori AI - Neo-Brutalist Chatbot</title>
+  <title>Ori — AI Chat</title>
+  <meta name="description" content="Ori is a friendly AI chat companion. Ask questions, write, learn and brainstorm in any language. Free on the web and as an Android app.">
+  <meta name="theme-color" content="#FAF8F2">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ori — AI Chat">
+  <meta property="og:description" content="A friendly AI chat companion that remembers what matters to you. Free on the web and Android.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FFE600'/%3E%3Cpath d='M34 12l6 13 14 1.6-10.4 9.6 2.8 13.8L34 42l-12.4 7 2.8-13.8L14 25.6 28 24z' fill='%23111' transform='translate(2 2)'/%3E%3Cpath d='M32 10l6 13 14 1.6-10.4 9.6 2.8 13.8L32 40l-12.4 7 2.8-13.8L12 23.6 26 22z' fill='%23fff' stroke='%23111' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
   <!-- ORI:FONTS-START -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,8 +19,8 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;500;700&family=Kalam:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
   <!-- ORI:FONTS-END -->
   <!-- ORI:LIBS-START -->
-  <script src="https://cdn.jsdelivr.net/npm/marked@18.4.1/lib/marked.umd.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@18.4.1/lib/marked.umd.js" integrity="sha384-SJ+I3dJg+sJEce9OVHQmvC9rdBsK1s2PWpTgyRszuNqNkiAqsN0HivO/4vjD7EE9" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js" integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV" crossorigin="anonymous" defer></script>
   <!-- ORI:LIBS-END -->
 
   <style>
@@ -176,7 +182,7 @@
       .brand-name { font-size: 1.55rem; }
       .brand-logo-box { width: 32px; height: 32px; }
       .nav-links { gap: 8px; }
-      .chat-sidebar { position: fixed !important; top: var(--header-h, 58px) !important; bottom: 0 !important; left: 0 !important; height: auto !important; width: 85vw !important; max-width: 320px !important; z-index: 999 !important; box-shadow: 6px 0 0 rgba(0, 0, 0, 0.3); padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)) 16px !important; }
+      .chat-sidebar { position: absolute !important; top: 0 !important; bottom: 0 !important; left: 0 !important; height: auto !important; width: 85vw !important; max-width: 320px !important; z-index: 999 !important; box-shadow: 6px 0 0 rgba(0, 0, 0, 0.3); padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)) 16px !important; }
       .chat-sidebar.collapsed { transform: translateX(-105%) !important; }
       .messages-viewport { padding: 16px 12px calc(var(--dock-h, 190px) + 90px) 12px !important; }
       .bubble-wrapper { max-width: 90% !important; }
@@ -408,6 +414,18 @@
     .action-icon-btn:disabled { opacity: 0.55; cursor: default; }
     .action-icon-btn.selected { outline: 2px solid var(--border-dark); }
     html { touch-action: manipulation; }
+    html, body { overscroll-behavior: none; }
+    .message-bubble { min-width: 0; overflow-wrap: anywhere; }
+    .message-bubble a { overflow-wrap: anywhere; }
+    @media (max-width: 640px) { #scroll-bottom-btn { width: 36px; height: 36px; opacity: 0.92; } }
+    .modal-box { overflow-x: hidden; }
+    .modal-body { padding-right: 26px; }
+    .modal-body input, .modal-body select, .modal-body textarea { min-width: 0; max-width: 100%; }
+    .modal-body .brutal-btn { white-space: normal; text-align: center; max-width: 100%; }
+    .avatar-badge { width: auto; min-width: 38px; padding: 0 6px; font-size: 0.9rem; }
+    #offline-banner { position: fixed; left: 12px; right: 12px; top: calc(var(--header-h, 58px) + 8px); z-index: 60; background: #FFE08A; color: #1a1a1a; border: 2px solid var(--border-dark); border-radius: 10px; padding: 8px 12px; font-size: 0.85rem; font-weight: 700; text-align: center; box-shadow: 3px 3px 0 var(--shadow-color); }
+    #offline-banner[hidden] { display: none; }
+    .theme-opt.theme-auto { grid-column: 1 / -1; }
     @media (max-width: 370px) { .brand-tag { display: none; } .brand-name { font-size: 1.4rem !important; } }
     :focus-visible { outline: 3px solid var(--link, #2563EB); outline-offset: 2px; }
     .chat-textarea:focus-visible, .chat-search-input:focus-visible { outline: none; }
@@ -423,9 +441,11 @@
 <body>
 
 <div id="toast-container" role="status" aria-live="polite"></div>
+<div id="offline-banner" role="status" aria-live="polite" hidden>📡 You're offline. Ori will reconnect automatically.</div>
 
-<div id="auth-loading" style="position:fixed; inset:0; z-index:300; display:flex; align-items:center; justify-content:center; background:var(--bg-paper);">
+<div id="auth-loading" style="position:fixed; inset:0; z-index:300; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:var(--bg-paper);">
   <h1 style="font-family: var(--font-marker); font-size: 2.4rem; opacity:0.5;">Ori</h1>
+  <p id="auth-loading-note" style="display:none; font-size:0.85rem; color:var(--text-muted); text-align:center; padding:0 24px;">Slow connection, still trying…</p>
 </div>
 
 <!-- ADMIN MODAL -->
@@ -610,8 +630,9 @@
           <button type="button" onclick="cancelEdit()">Cancel</button>
         </div>
         <div class="attachments-tray" id="attachments-tray"></div>
+        <div id="char-count" aria-live="polite" style="display:none; text-align:right; font-size:0.74rem; font-weight:700; padding:0 6px 4px; color:var(--text-muted);"></div>
         <div class="input-main-box">
-          <textarea id="user-textarea" class="chat-textarea" placeholder="Ask Ori anything, brainstorm an idea, or paste code..." rows="1" dir="auto"></textarea>
+          <textarea id="user-textarea" class="chat-textarea" placeholder="Ask Ori anything, brainstorm an idea, or paste code..." rows="1" dir="auto" maxlength="8000"></textarea>
           <div class="input-toolbar">
             <div class="toolbar-left">
               <label class="toolbar-btn" title="Attach file or code">
@@ -685,6 +706,25 @@
         <select id="voice-lang-select" onchange="setVoiceLang(this.value)" style="width:100%; padding:10px; border:2px solid var(--border-dark); border-radius:10px; background:var(--surface-bg); color:var(--text-main); font-family:var(--font-body); font-weight:700; font-size:0.9rem;"></select>
       </div>
 
+      <!-- ENTER KEY -->
+      <div class="form-group">
+        <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Enter key</div>
+        <select id="enter-mode-select" onchange="setEnterMode(this.value)" style="width:100%; padding:10px; border:2px solid var(--border-dark); border-radius:10px; background:var(--surface-bg); color:var(--text-main); font-family:var(--font-body); font-weight:700; font-size:0.9rem;">
+          <option value="newline">New line (send with the button)</option>
+          <option value="send">Send message</option>
+        </select>
+      </div>
+
+      <!-- TEXT SIZE -->
+      <div class="form-group">
+        <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Text size</div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" class="brutal-btn box" style="flex:1;" onclick="changeTextSize(-1)" aria-label="Smaller text">A−</button>
+          <span id="text-size-label" aria-live="polite" style="min-width:56px; text-align:center; font-weight:700;">100%</span>
+          <button type="button" class="brutal-btn box" style="flex:1;" onclick="changeTextSize(1)" aria-label="Bigger text">A+</button>
+        </div>
+      </div>
+
       <!-- THEME SWITCHER -->
       <div class="form-group">
         <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Theme</div>
@@ -693,6 +733,7 @@
           <button type="button" class="theme-opt" data-theme-btn="dark" onclick="setTheme('dark')">🌙 Midnight</button>
           <button type="button" class="theme-opt" data-theme-btn="mint" onclick="setTheme('mint')">🌿 Mint</button>
           <button type="button" class="theme-opt" data-theme-btn="lavender" onclick="setTheme('lavender')">🔮 Lavender</button>
+          <button type="button" class="theme-opt theme-auto" data-theme-btn="auto" onclick="setTheme('auto')">🌓 Auto (follow my phone)</button>
         </div>
       </div>
 
@@ -815,7 +856,12 @@
     const el = document.getElementById("auth-loading");
     if (el) el.style.display = "none";
   };
-  setTimeout(() => window.hideAuthLoading(), 10000); // safety: never trap the user on the splash
+  setTimeout(() => {
+    const note = document.getElementById("auth-loading-note");
+    const el = document.getElementById("auth-loading");
+    if (note && el && el.style.display !== "none") note.style.display = "block";
+  }, 6000);
+  setTimeout(() => window.hideAuthLoading(), 15000); // safety: never trap the user on the splash
 
   window.toggleAuthButtons = () => {
     const isChecked = document.getElementById('age-checkbox').checked;
@@ -989,52 +1035,53 @@
       }
     }
 
-    const nameCacheKey = `ori_display_name_${user.uid}`;
-    let displayName = localStorage.getItem(nameCacheKey) || null;
+    // The name is read from the server at every start (nothing personal is kept on this device).
+    // If the server is slow, carry on with the first name from the Google account and keep trying quietly.
+    const provisional = ((user.displayName || "").trim().split(/\s+/)[0] || "").replace(/[\x00-\x1F\x7F<>`$]/g, "").slice(0, 30);
+    let displayName = null;
     let profileChecked = false;
-    if (displayName) {
-      oriFetch("/profile").then(async (r) => {
-        if (!r.ok) return;
-        const d = await r.json();
-        if (d.displayName) {
-          localStorage.setItem(nameCacheKey, d.displayName);
-          window.oriDisplayName = d.displayName;
-          const ml = document.getElementById("current-mode-label");
-          if (ml && !window.oriIsGuest) ml.textContent = d.displayName;
-        } else {
-          oriFetch("/profile", { method: "POST", body: JSON.stringify({ displayName }) }).catch(() => {});
-        }
-      }).catch(() => {});
-      finishAuthSetup(displayName);
-      return;
-    }
     try {
-      const res = await oriFetch("/profile");
+      const res = await Promise.race([
+        oriFetch("/profile"),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("slow")), 5000)),
+      ]);
       if (res.ok) {
         profileChecked = true;
         const data = await res.json();
-        if (data.displayName) {
-          displayName = data.displayName;
-          localStorage.setItem(nameCacheKey, displayName);
-        } else if (displayName) {
-          // Restore cached name to backend if DB row didn't have it yet
-          await oriFetch("/profile", {
-            method: "POST",
-            body: JSON.stringify({ displayName }),
-          }).catch(() => {});
-        }
+        displayName = data.displayName || null;
       }
     } catch (err) {
-      console.error("profile check failed", err);
+      console.warn("profile check slow or failed", err);
     }
 
     if (!displayName && profileChecked) {
       window.hideAuthLoading();
       document.getElementById("name-gate").style.display = "flex";
-      return; 
+      return;
     }
-
-    finishAuthSetup(displayName || "Friend");
+    if (!profileChecked) {
+      finishAuthSetup(provisional || "Friend");
+      const retryProfile = (attempt) => setTimeout(async () => {
+        try {
+          const r = await oriFetch("/profile");
+          if (!r.ok) throw new Error("status " + r.status);
+          const d = await r.json();
+          if (d.displayName) {
+            window.oriDisplayName = d.displayName;
+            const ml = document.getElementById("current-mode-label");
+            if (ml && !window.oriIsGuest) ml.textContent = d.displayName;
+          } else {
+            window.oriAuthReady = false;
+            document.getElementById("name-gate").style.display = "flex";
+          }
+        } catch (e) {
+          if (attempt < 6) retryProfile(attempt + 1);
+        }
+      }, 4000 * attempt);
+      retryProfile(1);
+      return;
+    }
+    finishAuthSetup(displayName);
   });
 
   function finishAuthSetup(displayName) {
@@ -1087,7 +1134,6 @@
       const data = await res.json();
       window.oriDisplayName = data.displayName;
       if (auth.currentUser) {
-        localStorage.setItem(`ori_display_name_${auth.currentUser.uid}`, data.displayName);
       }
       const modeLabel = document.getElementById("current-mode-label");
       if (modeLabel && !window.oriIsGuest) modeLabel.textContent = data.displayName;
@@ -1127,7 +1173,6 @@
       
       const data = await res.json();
       if (auth.currentUser) {
-        localStorage.setItem(`ori_display_name_${auth.currentUser.uid}`, data.displayName);
       }
       document.getElementById("name-gate").style.display = "none";
       finishAuthSetup(data.displayName);
@@ -1509,19 +1554,27 @@
     if (sel) sel.value = STATE.persona;
   };
   setPersona(STATE.persona);
+  const systemDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   window.setTheme = (theme) => {
-    const t = theme || 'paper';
-    if (t === 'paper') {
+    const t = theme || 'auto';
+    const effective = t === 'auto' ? ((systemDark && systemDark.matches) ? 'dark' : 'paper') : t;
+    if (effective === 'paper') {
       document.documentElement.removeAttribute('data-theme');
     } else {
-      document.documentElement.setAttribute('data-theme', t);
+      document.documentElement.setAttribute('data-theme', effective);
     }
     localStorage.setItem('ori_theme', t);
+    const barColor = { paper: '#FAF8F2', dark: '#0F1117', mint: '#ECFDF5', lavender: '#F5F3FF' }[effective];
+    const tc = document.querySelector('meta[name="theme-color"]');
+    if (tc && barColor) tc.setAttribute('content', barColor);
     document.querySelectorAll('[data-theme-btn]').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-theme-btn') === t);
     });
   };
-  setTheme(localStorage.getItem('ori_theme') || 'paper');
+  setTheme(localStorage.getItem('ori_theme') || 'auto');
+  if (systemDark && systemDark.addEventListener) {
+    systemDark.addEventListener('change', () => { if ((localStorage.getItem('ori_theme') || 'auto') === 'auto') setTheme('auto'); });
+  }
 
   // ============================================================
   // MEMORY BANK LOGIC
@@ -1951,18 +2004,11 @@
   document.addEventListener('ori-auth-ready', async () => {
     // The usage counter fills itself in when it arrives; the loading screen never waits for it.
     Promise.resolve(refreshUsageCounter()).catch(() => {});
-    const cached = (!window.oriIsGuest && STATE.sessions.length === 0) ? loadChatListCache() : [];
-    if (cached.length) {
-      // Returning user: show the remembered chat list instantly, refresh it quietly.
-      STATE.sessions = cached;
-      renderHistorySidebar();
-      softRefreshSessions();
-    } else {
-      // First start on this device: wait for the chat list, but never longer than 3 seconds.
+    // Wait for the chat list, but never longer than 3 seconds (it keeps loading in the background).
+    if (STATE.sessions.length === 0) {
       await Promise.race([loadSessionsFromServer().catch(() => {}), sleep(3000)]);
     }
     if (window.hideAuthLoading) window.hideAuthLoading();
-    maybeAnnounceApp();
     maybeAutoCheckUpdate();
   });
 
@@ -2045,34 +2091,19 @@
     } catch (e) {}
   }
 
-  // Recently opened chats are remembered on this device so they open instantly (cleared on sign-out).
-  const msgKey = (id) => `ori_msgs_${window.oriUid}_${id}`;
-  function saveMsgCache(chatId, msgs) {
-    if (window.oriIsGuest || !window.oriUid || !msgs || !msgs.length) return;
-    try {
-      const slim = msgs.slice(-80).map(m => ({ role: m.role, content: m.content }));
-      const json = JSON.stringify(slim);
-      if (json.length > 300000) return;
-      const idxKey = `ori_msgs_index_${window.oriUid}`;
-      let idx = [];
-      try { idx = JSON.parse(localStorage.getItem(idxKey) || '[]'); } catch (e) {}
-      idx = [chatId].concat(idx.filter(x => x !== chatId));
-      idx.slice(8).forEach(old => { try { localStorage.removeItem(msgKey(old)); } catch (e) {} });
-      localStorage.setItem(idxKey, JSON.stringify(idx.slice(0, 8)));
-      localStorage.setItem(msgKey(chatId), json);
-    } catch (e) {}
-  }
-  function loadMsgCache(chatId) {
-    try {
-      const arr = JSON.parse(localStorage.getItem(msgKey(chatId)) || '[]');
-      return Array.isArray(arr) ? arr.filter(m => m && m.content).map(m => ({ role: m.role === 'user' ? 'user' : 'bot', content: String(m.content), timestamp: '' })) : [];
-    } catch (e) { return []; }
-  }
+  // Nothing personal is kept on this device for signed-in users (only guest chats, which have no other home).
+  // These two calls stay so older code paths keep working; they store and return nothing.
+  function saveMsgCache() {}
+  function loadMsgCache() { return []; }
+  // Removes copies that older versions saved (chat titles, messages, names) and runs at sign-out and at every start.
   window.oriClearLocalCaches = () => {
     try {
-      Object.keys(localStorage).filter(k => k.startsWith('ori_msgs_') || k.startsWith('ori_chats_cache_')).forEach(k => localStorage.removeItem(k));
+      Object.keys(localStorage)
+        .filter(k => k.startsWith('ori_msgs_') || k.startsWith('ori_chats_cache_') || k.startsWith('ori_display_name_') || k.startsWith('ori_app_announce'))
+        .forEach(k => localStorage.removeItem(k));
     } catch (e) {}
   };
+  window.oriClearLocalCaches();
 
   // Chat list: reuse the request started during sign-in, remember the list for the next start.
   function takeChatsRequest() {
@@ -2080,20 +2111,6 @@
     window.__chatsPrefetch = null;
     return pre || window.oriFetch("/chats");
   }
-  const chatCacheKey = () => `ori_chats_cache_${window.oriUid}`;
-  function saveChatListCache() {
-    if (window.oriIsGuest || !window.oriUid) return;
-    try {
-      localStorage.setItem(chatCacheKey(), JSON.stringify(STATE.sessions.slice(-60).map(x => ({ id: x.id, title: x.title }))));
-    } catch (e) {}
-  }
-  function loadChatListCache() {
-    try {
-      const arr = JSON.parse(localStorage.getItem(chatCacheKey()) || '[]');
-      return Array.isArray(arr) ? arr.filter(x => x && x.id).map(x => ({ id: String(x.id), title: String(x.title || ''), messages: [] })) : [];
-    } catch (e) { return []; }
-  }
-
   async function loadSessionsFromServer() {
     if (!window.oriUid) return;
     if (window.oriIsGuest) {
@@ -2369,19 +2386,12 @@
     await loadSessionsFromServer();
   }
 
-  let chatCacheTimer = null;
-  function scheduleSaveChatListCache() {
-    if (chatCacheTimer) return;
-    chatCacheTimer = setTimeout(() => { chatCacheTimer = null; saveChatListCache(); }, 1500);
-  }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveChatListCache(); });
   window.debouncedRenderHistory = (() => {
     let t = null;
     return () => { clearTimeout(t); t = setTimeout(renderHistorySidebar, 150); };
   })();
 
   function renderHistorySidebar() {
-    scheduleSaveChatListCache();
     elements.historyContainer.innerHTML = '';
     const query = (document.getElementById('chat-search-input')?.value || '').trim().toLowerCase();
     const filtered = STATE.sessions.slice().reverse().filter(s => {
@@ -2432,15 +2442,19 @@
     setPh();
     window.addEventListener('resize', setPh);
     tx.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        sendMessage();
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        // Ctrl/Cmd+Enter always sends. Plain Enter sends or adds a new line, as chosen in Settings.
+        if (e.ctrlKey || e.metaKey || enterMode() === 'send') {
+          e.preventDefault();
+          sendMessage();
+        }
       }
     });
   }
 
   function clearTextarea() {
     elements.textarea.value = '';
+    updateCharCount();
     elements.textarea.style.height = 'auto';
     elements.textarea.style.overflowY = 'hidden';
     elements.textarea.focus();
@@ -2473,7 +2487,11 @@
 
   async function sendMessage() {
     if (!window.oriAuthReady) {
-      showToast("Please set up your profile first.", 'error');
+      explainNotReady();
+      return;
+    }
+    if (!navigator.onLine) {
+      showToast("You're offline. Check your connection and try again.", 'error');
       return;
     }
 
@@ -2718,7 +2736,8 @@
     });
   }
 
-  window.ORI_HLJS_SRC = "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js";
+  window.ORI_HLJS_SRC = "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js";
+  window.ORI_HLJS_SRI = "sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp";
   let hljsPromise = null;
   function loadHljs() {
     if (window.hljs) return Promise.resolve(window.hljs);
@@ -2726,6 +2745,7 @@
       hljsPromise = new Promise((resolve) => {
         const el = document.createElement('script');
         el.src = window.ORI_HLJS_SRC;
+        if (/^https?:/.test(window.ORI_HLJS_SRC) && window.ORI_HLJS_SRI) { el.integrity = window.ORI_HLJS_SRI; el.crossOrigin = 'anonymous'; }
         el.onload = () => resolve(window.hljs || null);
         el.onerror = () => { hljsPromise = null; resolve(null); };
         document.head.appendChild(el);
@@ -2794,6 +2814,7 @@
       : `<div class="message-actions" style="display:none;">
              <button class="action-icon-btn" onclick="copyMessageText(this)" title="Copy text"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy</button>
              <button class="action-icon-btn" onclick="speakMessage(this)" title="Read aloud">🔊 Play</button>
+              <button class="action-icon-btn" onclick="shareMessageText(this)" title="Share this reply" aria-label="Share this reply">↗ Share</button>
              <button class="action-icon-btn" onclick="regenerateResponse(this)" title="Regenerate response">↻ Regenerate</button>
              <button class="action-icon-btn" data-feedback="up" onclick="thumbsFeedback(this, true)" title="Helpful" aria-label="Helpful">👍</button>
              <button class="action-icon-btn" data-feedback="down" onclick="thumbsFeedback(this, false)" title="Needs work" aria-label="Needs work">👎</button>
@@ -2849,7 +2870,16 @@
     }
     if (!window.DOMPurify) return escapeHtml(md || '');
     ensurePurifyHook();
-    const clean = window.DOMPurify.sanitize(html);
+    // Pictures from the internet are shown as plain links: an image address can carry chat text to a stranger.
+    html = html.replace(/<img\b[^>]*>/gi, (tag) => {
+      const src = (tag.match(/\bsrc="([^"]*)"/i) || [])[1] || '';
+      const alt = (tag.match(/\balt="([^"]*)"/i) || [])[1] || 'image';
+      return /^https?:\/\//i.test(src) ? `<a href="${src}">🖼 ${alt}</a>` : '';
+    });
+    const clean = window.DOMPurify.sanitize(html, {
+      FORBID_TAGS: ['img', 'picture', 'source', 'video', 'audio', 'iframe', 'frame', 'object', 'embed', 'form', 'input', 'button', 'select', 'textarea', 'option', 'style', 'link', 'meta', 'base'],
+      FORBID_ATTR: ['style', 'srcset', 'src', 'action', 'formaction', 'form', 'poster'],
+    });
 
     const tpl = document.createElement('template');
     tpl.innerHTML = clean;
@@ -3070,7 +3100,7 @@
     e.target.value = '';
   }
 
-  const MAX_TOTAL_ATTACHMENT_BYTES = 20 * 1024 * 1024;
+  const MAX_TOTAL_ATTACHMENT_BYTES = 18 * 1024 * 1024;
   const attachedBytes = () => STATE.attachments.reduce((n, a) => n + (a.size || 0), 0);
 
   // Camera photos are huge. Shrink them before they are kept in memory and uploaded (faster on mobile data).
@@ -3108,7 +3138,7 @@
       const reader = new FileReader();
       reader.onload = () => {
         if (attachedBytes() + file.size > MAX_TOTAL_ATTACHMENT_BYTES) {
-          showToast('Attachments are limited to 20MB in total. Remove one first.', 'error');
+          showToast('Attachments are limited to 18MB in total. Remove one first.', 'error');
           return;
         }
         const base64 = reader.result.split(',')[1];
@@ -3181,7 +3211,7 @@
   }
 
   const VOICE_LANGS = [
-    ['auto', 'Automatic (my browser language)'],
+    ['auto', 'Automatic'],
     ['en-US', 'English (US)'], ['en-GB', 'English (UK)'], ['en-IN', 'English (India)'], ['en-AU', 'English (Australia)'],
     ['es-ES', 'Spanish (Spain)'], ['es-MX', 'Spanish (Mexico)'], ['pt-BR', 'Portuguese (Brazil)'], ['pt-PT', 'Portuguese (Portugal)'],
     ['fr-FR', 'French'], ['de-DE', 'German'], ['it-IT', 'Italian'], ['nl-NL', 'Dutch'], ['sv-SE', 'Swedish'],
@@ -3283,32 +3313,6 @@
   };
 
   // One-time announcement for web users (not shown inside the app, on iPhones, or on the admin page).
-  function maybeAnnounceApp() {
-    try {
-      if (!window.ORI_APK_URL) return;
-      if (document.documentElement.classList.contains('no-apk') || document.body.classList.contains('native-app')) return;
-      if (location.hash === '#admin') return;
-      if (localStorage.getItem('ori_app_announce_v2')) return;
-    } catch (e) { return; }
-    // Works for guests and Google users alike. Only marked as "seen" once it is really shown;
-    // if another pop-up is open it waits and tries again instead of being lost.
-    let tries = 0;
-    const show = async () => {
-      if (document.querySelector('.modal-overlay.open')) {
-        if (++tries < 10) setTimeout(show, 3000);
-        return;
-      }
-      try { if (localStorage.getItem('ori_app_announce_v2')) return; localStorage.setItem('ori_app_announce_v2', '1'); } catch (e) { return; }
-      const go = await window.oriDialog({
-        title: '📱 New Ori app version',
-        message: "Already using the Ori Android app? We're sorry for the trouble: the first version's update checker had a bug, so it can't update itself.\n\nPlease do this one time:\n1. Delete the old Ori app from your phone.\n2. Tap \"Download app\" below and install the new version.\n3. Sign in again. Your chats are saved on your account, so nothing is lost.\n\nAfter that, Ori updates from inside the app: Settings → Check for updates.\n\nNew here? You can use Ori right in your browser, or download the app too.",
-        confirmText: 'Download app',
-        cancelText: 'Maybe later',
-      });
-      if (go) window.downloadApp();
-    };
-    setTimeout(show, 1800);
-  }
 
   // ---- Ori's own pop-up dialogs (replace the browser's prompt / confirm / alert) ----
   // oriDialog({title, message, confirmText, cancelText, danger, input}) -> Promise
@@ -3411,6 +3415,123 @@
     if (top.id === 'privacy-modal' && !window.oriAuthReady) return;
     top.classList.remove('open');
   });
+
+  // ---- 1.3: input, appearance and sharing helpers ----
+  function enterMode() {
+    try {
+      const saved = localStorage.getItem('ori_enter_mode');
+      if (saved === 'send' || saved === 'newline') return saved;
+    } catch (e) {}
+    return (window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 'newline' : 'send';
+  }
+  function applyEnterHint() { if (elements.textarea) elements.textarea.setAttribute('enterkeyhint', enterMode() === 'send' ? 'send' : 'enter'); }
+  window.setEnterMode = (m) => { try { localStorage.setItem('ori_enter_mode', m === 'send' ? 'send' : 'newline'); } catch (e) {} applyEnterHint(); };
+  (function () { const sel = document.getElementById('enter-mode-select'); if (sel) sel.value = enterMode(); applyEnterHint(); })();
+
+  const TEXT_SIZES = [85, 100, 115, 130];
+  function savedTextSize() { try { return parseInt(localStorage.getItem('ori_text_size') || '100', 10) || 100; } catch (e) { return 100; } }
+  function applyTextSize(pct) {
+    document.documentElement.style.fontSize = pct === 100 ? '' : pct + '%';
+    const label = document.getElementById('text-size-label');
+    if (label) label.textContent = pct + '%';
+  }
+  window.changeTextSize = (dir) => {
+    let i = TEXT_SIZES.indexOf(savedTextSize());
+    if (i < 0) i = 1;
+    i = Math.max(0, Math.min(TEXT_SIZES.length - 1, i + dir));
+    try { localStorage.setItem('ori_text_size', String(TEXT_SIZES[i])); } catch (e) {}
+    applyTextSize(TEXT_SIZES[i]);
+  };
+  applyTextSize(savedTextSize());
+
+  function updateCharCount() {
+    const el = document.getElementById('char-count');
+    if (!el || !elements.textarea) return;
+    const n = elements.textarea.value.length;
+    el.style.display = n >= 7000 ? 'block' : 'none';
+    el.textContent = n.toLocaleString() + ' / 8,000';
+    el.style.color = n >= 7800 ? '#C0392B' : 'var(--text-muted)';
+  }
+  if (elements.textarea) elements.textarea.addEventListener('input', updateCharCount);
+
+  function syncOnlineState() {
+    const b = document.getElementById('offline-banner');
+    if (b) b.hidden = navigator.onLine;
+  }
+  window.addEventListener('online', syncOnlineState);
+  window.addEventListener('offline', syncOnlineState);
+  syncOnlineState();
+
+  // Tells the person what is missing instead of a vague message when sending is not possible yet.
+  function explainNotReady() {
+    const nameGate = document.getElementById('name-gate');
+    if (nameGate && nameGate.style.display === 'flex') { showToast('Please enter your name to continue.', 'error'); return; }
+    const privacy = document.getElementById('privacy-modal');
+    let termsAccepted = false;
+    try { termsAccepted = !!localStorage.getItem('ori_seen_terms_' + window.oriUid); } catch (e) {}
+    if (window.oriUid && !termsAccepted && privacy && !privacy.classList.contains('open') && typeof window.openPrivacyModal === 'function') {
+      window.openPrivacyModal();
+      showToast('Please read and accept the terms to continue.', 'error');
+      return;
+    }
+    showToast(window.oriUid ? 'Still getting things ready… one moment.' : 'Still signing you in… one moment.', 'info');
+  }
+
+  async function shareMessageText(btn) {
+    const wrap = btn.closest('.bubble-wrapper');
+    const bubble = wrap ? wrap.querySelector('.message-bubble') : null;
+    const text = bubble ? getBubbleText(bubble) : '';
+    if (!text) return;
+    try {
+      const n = oriNative();
+      if (n && n.shareMessage) { await n.shareMessage({ text, title: 'Ori' }); return; }
+      if (navigator.share) { await navigator.share({ text }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text); showToast('Copied. Paste it where you want to share it.', 'info'); }
+    catch (e) { showToast("Couldn't share this reply.", 'error'); }
+  }
+
+  // Pop-ups: announce as dialogs, keep keyboard focus inside while open, give focus back when closed.
+  (function modalAccessibility() {
+    const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+    const lastFocus = new WeakMap();
+    function watch(overlay) {
+      if (overlay.__a11y) return;
+      overlay.__a11y = true;
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.__wasOpen = overlay.classList.contains('open');
+      if (overlay.__wasOpen) lastFocus.set(overlay, document.activeElement);
+      new MutationObserver(() => {
+        const open = overlay.classList.contains('open');
+        if (open && !overlay.__wasOpen) {
+          lastFocus.set(overlay, document.activeElement);
+          setTimeout(() => {
+            if (!overlay.contains(document.activeElement)) { const first = overlay.querySelector(FOCUSABLE); if (first) first.focus(); }
+          }, 60);
+        } else if (!open && overlay.__wasOpen) {
+          const prev = lastFocus.get(overlay);
+          if (prev && document.contains(prev) && prev.focus) prev.focus();
+        }
+        overlay.__wasOpen = open;
+      }).observe(overlay, { attributes: true, attributeFilter: ['class'] });
+    }
+    document.querySelectorAll('.modal-overlay').forEach(watch);
+    new MutationObserver((muts) => muts.forEach((m) => m.addedNodes.forEach((n) => {
+      if (n.nodeType === 1 && n.classList.contains('modal-overlay')) watch(n);
+    }))).observe(document.body, { childList: true });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const open = Array.from(document.querySelectorAll('.modal-overlay.open')).pop();
+      if (!open) return;
+      const items = Array.from(open.querySelectorAll(FOCUSABLE)).filter((el) => el.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (!open.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+  })();
 
   // Measured sizes instead of guessed ones: the header is taller on phones with a big status bar or large text,
   // and the message box grows with several lines, attachments or the edit banner.
