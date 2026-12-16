@@ -12,9 +12,16 @@
   <meta property="og:title" content="Ori — AI Chat">
   <meta property="og:description" content="A friendly AI chat companion that remembers what matters to you. Free on the web and Android.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FFE600'/%3E%3Cpath d='M34 12l6 13 14 1.6-10.4 9.6 2.8 13.8L34 42l-12.4 7 2.8-13.8L14 25.6 28 24z' fill='%23111' transform='translate(2 2)'/%3E%3Cpath d='M32 10l6 13 14 1.6-10.4 9.6 2.8 13.8L32 40l-12.4 7 2.8-13.8L12 23.6 26 22z' fill='%23fff' stroke='%23111' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="vendor/fonts.css">
-  <script src="vendor/marked.umd.js" defer></script>
-  <script src="vendor/purify.min.js" defer></script>
+  <!-- ORI:FONTS-START -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;500;700&family=Kalam:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;500;700&family=Kalam:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+  <!-- ORI:FONTS-END -->
+  <!-- ORI:LIBS-START -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@18.4.1/lib/marked.umd.js" integrity="sha384-SJ+I3dJg+sJEce9OVHQmvC9rdBsK1s2PWpTgyRszuNqNkiAqsN0HivO/4vjD7EE9" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js" integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV" crossorigin="anonymous" defer></script>
+  <!-- ORI:LIBS-END -->
 
   <style>
     :root {
@@ -821,11 +828,11 @@
 </div>
 
 <script type="module">
-  import { initializeApp } from "./vendor/firebase.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
     getAuth, signInAnonymously, signInWithPopup, signInWithCredential, GoogleAuthProvider,
     onAuthStateChanged, signOut, deleteUser
-  } from "./vendor/firebase.js";
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCTYofTBf6HQqIaK9XOlVsYuDRnAtz8Mqs",
@@ -2795,7 +2802,7 @@
     });
   }
 
-  window.ORI_HLJS_SRC = "vendor/highlight.min.js";
+  window.ORI_HLJS_SRC = "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js";
   window.ORI_HLJS_SRI = "sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp";
   let hljsPromise = null;
   function loadHljs() {
