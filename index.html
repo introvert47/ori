@@ -12,16 +12,9 @@
   <meta property="og:title" content="Ori — AI Chat">
   <meta property="og:description" content="A friendly AI chat companion that remembers what matters to you. Free on the web and Android.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FFE600'/%3E%3Cpath d='M34 12l6 13 14 1.6-10.4 9.6 2.8 13.8L34 42l-12.4 7 2.8-13.8L14 25.6 28 24z' fill='%23111' transform='translate(2 2)'/%3E%3Cpath d='M32 10l6 13 14 1.6-10.4 9.6 2.8 13.8L32 40l-12.4 7 2.8-13.8L12 23.6 26 22z' fill='%23fff' stroke='%23111' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <!-- ORI:FONTS-START -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;500;700&family=Kalam:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;500;700&family=Kalam:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <!-- ORI:FONTS-END -->
-  <!-- ORI:LIBS-START -->
-  <script src="https://cdn.jsdelivr.net/npm/marked@18.4.1/lib/marked.umd.js" integrity="sha384-SJ+I3dJg+sJEce9OVHQmvC9rdBsK1s2PWpTgyRszuNqNkiAqsN0HivO/4vjD7EE9" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js" integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV" crossorigin="anonymous" defer></script>
-  <!-- ORI:LIBS-END -->
+  <link rel="stylesheet" href="vendor/fonts.css">
+  <script src="vendor/marked.umd.js" defer></script>
+  <script src="vendor/purify.min.js" defer></script>
 
   <style>
     :root {
@@ -632,7 +625,7 @@
         <div class="attachments-tray" id="attachments-tray"></div>
         <div id="char-count" aria-live="polite" style="display:none; text-align:right; font-size:0.74rem; font-weight:700; padding:0 6px 4px; color:var(--text-muted);"></div>
         <div class="input-main-box">
-          <textarea id="user-textarea" class="chat-textarea" placeholder="Ask Ori anything, brainstorm an idea, or paste code..." rows="1" dir="auto" maxlength="8000"></textarea>
+          <textarea id="user-textarea" class="chat-textarea" placeholder="Ask Ori anything, brainstorm an idea, or plan something..." rows="1" dir="auto" maxlength="8000"></textarea>
           <div class="input-toolbar">
             <div class="toolbar-left">
               <label class="toolbar-btn" title="Attach file or code">
@@ -828,11 +821,11 @@
 </div>
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { initializeApp } from "./vendor/firebase.js";
   import {
     getAuth, signInAnonymously, signInWithPopup, signInWithCredential, GoogleAuthProvider,
     onAuthStateChanged, signOut, deleteUser
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  } from "./vendor/firebase.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCTYofTBf6HQqIaK9XOlVsYuDRnAtz8Mqs",
@@ -1320,7 +1313,7 @@
         return;
       }
       fetchAdminStats(true);
-    }, 5000);
+    }, 15000);
   }
 
   function renderAdminLogin(errorText = '') {
@@ -1399,6 +1392,10 @@
         renderAdminLogin('Access Denied. Check credentials.');
         return;
       }
+      if (res.status === 429) {
+        renderAdminLogin('Too many wrong attempts. Wait a minute, then try again.');
+        return;
+      }
       if (!res.ok) throw new Error(`Server returned ${res.status}`);
 
       const data = await res.json();
@@ -1438,7 +1435,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:4px;">
           <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">UPDATED ${updatedTime} · DAY RESETS IN ${resetH}h ${resetM}m</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button id="admin-live-btn" class="brutal-btn box" style="padding:5px 10px; font-size:0.76rem;" onclick="toggleAdminLive()">${adminLiveEnabled ? '🟢 Live: 5s' : '⏸ Live: OFF'}</button>
+            <button id="admin-live-btn" class="brutal-btn box" style="padding:5px 10px; font-size:0.76rem;" onclick="toggleAdminLive()">${adminLiveEnabled ? '🟢 Live: 15s' : '⏸ Live: OFF'}</button>
             <button class="brutal-btn box" style="padding:5px 10px; font-size:0.76rem;" onclick="fetchAdminStats(true)">↻ Refresh</button>
             <button class="brutal-btn box" style="padding:5px 10px; font-size:0.76rem;" onclick="resetAdminKeys()">Reset Keys</button>
             <button class="brutal-btn box" style="padding:5px 10px; font-size:0.76rem;" onclick="renderAdminLogin()">Sign Out</button>
@@ -1774,7 +1771,7 @@
         rateLimitInterval = null;
         banner.style.display = 'none';
         elements.sendBtn.disabled = false;
-        elements.textarea.placeholder = window.__oriPlaceholder ? window.__oriPlaceholder() : 'Ask Ori anything, brainstorm an idea, or paste code...';
+        elements.textarea.placeholder = window.__oriPlaceholder ? window.__oriPlaceholder() : 'Ask Ori anything, brainstorm an idea, or plan something...';
         return;
       }
       const h = Math.floor(remaining / 3600);
@@ -1838,6 +1835,7 @@
     let fullText = '';
     let renderTimer = null;
     let lastRender = 0;
+    let streamStarted = false; // false = the server never accepted this message
 
     // Re-parsing markdown on every tiny chunk made long replies lag; render at most every ~60ms.
     const renderNow = () => {
@@ -1896,6 +1894,7 @@
       }
 
       if (res.status === 409) {
+        streamStarted = true; // the server already has this message
         const recovered = await recoverReplyAfterDuplicate(payload.chatId, message);
         if (!recovered) {
           throw new Error(window.oriIsGuest
@@ -1919,6 +1918,7 @@
         throw new Error(data.message || `Status ${res.status}`);
       }
 
+      streamStarted = true;
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
@@ -1984,7 +1984,9 @@
         return null;
       }
       console.error("Ori backend error:", err);
-      throw toFriendlyError(err);
+      const friendly = toFriendlyError(err);
+      if (!streamStarted && friendly && typeof friendly === 'object') friendly.notSent = true;
+      throw friendly;
     } finally {
       STATE.abortController = null;
     }
@@ -2012,19 +2014,49 @@
     maybeAutoCheckUpdate();
   });
 
-  async function refreshUsageCounter() {
+  let usageRetryTimer = null;
+  async function refreshUsageCounter(attempt = 0) {
     const el = document.getElementById('usage-counter');
     if (!el || !window.oriUid) return;
+    if (usageRetryTimer) { clearTimeout(usageRetryTimer); usageRetryTimer = null; }
     try {
       const res = await window.oriFetch('/usage');
-      if (!res.ok) return;
+      if (!res.ok) throw new Error('usage ' + res.status);
       const data = await res.json();
       el.textContent = `${data.remaining}/${data.limit} left`;
       if (data.remaining === 0 && data.resetAt) {
         showRateLimitBanner(data.resetAt);
       }
-    } catch {}
+    } catch {
+      // The first request after opening can fail while the server wakes up: try again a few times.
+      if (attempt < 5) usageRetryTimer = setTimeout(() => { usageRetryTimer = null; refreshUsageCounter(attempt + 1); }, [1500, 3000, 5000, 8000, 12000][attempt]);
+    }
   }
+
+  // Chat list loading: 'loading' -> 'ok' or 'failed' (then it retries by itself).
+  let chatsRetryTimer = null;
+  let chatsRetryN = 0;
+  function scheduleChatsRetry() {
+    if (chatsRetryTimer || window.oriIsGuest || chatsRetryN >= 6) return;
+    const delay = [1500, 3000, 5000, 8000, 12000, 20000][chatsRetryN++];
+    chatsRetryTimer = setTimeout(() => { chatsRetryTimer = null; softRefreshSessions(); }, delay);
+  }
+  function retryChatsNow() {
+    if (!window.oriUid || window.oriIsGuest) return;
+    if (chatsRetryTimer) { clearTimeout(chatsRetryTimer); chatsRetryTimer = null; }
+    chatsRetryN = 0;
+    STATE.chatsState = 'loading';
+    renderHistorySidebar();
+    softRefreshSessions();
+  }
+  function recheckLoadedState() {
+    if (!window.oriUid || window.oriIsGuest) return;
+    if (STATE.chatsState === 'failed') retryChatsNow();
+    const uc = document.getElementById('usage-counter');
+    if (uc && !uc.textContent) refreshUsageCounter();
+  }
+  window.addEventListener('online', recheckLoadedState);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) recheckLoadedState(); });
 
   function formatChatTitle(text) {
     if (!text) return 'New chat';
@@ -2133,10 +2165,15 @@
         title: c.custom_title || formatChatTitle(c.snippet),
         messages: [],
       }));
+      STATE.chatsState = 'ok';
+      chatsRetryN = 0;
       renderHistorySidebar();
       chats.slice(0, 3).forEach(c => prefetchSession(c.chat_id));
     } catch (err) {
       console.error('Failed to load chat list', err);
+      STATE.chatsState = 'failed';
+      renderHistorySidebar();
+      scheduleChatsRetry();
     }
   }
 
@@ -2146,7 +2183,7 @@
     if (!window.oriUid || window.oriIsGuest) return;
     try {
       const res = await takeChatsRequest();
-      if (!res || !res.ok) return;
+      if (!res || !res.ok) throw new Error('chat list unavailable');
       const data = await res.json();
       const byId = new Map(STATE.sessions.map(s => [s.id, s]));
       const merged = (data.chats || []).slice().reverse().map(c => {
@@ -2161,9 +2198,14 @@
       const current = getCurrentSession();
       if (current && !merged.includes(current)) merged.push(current);
       STATE.sessions = merged;
+      STATE.chatsState = 'ok';
+      chatsRetryN = 0;
       renderHistorySidebar();
+      (data.chats || []).slice(0, 3).forEach(c => prefetchSession(c.chat_id));
     } catch (err) {
       console.error('Failed to refresh chat list', err);
+      if (!STATE.sessions.length) { STATE.chatsState = 'failed'; renderHistorySidebar(); }
+      scheduleChatsRetry();
     }
   }
 
@@ -2322,14 +2364,18 @@
       else renderHistorySidebar();
       return;
     }
+    let deleted = true;
     try {
-      await window.oriFetch("/chat", {
+      const r = await window.oriFetch("/chat", {
         method: 'DELETE',
         body: JSON.stringify({ chatId: sessionId }),
       });
+      deleted = r.ok;
     } catch (err) {
       console.error('Failed to delete chat', err);
+      deleted = false;
     }
+    if (!deleted) { showToast("Couldn't delete that chat. Please try again.", 'error'); return; }
     if (STATE.currentSessionId === sessionId) {
       createNewChat();
     }
@@ -2401,7 +2447,14 @@
     });
 
     if (filtered.length === 0) {
-      elements.historyContainer.innerHTML = `<div style="font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 20px 0;">${query ? 'No matching chats.' : 'No conversations yet.'}</div>`;
+      const waiting = !query && window.oriUid && !window.oriIsGuest && STATE.chatsState !== 'ok';
+      if (waiting && STATE.chatsState === 'failed') {
+        elements.historyContainer.innerHTML = `<div style="font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 20px 0;">Couldn't load your chats yet.<br><button type="button" class="brutal-btn box" style="margin-top:10px; font-size:0.8rem; padding:6px 12px;" onclick="retryChatsNow()">Try again</button></div>`;
+      } else if (waiting) {
+        elements.historyContainer.innerHTML = `<div style="font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 20px 0;">Loading your chats…</div>`;
+      } else {
+        elements.historyContainer.innerHTML = `<div style="font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 20px 0;">${query ? 'No matching chats.' : 'No conversations yet.'}</div>`;
+      }
       return;
     }
 
@@ -2570,15 +2623,16 @@
         if (window.oriIsGuest) {
           saveGuestSessions();
         } else {
-          softRefreshSessions(); // background; never blocks the Send button
+          // Only a brand-new chat needs the list refreshed (title/position); later replies don't.
+          if (activeSession.messages.length <= 2) softRefreshSessions(); // background; never blocks the Send button
         }
       }
       refreshUsageCounter();
 
     } catch (err) {
       elements.typingIndicator.style.display = 'none';
-      if (err.message === "Rate limited") {
-        // Nothing was sent, so put everything back and let the user re-send after the reset.
+      if (err.message === "Rate limited" || err.notSent) {
+        // Nothing was sent, so put everything back (the text too) and let the user send it again.
         if (backupMessages) {
           activeSession.messages = backupMessages;
           rerenderSession(activeSession);
@@ -2599,6 +2653,11 @@
         STATE.attachments = sentAttachments;
         sentAttachments.forEach(renderAttachmentChip);
         renderHistorySidebar();
+        if (err.message !== "Rate limited") {
+          if (STATE.currentSessionId) appendErrorBubble(err.message, timeStr);
+          else showToast(err.message, 'error');
+          refreshUsageCounter();
+        }
       } else {
         appendErrorBubble(err.message, timeStr);
         refreshUsageCounter();
@@ -2736,7 +2795,7 @@
     });
   }
 
-  window.ORI_HLJS_SRC = "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js";
+  window.ORI_HLJS_SRC = "vendor/highlight.min.js";
   window.ORI_HLJS_SRI = "sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp";
   let hljsPromise = null;
   function loadHljs() {
@@ -3260,6 +3319,7 @@
 
   function toggleSidebar() {
     elements.sidebar.classList.toggle('collapsed');
+    if (!elements.sidebar.classList.contains('collapsed')) recheckLoadedState();
     const backdrop = document.getElementById('sidebar-backdrop');
     if (backdrop) {
       if (!elements.sidebar.classList.contains('collapsed') && window.innerWidth <= 820) backdrop.classList.add('active');
@@ -3269,6 +3329,7 @@
 
   function openSidebar() {
     elements.sidebar.classList.remove('collapsed');
+    recheckLoadedState();
     const backdrop = document.getElementById('sidebar-backdrop');
     if (backdrop && window.innerWidth <= 820) backdrop.classList.add('active');
   }
@@ -3293,6 +3354,7 @@
 
   function handleModalBackdropClick(e) {
     if (e.target.classList && e.target.classList.contains('modal-overlay')) {
+      if (e.target.id === 'privacy-modal' && !window.oriAuthReady) return; // the terms must be accepted first
       e.target.classList.remove('open');
     }
   }
@@ -3325,7 +3387,7 @@
     const overlay = document.createElement('div');
     overlay.id = 'ori-dialog';
     overlay.className = 'modal-overlay open';
-    overlay.style.zIndex = '2000';
+    overlay.style.zIndex = '10000'; // above the admin dashboard (9999) so its confirm boxes are never hidden behind it
     const box = document.createElement('div');
     box.className = 'modal-box';
     box.style.maxWidth = '420px';
