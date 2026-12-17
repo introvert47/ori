@@ -388,7 +388,7 @@
     }
     /* ===== Native app (Capacitor) ===== */
     body.native-app .app-header { padding-top: calc(env(safe-area-inset-top, 0px) + 8px); }
-    body.native-app { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    /* the message dock adds the bottom safe-area space itself; adding it to the page too left an empty strip */
     body.native-app .modal-overlay { padding-top: calc(env(safe-area-inset-top, 0px) + 16px); }
     body.native-app { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     body.native-app .message-bubble, body.native-app textarea, body.native-app input { -webkit-user-select: text; user-select: text; }
@@ -417,7 +417,7 @@
     html, body { overscroll-behavior: none; }
     .message-bubble { min-width: 0; overflow-wrap: anywhere; }
     .message-bubble a { overflow-wrap: anywhere; }
-    @media (max-width: 640px) { #scroll-bottom-btn { width: 36px; height: 36px; opacity: 0.92; } }
+    @media (max-width: 640px) { #scroll-bottom-btn { width: 36px; height: 36px; } #scroll-bottom-btn.visible { opacity: 0.95; } }
     .modal-box { overflow-x: hidden; }
     .modal-body { padding-right: 26px; }
     .modal-body input, .modal-body select, .modal-body textarea { min-width: 0; max-width: 100%; }
@@ -436,6 +436,159 @@
       .attachment-chip-remove { padding: 8px 10px; }
     }
     @media (hover: none) { .message-actions .action-icon-btn { min-height: 34px; min-width: 38px; } }
+
+    /* ===== 1.4 polish layer ===== */
+    button, select, input, textarea { font-family: inherit; }
+    body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+    /* less empty space under the newest message */
+    .messages-viewport { padding-bottom: calc(var(--dock-h, 170px) + 28px); }
+    @media (max-width: 640px) { .messages-viewport { padding-bottom: calc(var(--dock-h, 190px) + 28px) !important; } }
+    /* settings */
+    .settings-box { max-width: 520px; }
+    .modal-body.settings-body { padding: 16px; padding-right: 16px; gap: 20px; }
+    .set-account { display: flex; align-items: center; gap: 14px; padding: 14px; background: var(--surface-bg); border: 2px solid var(--border-dark); border-radius: 14px; box-shadow: 3px 3px 0 var(--shadow-color); }
+    .set-avatar { width: 48px; height: 48px; flex-shrink: 0; border-radius: 50%; background: var(--accent-primary); color: #121212; border: 2px solid #000; display: flex; align-items: center; justify-content: center; font-family: var(--font-marker); font-size: 1.5rem; font-weight: 700; }
+    .set-account-text { min-width: 0; }
+    .set-account-name { font-weight: 800; font-size: 1.05rem; overflow-wrap: anywhere; }
+    .set-account-sub { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; overflow-wrap: anywhere; }
+    .modal-body .brutal-btn.set-wide { width: 100%; min-height: 46px; }
+    .set-section { display: flex; flex-direction: column; gap: 8px; }
+    .set-title { margin: 0; padding-left: 4px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); }
+    .set-card { background: var(--surface-bg); border: 2px solid var(--border-dark); border-radius: 14px; overflow: hidden; }
+    .set-card > * + * { border-top: 1.5px solid rgba(127, 127, 127, 0.3); }
+    .set-field { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; }
+    .set-label { font-weight: 700; font-size: 0.92rem; color: var(--text-main); }
+    .set-card select, .set-card input[type="text"] { width: 100%; min-height: 44px; padding: 10px 12px; border: 2px solid var(--border-dark); border-radius: 10px; background: var(--surface-alt); color: var(--text-main); font-weight: 700; font-size: 0.92rem; }
+    .set-inline { display: flex; gap: 8px; align-items: stretch; }
+    .set-inline input { flex: 1; min-width: 0; }
+    .modal-body .brutal-btn.set-small { padding: 0 16px; min-height: 44px; font-size: 0.88rem; }
+    .set-stepper { display: flex; align-items: center; gap: 10px; }
+    .set-stepper .brutal-btn { flex: 1; min-height: 44px; }
+    .set-stepper span { min-width: 58px; text-align: center; font-weight: 800; }
+    .set-card .theme-grid { margin-top: 0; }
+    .theme-opt { font-family: inherit; min-height: 44px; justify-content: center; }
+    .set-link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 10px 14px; background: transparent; border: 0; color: var(--text-main); font-weight: 700; font-size: 0.95rem; text-align: left; cursor: pointer; }
+    .set-link:hover, .set-link:active { background: rgba(127, 127, 127, 0.14); }
+    .set-link .ico { width: 26px; text-align: center; font-size: 1.15rem; flex-shrink: 0; }
+    .set-link small { display: block; margin-top: 1px; font-size: 0.76rem; font-weight: 500; color: var(--text-muted); }
+    .set-link .chev { margin-left: auto; font-size: 1.4rem; line-height: 1; color: var(--text-muted); }
+    .set-link.danger { color: #EF4444; }
+    body.native-app .set-link.app-only, body:not(.native-app) .set-link.app-only { }
+    body:not(.native-app) .set-link.app-only { display: none !important; }
+
+    /* settings icons */
+    .si { width: 1.15em; height: 1.15em; flex-shrink: 0; }
+    .modal-title .title-ico { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background: var(--accent-primary); color: #121212; border: 2px solid #000; margin-right: 6px; }
+    .modal-title .title-ico .si { width: 20px; height: 20px; }
+    .brutal-btn.get-app { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .modal-body .brutal-btn.set-wide { display: flex; }
+    .set-link .ico { width: 36px; height: 36px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--border-dark); color: #121212; }
+    .set-link .ico .si { width: 19px; height: 19px; }
+    .ico.t-yellow { background: #FDE68A; } .ico.t-blue { background: #BAE6FD; } .ico.t-green { background: #BBF7D0; }
+    .ico.t-lav { background: #DDD6FE; } .ico.t-grey { background: #E5E7EB; } .ico.t-red { background: #FECACA; }
+    .set-link .chev { display: inline-flex; }
+    .set-link .chev .si { width: 20px; height: 20px; }
+    .theme-opt { display: flex; align-items: center; gap: 10px; }
+    .theme-opt .sw { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #121212; flex-shrink: 0; }
+    .sw-paper { background: #FAF8F2; } .sw-dark { background: #0F1117; } .sw-mint { background: #A7F3D0; } .sw-lav { background: #C4B5FD; }
+    .sw-auto { background: linear-gradient(90deg, #FAF8F2 50%, #0F1117 50%); }
+
+    /* ===== home screen (Option A) ===== */
+    .hero-welcome.home { max-width: 560px; width: 100%; margin: 6px auto 0; align-items: stretch; text-align: left; }
+    .hi { width: 1.2em; height: 1.2em; flex-shrink: 0; }
+    .home-greet { font-family: var(--font-marker); line-height: 1.05; color: var(--text-main); }
+    .home-hello { font-size: 1.5rem; color: var(--text-muted); }
+    .home-name { font-size: clamp(2.6rem, 13vw, 3.6rem); font-weight: 700; position: relative; display: inline-block; }
+    .home-name svg.under { position: absolute; left: -2%; bottom: -8px; width: 104%; height: 12px; }
+    .home-ask { margin-top: 14px; font-weight: 600; color: var(--text-muted); font-size: 1rem; }
+    .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; width: 100%; }
+    .home-card { background: var(--surface-bg); border: 2px solid var(--border-dark); border-radius: 16px; box-shadow: 3px 3px 0 var(--shadow-color); padding: 14px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; transition: transform .12s, box-shadow .12s; min-height: 112px; }
+    .home-card:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--shadow-color); }
+    .home-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow-color); }
+    .home-card .tile, .home-mem .tile { border: 2px solid var(--border-dark); color: #121212; display: flex; align-items: center; justify-content: center; }
+    .home-card .tile { width: 40px; height: 40px; border-radius: 12px; }
+    .home-card .tile .hi { width: 21px; height: 21px; }
+    .c-green .tile { background: #BBF7D0; } .c-blue .tile { background: #BAE6FD; } .c-yellow .tile { background: #FDE68A; } .c-pink .tile { background: #FBCFE8; }
+    .home-card b { display: block; font-size: 0.98rem; line-height: 1.2; color: var(--text-main); }
+    .home-card small { display: block; font-weight: 500; font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; line-height: 1.3; }
+    .home-mem { margin-top: 16px; display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 14px; background: transparent; border: 2px dashed var(--border-dark); border-radius: 14px; color: var(--text-muted); font-weight: 600; font-size: 0.84rem; cursor: pointer; text-align: left; }
+    .home-mem .tile { width: 30px; height: 30px; border-radius: 9px; background: #FDE68A; flex-shrink: 0; }
+    .home-mem .tile .hi { width: 16px; height: 16px; }
+    .home-mem .chev { margin-left: auto; display: inline-flex; } .home-mem .chev .hi { width: 18px; height: 18px; }
+    @media (max-width: 640px) { .hero-welcome.home { margin: 0 auto !important; padding: 0 !important; } .home-grid { gap: 10px; margin-top: 18px; } .home-card { min-height: 104px; padding: 12px; } }
+
+    /* ===== history sidebar ===== */
+    .chat-sidebar { gap: 12px; }
+    .sidebar-header { border-bottom: 0; padding-bottom: 0; }
+    .side-close { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; background: var(--surface-bg); color: var(--text-main); border: 2px solid var(--border-dark); border-radius: 10px; cursor: pointer; box-shadow: 2px 2px 0 var(--shadow-color); }
+    .side-close .si { width: 18px; height: 18px; }
+    .brutal-btn.side-new { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; font-size: 0.92rem; }
+    .chat-search { position: relative; }
+    .chat-search .si { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--text-muted); pointer-events: none; }
+    .chat-search .chat-search-input { padding: 10px 12px 10px 38px; min-height: 42px; border-radius: 12px; }
+    .history-group { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted); padding: 10px 4px 2px; }
+    .history-group:first-child { padding-top: 2px; }
+    .chat-history-list { gap: 8px; }
+    .history-item { gap: 10px; padding: 9px 8px 9px 9px; border-radius: 14px; min-height: 56px; box-shadow: 2px 2px 0 var(--shadow-color); }
+    .hi-tile { width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px; border: 2px solid var(--border-dark); display: inline-flex; align-items: center; justify-content: center; color: #121212; }
+    .hi-tile .si { width: 17px; height: 17px; }
+    .hi-tile.c-green { background: #BBF7D0; } .hi-tile.c-blue { background: #BAE6FD; } .hi-tile.c-yellow { background: #FDE68A; } .hi-tile.c-pink { background: #FBCFE8; } .hi-tile.c-lav { background: #DDD6FE; }
+    .history-item.active .hi-tile { background: #fff; }
+    .hi-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .history-title { margin: 0; font-weight: 700; font-size: 0.88rem; }
+    .history-meta { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); }
+    .history-item.active .history-meta { color: rgba(18, 18, 18, 0.65); }
+    .history-rename-btn, .history-delete-btn { width: 32px; height: 32px; padding: 0; justify-content: center; border-radius: 9px; opacity: 0.6; flex-shrink: 0; }
+    .history-rename-btn .si, .history-delete-btn .si { width: 16px; height: 16px; }
+    .history-item.active .history-rename-btn, .history-item.active .history-delete-btn { color: #121212; }
+    .side-empty { font-size: 0.84rem; color: var(--text-muted); text-align: center; padding: 28px 12px; line-height: 1.5; font-weight: 600; }
+    .sidebar-footer { gap: 10px; }
+    .brutal-btn.side-app { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; font-size: 0.82rem; padding: 8px; }
+    .side-account { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 10px; background: var(--surface-bg); border: 2px solid var(--border-dark); border-radius: 14px; box-shadow: 2px 2px 0 var(--shadow-color); }
+    .side-avatar { width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; background: var(--accent-primary); color: #121212; border: 2px solid #000; display: flex; align-items: center; justify-content: center; font-family: var(--font-marker); font-size: 1.2rem; font-weight: 700; }
+    .side-account-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .side-account-name { font-weight: 800; font-size: 0.92rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .side-usage { font-size: 0.74rem; font-weight: 600; color: var(--text-muted); }
+    .side-gear { width: 38px; height: 38px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: var(--text-main); border: 0; border-radius: 10px; cursor: pointer; }
+    .side-gear:hover, .side-gear:active { background: rgba(127, 127, 127, 0.18); }
+    .side-gear .si { width: 20px; height: 20px; }
+
+    /* ===== permission page ===== */
+    .perm-box { max-width: 380px; text-align: center; }
+    .perm-body { padding: 26px 22px 22px; display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+    .perm-hero { align-self: center; width: 76px; height: 76px; border-radius: 22px; background: var(--accent-primary); color: #121212; border: 2.5px solid #000; box-shadow: 4px 4px 0 var(--shadow-color); display: flex; align-items: center; justify-content: center; transform: rotate(-5deg); margin-bottom: 6px; }
+    .perm-hero .si { width: 38px; height: 38px; }
+    .perm-title { font-family: var(--font-marker); font-size: 2rem; line-height: 1.1; margin: 4px 0 0; color: var(--text-main); }
+    .perm-sub { color: var(--text-muted); font-weight: 600; font-size: 0.92rem; line-height: 1.45; margin: 0 0 8px; }
+    .perm-list { background: var(--surface-bg); border: 2px solid var(--border-dark); border-radius: 16px; text-align: left; overflow: hidden; margin-bottom: 8px; }
+    .perm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px; }
+    .perm-row .ico { width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; border: 2px solid var(--border-dark); display: inline-flex; align-items: center; justify-content: center; color: #121212; }
+    .perm-row .ico .si { width: 20px; height: 20px; }
+    .perm-text { flex: 1; min-width: 0; }
+    .perm-text b { display: block; font-size: 0.98rem; color: var(--text-main); }
+    .perm-text small { display: block; margin-top: 2px; font-size: 0.78rem; font-weight: 500; line-height: 1.35; color: var(--text-muted); }
+    .perm-action { flex: 1 0 100%; padding-left: 52px; display: flex; align-items: center; }
+    .perm-btn { min-height: 42px; padding: 0 16px; font-size: 0.9rem; }
+    .perm-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; border: 2px solid #121212; color: #121212; white-space: nowrap; }
+    .perm-pill .si { width: 15px; height: 15px; stroke-width: 3; }
+    .perm-pill.ok { background: #86EFAC; } .perm-pill.no { background: #FCA5A5; }
+    .perm-settings-link { display: block; width: 100%; padding: 12px 14px; background: transparent; border: 0; border-top: 1.5px solid rgba(127, 127, 127, 0.3); color: var(--link); font-weight: 800; font-size: 0.86rem; cursor: pointer; text-align: center; }
+    .perm-skip { background: none; border: 0; padding: 12px; color: var(--text-muted); font-weight: 700; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+    /* switch (Settings) */
+    .switch { margin-left: auto; width: 46px; height: 26px; flex-shrink: 0; border-radius: 999px; border: 2px solid var(--border-dark); background: rgba(127, 127, 127, 0.3); position: relative; transition: background .15s; }
+    .switch i { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid #121212; transition: transform .15s; box-sizing: content-box; width: 14px; height: 14px; }
+    .switch.on { background: #86EFAC; }
+    .switch.on i { transform: translateX(20px); }
+    body:not(.native-app) .set-section.app-only { display: none !important; }
+    /* reply actions: timestamp on its own line, tighter buttons */
+    @media (max-width: 640px) {
+      .message-meta { flex-wrap: wrap; row-gap: 6px; }
+      .message-meta > span { flex-basis: 100%; }
+      .message-actions { flex-wrap: wrap; gap: 6px; }
+      .message-actions .action-icon-btn { padding: 4px 9px; font-size: 0.74rem; }
+    }
   </style>
 </head>
 <body>
@@ -484,7 +637,7 @@
         Continue as Guest
       </button>
       <button class="brutal-btn box get-app" style="width:100%; padding:10px; margin-top:14px; font-size:0.85rem;" onclick="downloadApp()">
-        📱 Download the Android app
+        <svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg> Download the Android app
       </button>
     </div>
   </div>
@@ -506,7 +659,32 @@
     <div class="modal-footer" style="justify-content:center; flex-direction:column;">
       <button class="brutal-btn box primary" style="width:100%;" onclick="proceedAsGuest()">Continue as Guest</button>
       <button class="brutal-btn box" style="width:100%; margin-top:8px;" onclick="handleAuthClick('google')">Sign in with Google</button>
-      <button class="brutal-btn box get-app" style="width:100%; margin-top:8px;" onclick="downloadApp()">📱 Download the Android app</button>
+      <button class="brutal-btn box get-app" style="width:100%; margin-top:8px;" onclick="downloadApp()"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg> Download the Android app</button>
+    </div>
+  </div>
+</div>
+
+<!-- Permissions page (Android app, shown once after sign-in) -->
+<div class="modal-overlay" id="perm-gate" style="display:none; z-index:420;">
+  <div class="modal-box perm-box">
+    <div class="modal-body perm-body">
+      <div class="perm-hero" aria-hidden="true"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+      <h2 class="perm-title">Let Ori reach you</h2>
+      <p class="perm-sub">Allow what Ori needs to be a good companion. You can change this any time in Settings.</p>
+      <div class="perm-list">
+        <div class="perm-row" id="perm-row-notif" data-state="prompt">
+          <span class="ico t-yellow"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+          <div class="perm-text"><b>Notifications</b><small>Ori can message you first, like picking up a chat you left unfinished.</small></div>
+          <div class="perm-action">
+            <button type="button" class="brutal-btn box primary perm-btn" id="perm-grant" onclick="permGrant()">Grant</button>
+            <span class="perm-pill ok" id="perm-ok" style="display:none;"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Allowed</span>
+            <span class="perm-pill no" id="perm-no" style="display:none;"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg> Not allowed</span>
+          </div>
+        </div>
+        <button type="button" class="perm-settings-link" id="perm-open-settings" style="display:none;" onclick="permOpenSettings()">Open Android settings</button>
+      </div>
+      <button type="button" class="brutal-btn box primary set-wide" id="perm-continue" style="display:none;" onclick="permDone()">Continue</button>
+      <button type="button" class="perm-skip" id="perm-skip" onclick="permDone()">Not now</button>
     </div>
   </div>
 </div>
@@ -571,25 +749,29 @@
 <main class="main-workspace">
   <aside class="chat-sidebar collapsed" id="chat-sidebar">
     <div class="sidebar-header">
-      <span class="sidebar-title">Recent Chats</span>
-      <button class="brutal-btn icon-only" style="padding: 4px; box-shadow: 1.5px 1.5px 0 #000;" onclick="toggleSidebar()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <span class="sidebar-title">Chats</span>
+      <button class="side-close" onclick="toggleSidebar()" aria-label="Close chats"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
-    <button class="brutal-btn box primary" style="width: 100%; font-size: 0.9rem;" onclick="createNewChat()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg> Start New Topic</button>
-    <input type="text" id="chat-search-input" class="chat-search-input" placeholder="🔍 Search chats..." oninput="debouncedRenderHistory()">
+    <button class="brutal-btn box primary side-new" onclick="createNewChat()"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg> New chat</button>
+    <div class="chat-search">
+      <svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" id="chat-search-input" class="chat-search-input" placeholder="Search chats" oninput="debouncedRenderHistory()" autocomplete="off" aria-label="Search chats">
+    </div>
     <div class="chat-history-list" id="history-container"></div>
-    
+
     <div class="sidebar-footer">
-      <button class="brutal-btn box get-app" style="width: 100%; font-size: 0.85rem; padding: 8px;" onclick="downloadApp()">📱 Download the app</button>
+      <button class="brutal-btn box get-app side-app" onclick="downloadApp()"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg> Download the Android app</button>
       <button id="sidebar-google-btn" class="brutal-btn box primary" style="display:none; width: 100%; font-size: 0.85rem; padding: 8px;" onclick="handleAuthClick('google')">
         Sign in with Google
       </button>
-      
-      <div class="backend-badge" id="backend-status-pill">
-        <div><span class="status-dot"></span><span id="current-mode-label">Guest</span></div>
-        <span id="usage-counter" style="font-size:0.72rem; color:var(--text-muted);"></span>
-        <span style="cursor: pointer; text-decoration: underline;" onclick="openSettingsModal()">Settings</span>
+      <div class="side-account" id="backend-status-pill">
+        <div class="side-avatar" id="side-avatar" aria-hidden="true">O</div>
+        <div class="side-account-text">
+          <div class="side-account-name" id="current-mode-label">Guest</div>
+          <span class="side-usage" id="usage-counter"></span>
+        </div>
+        <button class="side-gear" onclick="openSettingsModal()" aria-label="Settings" title="Settings"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div>
-      <button class="brutal-btn box" style="width: 100%; font-size: 0.8rem; padding: 6px;" onclick="clearAllHistory()">Clear All History</button>
     </div>
   </aside>
 
@@ -597,13 +779,14 @@
 
   <section class="chat-main-area">
     <div class="messages-viewport" id="messages-viewport">
-      <div class="hero-welcome" id="hero-welcome">
-        <div class="hero-title-container">
-          <h1 class="hero-title">Ori</h1>
-          <svg class="scribble-underline" viewBox="0 0 300 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M 5,12 Q 75,18 150,11 Q 225,5 295,13" stroke="#DC2626" stroke-width="4.5" stroke-linecap="round" fill="none" /><path d="M 8,14 Q 80,20 155,13 Q 228,7 290,12" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" fill="none" /></svg>
+      <div class="hero-welcome home" id="hero-welcome">
+        <div class="home-greet">
+          <div class="home-hello" id="home-hello">Hello</div>
+          <div class="home-name" id="home-name" style="display:none;"><span id="home-name-text"></span><svg class="under" viewBox="0 0 200 12" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M3 8 Q50 12 100 7 Q150 3 197 8" stroke="#DC2626" stroke-width="4" stroke-linecap="round"/></svg></div>
         </div>
-        <p class="hero-author">remembers, adapts, has <span>opinions</span></p>
-        <div class="prompt-starters" id="prompt-starters"></div>
+        <div class="home-ask">What's on your mind today?</div>
+        <div class="home-grid" id="prompt-starters"></div>
+        <button type="button" class="home-mem" id="home-mem" onclick="openMemoryModal()"><span class="tile"><svg class="hi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span>Ori remembers what matters to you</span><span class="chev"><svg class="hi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
       </div>
 
       <div id="messages-list" style="display: flex; flex-direction: column; gap: 20px;"></div>
@@ -670,83 +853,117 @@
 
 <!-- SETTINGS MODAL -->
 <div class="modal-overlay" id="settings-modal" onclick="handleModalBackdropClick(event)">
-  <div class="modal-box">
+  <div class="modal-box settings-box">
     <div class="modal-header">
-      <div class="modal-title"><span>⚙️</span> Settings</div>
-      <button class="modal-close-btn" onclick="closeSettingsModal()">&times;</button>
+      <div class="modal-title"><span class="title-ico"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span> Settings</div>
+      <button class="modal-close-btn" onclick="closeSettingsModal()" aria-label="Close settings">&times;</button>
     </div>
-    <div class="modal-body">
-      <div class="form-group">
-        <button class="brutal-btn box get-app" style="width:100%; margin-bottom:8px;" onclick="downloadApp()">📱 Download the Android app</button>
-        <button id="settings-google-btn" class="brutal-btn box primary" style="display:none; width:100%;" onclick="closeSettingsModal(); handleAuthClick('google');">Sign in with Google</button>
-      </div>
-      
-      <!-- DISPLAY NAME -->
-      <div class="form-group">
-        <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">What Ori Calls You</div>
-        <div style="display:flex; gap:8px;">
-          <input id="settings-name-input" type="text" maxlength="30" placeholder="Your name" style="flex:1; padding:9px 12px; border:2px solid var(--border-dark); border-radius:10px; background:var(--surface-bg); color:var(--text-main); font-family:var(--font-body); font-weight:600; font-size:0.9rem;">
-          <button type="button" class="brutal-btn box primary" style="padding:9px 14px; font-size:0.85rem;" onclick="updateSettingsDisplayName()">Save</button>
+    <div class="modal-body settings-body">
+
+      <div class="set-account">
+        <div class="set-avatar" id="settings-avatar" aria-hidden="true">O</div>
+        <div class="set-account-text">
+          <div class="set-account-name" id="settings-account-name">Guest</div>
+          <div class="set-account-sub" id="settings-account-sub">Chats stay on this device</div>
         </div>
       </div>
+      <button id="settings-google-btn" class="brutal-btn box primary set-wide" style="display:none;" onclick="closeSettingsModal(); handleAuthClick('google');">Sign in with Google</button>
+      <button class="brutal-btn box get-app set-wide" onclick="downloadApp()"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg> Download the Android app</button>
 
-      <!-- PERSONA SELECTOR -->
-      <div class="form-group">
-        <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Persona</div>
-        <select id="persona-select" onchange="setPersona(this.value)" style="width:100%; padding:10px; border:2px solid var(--border-dark); border-radius:10px; background:var(--surface-bg); color:var(--text-main); font-family:var(--font-body); font-weight:700; font-size:0.9rem;">
-          <option value="default">Default (Ori — Friend)</option>
-          <option value="writer">Creative Writer</option>
-          <option value="concise">Concise &amp; Direct</option>
-        </select>
-      </div>
-
-      <!-- VOICE LANGUAGE -->
-      <div class="form-group">
-        <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Voice Input Language</div>
-        <select id="voice-lang-select" onchange="setVoiceLang(this.value)" style="width:100%; padding:10px; border:2px solid var(--border-dark); border-radius:10px; background:var(--surface-bg); color:var(--text-main); font-family:var(--font-body); font-weight:700; font-size:0.9rem;"></select>
-      </div>
-
-      <!-- ENTER KEY -->
-      <div class="form-group">
-        <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Enter key</div>
-        <select id="enter-mode-select" onchange="setEnterMode(this.value)" style="width:100%; padding:10px; border:2px solid var(--border-dark); border-radius:10px; background:var(--surface-bg); color:var(--text-main); font-family:var(--font-body); font-weight:700; font-size:0.9rem;">
-          <option value="newline">New line (send with the button)</option>
-          <option value="send">Send message</option>
-        </select>
-      </div>
-
-      <!-- TEXT SIZE -->
-      <div class="form-group">
-        <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Text size</div>
-        <div style="display:flex; gap:8px; align-items:center;">
-          <button type="button" class="brutal-btn box" style="flex:1;" onclick="changeTextSize(-1)" aria-label="Smaller text">A−</button>
-          <span id="text-size-label" aria-live="polite" style="min-width:56px; text-align:center; font-weight:700;">100%</span>
-          <button type="button" class="brutal-btn box" style="flex:1;" onclick="changeTextSize(1)" aria-label="Bigger text">A+</button>
+      <section class="set-section" aria-labelledby="set-t-profile">
+        <h3 class="set-title" id="set-t-profile">Profile</h3>
+        <div class="set-card">
+          <div class="set-field">
+            <label class="set-label" for="settings-name-input">What Ori calls you</label>
+            <div class="set-inline">
+              <input id="settings-name-input" type="text" maxlength="30" placeholder="Your name" autocomplete="off">
+              <button type="button" class="brutal-btn box primary set-small" onclick="updateSettingsDisplayName()">Save</button>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <!-- THEME SWITCHER -->
-      <div class="form-group">
-        <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Theme</div>
-        <div class="theme-grid">
-          <button type="button" class="theme-opt" data-theme-btn="paper" onclick="setTheme('paper')">📄 Paper</button>
-          <button type="button" class="theme-opt" data-theme-btn="dark" onclick="setTheme('dark')">🌙 Midnight</button>
-          <button type="button" class="theme-opt" data-theme-btn="mint" onclick="setTheme('mint')">🌿 Mint</button>
-          <button type="button" class="theme-opt" data-theme-btn="lavender" onclick="setTheme('lavender')">🔮 Lavender</button>
-          <button type="button" class="theme-opt theme-auto" data-theme-btn="auto" onclick="setTheme('auto')">🌓 Auto (follow my phone)</button>
+      <section class="set-section" aria-labelledby="set-t-chat">
+        <h3 class="set-title" id="set-t-chat">Chat</h3>
+        <div class="set-card">
+          <div class="set-field">
+            <label class="set-label" for="persona-select">Persona</label>
+            <select id="persona-select" onchange="setPersona(this.value)">
+              <option value="default">Default (Ori — Friend)</option>
+              <option value="writer">Creative Writer</option>
+              <option value="concise">Concise &amp; Direct</option>
+            </select>
+          </div>
+          <div class="set-field">
+            <label class="set-label" for="enter-mode-select">Enter key</label>
+            <select id="enter-mode-select" onchange="setEnterMode(this.value)">
+              <option value="newline">New line (send with the button)</option>
+              <option value="send">Send message</option>
+            </select>
+          </div>
+          <div class="set-field">
+            <label class="set-label" for="voice-lang-select">Voice input language</label>
+            <select id="voice-lang-select" onchange="setVoiceLang(this.value)"></select>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <!-- NEW MEMORY BANK BUTTON -->
-      <div class="form-group">
-        <button class="brutal-btn box" style="width:100%; background: var(--hl-blue);" onclick="openMemoryModal()">🧠 Memory Bank</button>
-      </div>
+      <section class="set-section" aria-labelledby="set-t-look">
+        <h3 class="set-title" id="set-t-look">Appearance</h3>
+        <div class="set-card">
+          <div class="set-field">
+            <span class="set-label">Theme</span>
+            <div class="theme-grid">
+              <button type="button" class="theme-opt" data-theme-btn="paper" onclick="setTheme('paper')"><span class="sw sw-paper"></span>Paper</button>
+              <button type="button" class="theme-opt" data-theme-btn="dark" onclick="setTheme('dark')"><span class="sw sw-dark"></span>Midnight</button>
+              <button type="button" class="theme-opt" data-theme-btn="mint" onclick="setTheme('mint')"><span class="sw sw-mint"></span>Mint</button>
+              <button type="button" class="theme-opt" data-theme-btn="lavender" onclick="setTheme('lavender')"><span class="sw sw-lav"></span>Lavender</button>
+              <button type="button" class="theme-opt theme-auto" data-theme-btn="auto" onclick="setTheme('auto')"><span class="sw sw-auto"></span>Auto (follow my phone)</button>
+            </div>
+          </div>
+          <div class="set-field">
+            <span class="set-label">Text size</span>
+            <div class="set-stepper">
+              <button type="button" class="brutal-btn box" onclick="changeTextSize(-1)" aria-label="Smaller text">A−</button>
+              <span id="text-size-label" aria-live="polite">100%</span>
+              <button type="button" class="brutal-btn box" onclick="changeTextSize(1)" aria-label="Bigger text">A+</button>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <div class="form-group app-only"><button class="brutal-btn box" style="width:100%;" onclick="checkForAppUpdate(true)">🔄 Check for updates<span id="app-version-label"></span></button></div>
-      <div class="form-group"><button class="brutal-btn box" style="width:100%;" onclick="exportCurrentChat()">Export this chat</button></div>
-      <div class="form-group"><button class="brutal-btn box" style="width:100%;" onclick="openPrivacyModal()">Privacy &amp; terms</button></div>
-      <div class="form-group"><button class="brutal-btn box" style="width:100%; background: var(--hl-red);" onclick="oriDeleteAccount()">Delete my account</button></div>
-      <div class="form-group"><button class="brutal-btn box" style="width:100%;" onclick="oriSignOut()">Sign out</button></div>
+      <section class="set-section" aria-labelledby="set-t-mem">
+        <h3 class="set-title" id="set-t-mem">Memory</h3>
+        <div class="set-card">
+          <button type="button" class="set-link" onclick="openMemoryModal()"><span class="ico t-yellow"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span>Memory Bank<small>What Ori remembers about you</small></span><span class="chev"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
+        </div>
+      </section>
+
+      <section class="set-section app-only" id="set-sec-push" aria-labelledby="set-t-push">
+        <h3 class="set-title" id="set-t-push">Notifications</h3>
+        <div class="set-card">
+          <button type="button" class="set-link" id="push-row" onclick="togglePushFromSettings()" role="switch" aria-checked="false"><span class="ico t-yellow"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span>Let Ori message me<small id="push-row-sub">Ori can check in on chats you left unfinished</small></span><span class="switch" id="push-switch"><i></i></span></button>
+          <button type="button" class="set-link" id="push-test-row" style="display:none;" onclick="sendTestNotification()"><span class="ico t-blue"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg></span><span>Send me a test notification<small>Check that Ori can reach this phone</small></span></button>
+        </div>
+      </section>
+
+      <section class="set-section" aria-labelledby="set-t-data">
+        <h3 class="set-title" id="set-t-data">App &amp; data</h3>
+        <div class="set-card">
+          <button type="button" class="set-link app-only" onclick="checkForAppUpdate(true)"><span class="ico t-blue"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span><span>Check for updates<small id="app-version-label"></small></span><span class="chev"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
+          <button type="button" class="set-link" onclick="exportCurrentChat()"><span class="ico t-green"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg></span><span>Export this chat<small>Save it as a text file</small></span><span class="chev"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
+          <button type="button" class="set-link" onclick="clearAllHistory()"><span class="ico t-grey"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg></span><span>Clear all chats<small>Deletes every chat in this account</small></span></button>
+        </div>
+      </section>
+
+      <section class="set-section" aria-labelledby="set-t-about">
+        <h3 class="set-title" id="set-t-about">About</h3>
+        <div class="set-card">
+          <button type="button" class="set-link" onclick="openPrivacyModal()"><span class="ico t-lav"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><span>Privacy &amp; terms</span><span class="chev"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
+          <button type="button" class="set-link" onclick="oriSignOut()"><span class="ico t-grey"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg></span><span>Sign out</span><span class="chev"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
+          <button type="button" class="set-link danger" onclick="oriDeleteAccount()"><span class="ico t-red"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg></span><span>Delete my account<small>Removes your chats, memory and feedback</small></span></button>
+        </div>
+      </section>
     </div>
     <div class="modal-footer">
       <button class="brutal-btn pill" onclick="closeSettingsModal()">Close</button>
@@ -801,7 +1018,7 @@
       
       <p><strong>2. Age Requirement</strong><br>You must be at least <strong>13 years old</strong> to use Ori. If you are under 13, you are strictly prohibited from using this service. By checking the age box and signing in, you confirm you meet this requirement.</p>
 
-      <p><strong>3. What We Store</strong><br>To make the app work, we store your messages, chat titles, and (if you use Google login) your display name and email. If you use Guest mode, your data is tied to a temporary anonymous ID. We also store chat context, facts extracted by the AI, and short summaries of long chats to provide a continuous memory experience.</p>
+      <p><strong>3. What We Store</strong><br>To make the app work, we store your messages, chat titles, and (if you use Google login) your display name and email. If you use Guest mode, your data is tied to a temporary anonymous ID. We also store chat context, facts extracted by the AI, and short summaries of long chats to provide a continuous memory experience. If you allow notifications in the Android app, we also store a notification token for your phone and your time zone so that Ori can send you messages. You can turn this off in Settings at any time, and deleting your account removes it.</p>
 
       <p><strong>4. How Your Data is Shared</strong><br>To generate replies, your messages are transmitted securely to third-party AI providers (Google Gemini and Groq). These providers process the text to generate a response. We do not sell your personal data to advertisers or third parties. Ori cannot browse the web or look up live information, so treat news, prices and anything time-sensitive as something to verify elsewhere.</p>
 
@@ -977,6 +1194,7 @@
     if (splash) splash.style.display = "flex";
 
     window.oriUid = user.uid;
+    window.oriEmail = user.email || '';
     window.oriIsGuest = user.isAnonymous;
     // Start the chat list request right away, in parallel with everything else below.
     const guestImportPending = !user.isAnonymous && !!localStorage.getItem("ori_guest_sessions");
@@ -1035,6 +1253,13 @@
       }
     }
 
+    // Android app: a one-time page that asks for the permissions Ori can use, before the name and terms steps.
+    if (window.oriNeedsPermPage && window.oriNeedsPermPage(user)) {
+      window.hideAuthLoading();
+      await window.oriShowPermPage(user);
+      if (splash) splash.style.display = "flex";
+    }
+
     // The name is read from the server at every start (nothing personal is kept on this device).
     // If the server is slow, carry on with the first name from the Google account and keep trying quietly.
     const provisional = ((user.displayName || "").trim().split(/\s+/)[0] || "").replace(/[\x00-\x1F\x7F<>`$]/g, "").slice(0, 30);
@@ -1086,6 +1311,9 @@
 
   function finishAuthSetup(displayName) {
     window.oriDisplayName = displayName || "";
+    if (window.renderHomeGreeting) window.renderHomeGreeting();
+    if (window.syncSidebarAccount) window.syncSidebarAccount();
+    if (window.initPush) window.initPush();
     const modeLabel = document.getElementById("current-mode-label");
     if (modeLabel) modeLabel.textContent = window.oriIsGuest ? "Guest" : (displayName || "Signed in");
     const settingsNameInput = document.getElementById("settings-name-input");
@@ -1192,7 +1420,8 @@
       danger: !!window.oriIsGuest,
     });
     if (!ok) return;
-    // Drop the server-side session first so the old account's cookie can't linger.
+    // Stop notifications for this phone first, then drop the server-side session so the old cookie can't linger.
+    try { if (window.OriPush) await window.OriPush.unregister(); } catch {}
     try { await oriFetch("/auth/logout", { method: "POST" }); } catch (err) { console.warn("Logout cleanup failed:", err); }
     try { localStorage.removeItem("ori_guest_sessions"); } catch {}
     try { if (window.oriClearLocalCaches) window.oriClearLocalCaches(); } catch {}
@@ -1738,15 +1967,22 @@
     }, 4000);
   };
 
+  // The arrow is only for a chat that is scrolled up: never on the welcome screen, never when the newest message is in view.
+  window.updateScrollBtn = () => {
+    const v = elements.viewport;
+    const hasChat = elements.messagesList && elements.messagesList.children.length > 0;
+    let far = false;
+    if (hasChat) {
+      const remaining = v.scrollHeight - v.scrollTop - v.clientHeight; // how much is still below the visible part
+      far = remaining > 60;
+    }
+    elements.scrollBottomBtn.classList.toggle('visible', far);
+  };
   let scrollTicking = false;
   elements.viewport.addEventListener('scroll', () => {
     if (scrollTicking) return;
     scrollTicking = true;
-    requestAnimationFrame(() => {
-      scrollTicking = false;
-      const { scrollTop, scrollHeight, clientHeight } = elements.viewport;
-      elements.scrollBottomBtn.classList.toggle('visible', scrollHeight - scrollTop - clientHeight > 200);
-    });
+    requestAnimationFrame(() => { scrollTicking = false; window.updateScrollBtn(); });
   }, { passive: true });
 
   window.scrollToBottom = (force = false) => {
@@ -1807,6 +2043,166 @@
   }
 
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+  // ===== Permissions page and push notifications (Android app only) =====
+  const OriPush = {
+    isNative() { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); },
+    plugin() { const c = window.Capacitor; return (c && c.Plugins && c.Plugins.FirebaseMessaging) || null; },
+    native() { const c = window.Capacitor; return (c && c.Plugins && c.Plugins.OriNative) || null; },
+    optedOutKey() { return 'ori_push_off_' + (window.oriUid || ''); },
+    async permission() {
+      const p = this.plugin(); if (!p) return 'unsupported';
+      try { const r = await p.checkPermissions(); return r.receive === 'granted' ? 'granted' : r.receive === 'denied' ? 'denied' : 'prompt'; } catch { return 'unsupported'; }
+    },
+    async request() {
+      const p = this.plugin(); if (!p) return 'unsupported';
+      try { const r = await p.requestPermissions(); return r.receive === 'granted' ? 'granted' : 'denied'; } catch { return 'denied'; }
+    },
+    async register() {
+      const p = this.plugin();
+      if (!p || !window.oriUid || window.oriIsGuest || !window.oriFetch) return false;
+      try {
+        const { token } = await p.getToken();
+        if (!token) return false;
+        const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || 'UTC';
+        const r = await window.oriFetch('/push/register', { method: 'POST', body: JSON.stringify({ token, tz }) });
+        return !!(r && r.ok);
+      } catch (e) { console.warn('push register failed', e); return false; }
+    },
+    async unregister() {
+      const p = this.plugin(); let token = null;
+      try { if (p) token = (await p.getToken()).token; } catch {}
+      try { if (window.oriFetch && window.oriUid && !window.oriIsGuest) await window.oriFetch('/push/unregister', { method: 'POST', body: JSON.stringify(token ? { token } : {}) }); } catch {}
+      try { if (p) await p.deleteToken(); } catch {}
+    },
+    openSettings() { const n = this.native(); if (n && n.openNotificationSettings) n.openNotificationSettings().catch(() => {}); },
+  };
+  window.OriPush = OriPush;
+
+  // after sign-in and on every start: refresh the token (this also tells the server the app was opened)
+  window.initPush = async function () {
+    if (!OriPush.isNative() || window.oriIsGuest || !window.oriUid) return;
+    setupPushListeners();
+    if (localStorage.getItem(OriPush.optedOutKey()) === '1') return;
+    if (await OriPush.permission() === 'granted') OriPush.register();
+  };
+
+  function setupPushListeners() {
+    const p = OriPush.plugin();
+    if (!p || window.__pushListeners) return;
+    window.__pushListeners = true;
+    try {
+      p.addListener('notificationActionPerformed', (ev) => {
+        const d = ev && ev.notification && ev.notification.data;
+        if (d && d.chatId) openChatFromPush(String(d.chatId));
+      });
+      p.addListener('notificationReceived', () => { try { softRefreshSessions(); } catch {} });
+      p.addListener('tokenReceived', () => { if (localStorage.getItem(OriPush.optedOutKey()) !== '1') OriPush.register(); });
+    } catch (e) { console.warn('push listeners failed', e); }
+  }
+  if (OriPush.isNative()) setupPushListeners();
+
+  async function openChatFromPush(chatId) {
+    for (let i = 0; i < 60 && !(window.oriAuthReady && STATE.chatsState === 'ok'); i++) await sleep(250);
+    try { await softRefreshSessions(); } catch {}
+    if (STATE.sessions.some((x) => x.id === chatId)) selectSession(chatId);
+  }
+  window.openChatFromPush = openChatFromPush;
+
+  // ---- the page itself ----
+  window.oriNeedsPermPage = function (user) {
+    if (!OriPush.isNative() || !user || user.isAnonymous) return false;
+    try { return !localStorage.getItem('ori_perms_seen_' + user.uid); } catch { return false; }
+  };
+  let permResolve = null;
+  function paintPermState(state) {
+    const row = document.getElementById('perm-row-notif');
+    row.dataset.state = state;
+    document.getElementById('perm-grant').style.display = state === 'prompt' || state === 'unsupported' ? 'inline-flex' : 'none';
+    document.getElementById('perm-ok').style.display = state === 'granted' ? 'inline-flex' : 'none';
+    document.getElementById('perm-no').style.display = state === 'denied' ? 'inline-flex' : 'none';
+    document.getElementById('perm-open-settings').style.display = state === 'denied' ? 'block' : 'none';
+    const decided = state === 'granted' || state === 'denied';
+    document.getElementById('perm-continue').style.display = decided ? 'flex' : 'none';
+    document.getElementById('perm-skip').style.display = decided ? 'none' : 'block';
+  }
+  window.oriShowPermPage = function (user) {
+    return new Promise(async (resolve) => {
+      permResolve = resolve;
+      window.__permUid = user.uid;
+      const st = await OriPush.permission();
+      paintPermState(st === 'granted' ? 'granted' : st === 'denied' ? 'denied' : 'prompt');
+      document.getElementById('perm-gate').style.display = 'flex';
+    });
+  };
+  window.permGrant = async function () {
+    const btn = document.getElementById('perm-grant');
+    btn.disabled = true;
+    const st = await OriPush.request();
+    btn.disabled = false;
+    if (st === 'granted') {
+      try { localStorage.removeItem('ori_push_off_' + window.__permUid); } catch {}
+      paintPermState('granted');
+    } else if (st === 'denied') paintPermState('denied');
+    else paintPermState('prompt');
+  };
+  window.permOpenSettings = function () { OriPush.openSettings(); };
+  window.permDone = function () {
+    try { localStorage.setItem('ori_perms_seen_' + window.__permUid, '1'); } catch {}
+    document.getElementById('perm-gate').style.display = 'none';
+    const r = permResolve; permResolve = null;
+    if (r) r();
+  };
+  // coming back from Android settings: pick up the new answer
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden || !permResolve) return;
+    const st = await OriPush.permission();
+    if (st === 'granted') paintPermState('granted');
+  });
+
+  // ---- Settings row ----
+  async function refreshPushRow() {
+    const sec = document.getElementById('set-sec-push');
+    if (!sec) return;
+    if (!OriPush.isNative() || window.oriIsGuest) { sec.style.display = 'none'; return; }
+    sec.style.display = '';
+    const st = await OriPush.permission();
+    const off = localStorage.getItem(OriPush.optedOutKey()) === '1';
+    const on = st === 'granted' && !off;
+    const row = document.getElementById('push-row');
+    row.setAttribute('aria-checked', on ? 'true' : 'false');
+    document.getElementById('push-switch').classList.toggle('on', on);
+    document.getElementById('push-test-row').style.display = on ? '' : 'none';
+    document.getElementById('push-row-sub').textContent = st === 'denied' ? 'Blocked in Android settings. Tap to open them.' : on ? 'On: Ori may check in on you' : 'Off';
+  }
+  window.refreshPushRow = refreshPushRow;
+  window.sendTestNotification = async function () {
+    const row = document.getElementById('push-test-row');
+    if (row.dataset.busy) return;
+    row.dataset.busy = '1';
+    try {
+      await OriPush.register();   // make sure the server has this phone's current token
+      const res = await window.oriFetch('/push/test', { method: 'POST', body: '{}' });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) showToast('Test sent. It should arrive in a few seconds.', 'success');
+      else showToast(data.message || 'The test could not be sent.', 'error');
+    } catch { showToast('The test could not be sent. Check your connection.', 'error'); }
+    finally { delete row.dataset.busy; }
+  };
+  window.togglePushFromSettings = async function () {
+    const st = await OriPush.permission();
+    const off = localStorage.getItem(OriPush.optedOutKey()) === '1';
+    if (st === 'granted' && !off) {
+      localStorage.setItem(OriPush.optedOutKey(), '1');
+      await OriPush.unregister();
+    } else if (st === 'denied') {
+      OriPush.openSettings();
+    } else {
+      const r = st === 'granted' ? 'granted' : await OriPush.request();
+      if (r === 'granted') { localStorage.removeItem(OriPush.optedOutKey()); await OriPush.register(); }
+    }
+    refreshPushRow();
+  };
 
   // The server says it already received this request (our automatic re-send after a network blip).
   // For signed-in users the reply is saved server-side, so we fetch it instead of asking twice.
@@ -2075,35 +2471,55 @@
 
   const STARTER_POOL = {
     Plan: [
-      { text: 'Help me plan my day', prompt: 'Help me plan my day.' },
-      { text: 'Help me plan my week', prompt: 'Help me plan my week.' },
-      { text: 'Break a goal into steps', prompt: 'Help me break a goal down into concrete steps.' },
-      { text: 'Help me prioritize my to-do list', prompt: 'Help me prioritize my to-do list — what should I actually tackle first?' },
-      { text: 'Build a simple routine with me', prompt: 'Help me build a simple daily routine.' },
+      { text: 'Plan my day', sub: 'Sort out what matters', prompt: 'Help me plan my day.' },
+      { text: 'Plan my week', sub: 'Make it feel doable', prompt: 'Help me plan my week.' },
+      { text: 'Break a goal into steps', sub: 'One small step at a time', prompt: 'Help me break a goal down into concrete steps.' },
+      { text: 'Build a simple routine', sub: 'Habits that stick', prompt: 'Help me build a simple daily routine.' },
+      { text: 'Prioritize my to-do list', sub: 'What to tackle first', prompt: 'Help me prioritize my to-do list: what should I actually tackle first?' },
     ],
-    Design: [
-      { text: 'Explain Neo-Brutalism and graph paper UI', prompt: 'Explain the core design principles of Neo-Brutalism in modern web UI.' },
-      { text: 'Critique a UI idea with me', prompt: 'I want to talk through a UI idea — ask me about it.' },
-      { text: 'Pick colors for a project', prompt: 'Help me pick a color palette for a project.' },
-      { text: 'Suggest a font pairing', prompt: 'Suggest a good font pairing for a project I am working on.' },
-      { text: 'Review my layout idea', prompt: 'I want to describe a layout idea — tell me what you think.' },
+    Learn: [
+      { text: 'Teach me something', sub: 'Explained simply', prompt: 'Teach me something interesting I probably do not know.' },
+      { text: 'Explain a topic', sub: 'Pick anything', prompt: 'I would like you to explain a topic to me. Ask me which one.' },
+      { text: 'Quiz me', sub: 'Test what I know', prompt: 'Quiz me on a topic of my choice. Ask me which one.' },
+      { text: 'How does it work?', sub: 'Everyday things, explained', prompt: 'Explain how an everyday thing works that most people never think about.' },
+      { text: 'Surprise me', sub: 'A fun fact or two', prompt: 'Surprise me: tell me something interesting.' },
     ],
-    Brainstorm: [
-      { text: 'Brainstorm 5 creative features for our chatbot', prompt: 'Brainstorm 5 innovative chatbot features we can build together.' },
-      { text: 'Give me a fresh take on an old idea', prompt: 'Give me a fresh, unconventional take on an idea I have.' },
-      { text: 'Compare two options for me', prompt: 'Help me compare two options I am weighing.' },
-      { text: 'Help me name something', prompt: 'Help me brainstorm a name for something I am working on.' },
-      { text: 'Poke holes in my plan', prompt: 'I want to describe a plan — poke holes in it and tell me what I am missing.' },
+    Write: [
+      { text: 'Help me write', sub: 'Messages, ideas, drafts', prompt: 'Help me write something.' },
+      { text: 'Make my text clearer', sub: 'I paste it, you polish it', prompt: 'I will paste something I wrote. Help me make it clearer.' },
+      { text: 'Reply to a message', sub: 'Say it the right way', prompt: 'Help me write a good reply to a message I received.' },
+      { text: 'Write a short story', sub: 'Just for fun', prompt: 'Write me a short story. Ask me what it should be about.' },
+      { text: 'Name something', sub: 'Ideas to choose from', prompt: 'Help me brainstorm a name for something I am working on.' },
     ],
-    Tips: [
-      { text: 'What keyboard shortcuts & mobile features work?', prompt: 'What keyboard shortcuts and mobile gestures are supported in this UI?' },
-      { text: 'What can you actually do?', prompt: 'What kinds of things are you actually good at helping with?' },
-      { text: 'Just talk to me, I want to think out loud', prompt: 'Just talk to me, I want to think out loud about something.' },
-      { text: 'How do you remember things about me?', prompt: 'How does your memory work — what do you actually remember about me?' },
-      { text: 'Surprise me with something interesting', prompt: 'Surprise me — tell me something interesting.' },
+    Talk: [
+      { text: 'Just talk', sub: 'Think out loud with me', prompt: 'Just talk to me, I want to think out loud about something.' },
+      { text: 'Help me decide', sub: 'Weigh two options', prompt: 'Help me compare two options I am weighing.' },
+      { text: 'Cheer me up', sub: 'Something light', prompt: 'I could use something to cheer me up.' },
+      { text: 'Poke holes in my plan', sub: 'Honest feedback', prompt: 'I want to describe a plan. Poke holes in it and tell me what I am missing.' },
+      { text: 'What can you do?', sub: 'See what I am good at', prompt: 'What kinds of things are you actually good at helping with?' },
     ],
   };
-  const CATEGORY_COLORS = { Plan: 'var(--hl-green)', Design: 'var(--hl-blue)', Brainstorm: 'var(--hl-yellow)', Tips: 'var(--hl-pink)' };
+  const HOME_STYLE = {
+    Plan:  { cls: 'c-green',  icon: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>' },
+    Learn: { cls: 'c-blue',   icon: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>' },
+    Write: { cls: 'c-yellow', icon: '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>' },
+    Talk:  { cls: 'c-pink',   icon: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>' },
+  };
+
+  function renderHomeGreeting() {
+    const hello = document.getElementById('home-hello');
+    if (!hello) return;
+    const h = new Date().getHours();
+    const word = h < 5 ? 'Hey, night owl' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+    const name = (window.oriDisplayName || '').trim();
+    hello.textContent = name ? word + ',' : word;
+    const nameBox = document.getElementById('home-name');
+    document.getElementById('home-name-text').textContent = name;
+    nameBox.style.display = name ? 'inline-block' : 'none';
+    const mem = document.getElementById('home-mem');
+    if (mem) mem.style.display = window.oriIsGuest ? 'none' : 'flex';
+  }
+  window.renderHomeGreeting = renderHomeGreeting;
 
   function renderPromptStarters() {
     const container = document.getElementById('prompt-starters');
@@ -2112,15 +2528,20 @@
     Object.keys(STARTER_POOL).forEach((category) => {
       const options = STARTER_POOL[category];
       const pick = options[Math.floor(Math.random() * options.length)];
-      const chip = document.createElement('div');
-      chip.className = 'prompt-chip';
-      chip.onclick = () => handleStarterClick(pick.prompt);
-      chip.innerHTML = `
-        <span class="prompt-chip-badge" style="background: ${CATEGORY_COLORS[category]};">${category}</span>
-        <span class="prompt-chip-text">${escapeHtml(pick.text)}</span>
+      const st = HOME_STYLE[category];
+      const card = document.createElement('div');
+      card.className = 'home-card ' + st.cls;
+      card.setAttribute('role', 'button');
+      card.tabIndex = 0;
+      card.onclick = () => handleStarterClick(pick.prompt);
+      card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleStarterClick(pick.prompt); } };
+      card.innerHTML = `
+        <span class="tile"><svg class="hi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${st.icon}</svg></span>
+        <div><b>${escapeHtml(pick.text)}</b><small>${escapeHtml(pick.sub)}</small></div>
       `;
-      container.appendChild(chip);
+      container.appendChild(card);
     });
+    renderHomeGreeting();
   }
 
   function saveGuestSessions() {
@@ -2170,6 +2591,7 @@
       STATE.sessions = chats.slice().reverse().map(c => ({
         id: c.chat_id,
         title: c.custom_title || formatChatTitle(c.snippet),
+        lastAt: c.last_at || 0,
         messages: [],
       }));
       STATE.chatsState = 'ok';
@@ -2230,6 +2652,7 @@
   }
 
   function createNewChat() {
+    setTimeout(() => { if (window.updateScrollBtn) window.updateScrollBtn(); }, 0);
     if (guardBusy()) return;
     cancelEdit();
     STATE.currentSessionId = null;
@@ -2444,8 +2867,45 @@
     return () => { clearTimeout(t); t = setTimeout(renderHistorySidebar, 150); };
   })();
 
+  // ---- History sidebar: grouped by day, one clean row per chat ----
+  const CHAT_TILE_CLASSES = ['c-green', 'c-blue', 'c-yellow', 'c-pink', 'c-lav'];
+  function chatLastAtSec(s) {
+    if (s.lastAt) return s.lastAt;
+    const m = /^session_(\d{10,})$/.exec(s.id || '');
+    return m ? Math.floor(Number(m[1]) / 1000) : 0;
+  }
+  function chatDayStart(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+  function chatDateGroup(sec) {
+    if (!sec) return 'Chats';
+    const t = sec * 1000, today = chatDayStart(new Date());
+    if (t >= today) return 'Today';
+    if (t >= today - 864e5) return 'Yesterday';
+    if (t >= today - 6 * 864e5) return 'Previous 7 days';
+    return 'Earlier';
+  }
+  function chatTimeLabel(sec) {
+    if (!sec) return '';
+    const d = new Date(sec * 1000), today = chatDayStart(new Date()), t = d.getTime();
+    if (t >= today) return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    if (t >= today - 864e5) return 'Yesterday';
+    if (t >= today - 6 * 864e5) return d.toLocaleDateString([], { weekday: 'long' });
+    return d.toLocaleDateString([], { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  }
+  function chatTileClass(id) {
+    let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+    return CHAT_TILE_CLASSES[h % CHAT_TILE_CLASSES.length];
+  }
+  window.syncSidebarAccount = function () {
+    const av = document.getElementById('side-avatar');
+    const nm = document.getElementById('current-mode-label');
+    if (!av || !nm) return;
+    const name = (window.oriDisplayName || '').trim();
+    av.textContent = (window.oriIsGuest ? 'G' : (name || nm.textContent || 'O')).trim().charAt(0).toUpperCase() || 'O';
+  };
+
   function renderHistorySidebar() {
     elements.historyContainer.innerHTML = '';
+    if (window.syncSidebarAccount) window.syncSidebarAccount();
     const query = (document.getElementById('chat-search-input')?.value || '').trim().toLowerCase();
     const filtered = STATE.sessions.slice().reverse().filter(s => {
       if (!query) return true;
@@ -2453,29 +2913,42 @@
       return Array.isArray(s.messages) && s.messages.some(m => (m.content || '').toLowerCase().includes(query));
     });
 
+    const note = (html) => { elements.historyContainer.innerHTML = `<div class="side-empty">${html}</div>`; };
     if (filtered.length === 0) {
       const waiting = !query && window.oriUid && !window.oriIsGuest && STATE.chatsState !== 'ok';
       if (waiting && STATE.chatsState === 'failed') {
-        elements.historyContainer.innerHTML = `<div style="font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 20px 0;">Couldn't load your chats yet.<br><button type="button" class="brutal-btn box" style="margin-top:10px; font-size:0.8rem; padding:6px 12px;" onclick="retryChatsNow()">Try again</button></div>`;
+        note(`Couldn't load your chats yet.<br><button type="button" class="brutal-btn box" style="margin-top:10px; font-size:0.8rem; padding:6px 12px;" onclick="retryChatsNow()">Try again</button>`);
       } else if (waiting) {
-        elements.historyContainer.innerHTML = `<div style="font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 20px 0;">Loading your chats…</div>`;
+        note('Loading your chats…');
       } else {
-        elements.historyContainer.innerHTML = `<div style="font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 20px 0;">${query ? 'No matching chats.' : 'No conversations yet.'}</div>`;
+        note(query ? 'No matching chats.' : 'No conversations yet.<br>Start one with the button above.');
       }
       return;
     }
 
+    let lastGroup = null;
     filtered.forEach(session => {
+      const sec = chatLastAtSec(session);
+      const group = chatDateGroup(sec);
+      if (group !== lastGroup) {
+        lastGroup = group;
+        const h = document.createElement('div');
+        h.className = 'history-group';
+        h.textContent = group;
+        elements.historyContainer.appendChild(h);
+      }
       const item = document.createElement('div');
       item.className = `history-item ${session.id === STATE.currentSessionId ? 'active' : ''}`;
+      item.setAttribute('role', 'button');
+      item.tabIndex = 0;
       item.onclick = () => selectSession(session.id);
-
+      item.onkeydown = (e) => { if (e.target === item && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); selectSession(session.id); } };
+      const meta = chatTimeLabel(sec);
       item.innerHTML = `
-        <span class="history-title" title="${escapeHtml(session.title)}">${escapeHtml(session.title)}</span>
-        <button class="history-rename-btn" title="Rename chat" aria-label="Rename chat">✎</button>
-        <button class="history-delete-btn" title="Delete chat" aria-label="Delete chat">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-        </button>
+        <span class="hi-tile ${chatTileClass(String(session.id))}"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+        <span class="hi-text"><span class="history-title" title="${escapeHtml(session.title)}">${escapeHtml(session.title)}</span>${meta ? `<span class="history-meta">${escapeHtml(meta)}</span>` : ''}</span>
+        <button class="history-rename-btn" title="Rename chat" aria-label="Rename chat"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg></button>
+        <button class="history-delete-btn" title="Delete chat" aria-label="Delete chat"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg></button>
       `;
       item.addEventListener('mouseenter', () => prefetchSession(session.id));
       item.addEventListener('touchstart', () => prefetchSession(session.id), { passive: true });
@@ -2731,6 +3204,7 @@
 
   function rerenderSession(session) {
     renderMessageList(session.messages || []);
+    if (window.updateScrollBtn) window.updateScrollBtn();
   }
 
   // Draws a whole chat. The newest messages are drawn fully at once; older replies are only
@@ -3352,7 +3826,17 @@
   function openSettingsModal() {
     const settingsNameInput = document.getElementById('settings-name-input');
     if (settingsNameInput && window.oriDisplayName) settingsNameInput.value = window.oriDisplayName;
+    const nm = (window.oriDisplayName || '').trim();
+    const nameEl = document.getElementById('settings-account-name');
+    const subEl = document.getElementById('settings-account-sub');
+    const avEl = document.getElementById('settings-avatar');
+    if (nameEl && subEl && avEl) {
+      nameEl.textContent = nm || (window.oriIsGuest ? 'Guest' : 'Ori user');
+      subEl.textContent = window.oriIsGuest ? 'Guest · chats stay on this device' : (window.oriEmail || 'Signed in with Google');
+      avEl.textContent = (nm || 'O').trim().charAt(0).toUpperCase() || 'O';
+    }
     elements.settingsModal.classList.add('open');
+    if (window.refreshPushRow) window.refreshPushRow();
     refreshVersionLabel();
   }
   function closeSettingsModal() { elements.settingsModal.classList.remove('open'); }
