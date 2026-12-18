@@ -12,15 +12,6 @@ Ori is a chat app for the web and Android. It streams replies, remembers what ma
 
 ---
 
-## Screenshots
-
-| Home | History | Settings |
-| :---: | :---: | :---: |
-| <img src="screenshots/1.4-home-light.png" width="240"> | <img src="screenshots/1.4-history-light.png" width="240"> | <img src="screenshots/1.4-settings-light.png" width="240"> |
-| <img src="screenshots/1.4-home-dark.png" width="240"> | <img src="screenshots/1.4-history-dark.png" width="240"> | <img src="screenshots/1.4-settings-dark.png" width="240"> |
-
----
-
 ## Features
 
 **Chat**
