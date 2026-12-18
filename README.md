@@ -113,7 +113,6 @@ flowchart LR
 └── package.json
 ```
 
-> Note: If your `main` branch only contains a root `index.html` and `README.md` (for example, after a single-file export), update this tree to match what is committed in the repo.
 
 ---
 
