@@ -495,7 +495,10 @@
     .sw-auto { background: linear-gradient(90deg, #FAF8F2 50%, #0F1117 50%); }
 
     /* ===== home screen (Option A) ===== */
-    .hero-welcome.home { max-width: 560px; width: 100%; margin: 6px auto 0; align-items: stretch; text-align: left; }
+    #clear-btn { margin-left: 10px; background: none; border-color: transparent; box-shadow: none; color: var(--text-muted); font-weight: 600; text-decoration: underline; }
+    .chat-textarea:placeholder-shown ~ .input-toolbar #clear-btn { display: none; }
+    #messages-list:empty { display: none !important; }
+    .hero-welcome.home { flex-shrink: 0; max-width: 560px; width: 100%; margin: auto; align-items: stretch; text-align: left; }
     .hi { width: 1.2em; height: 1.2em; flex-shrink: 0; }
     .home-greet { font-family: var(--font-marker); line-height: 1.05; color: var(--text-main); }
     .home-hello { font-size: 1.5rem; color: var(--text-muted); }
@@ -516,7 +519,7 @@
     .home-mem .tile { width: 30px; height: 30px; border-radius: 9px; background: #FDE68A; flex-shrink: 0; }
     .home-mem .tile .hi { width: 16px; height: 16px; }
     .home-mem .chev { margin-left: auto; display: inline-flex; } .home-mem .chev .hi { width: 18px; height: 18px; }
-    @media (max-width: 640px) { .hero-welcome.home { margin: 0 auto !important; padding: 0 !important; } .home-grid { gap: 10px; margin-top: 18px; } .home-card { min-height: 104px; padding: 12px; } }
+    @media (max-width: 640px) { .hero-welcome.home { margin: auto !important; padding: 0 !important; } .home-grid { gap: 10px; margin-top: 18px; } .home-card { min-height: 104px; padding: 12px; } }
 
     /* ===== history sidebar ===== */
     .chat-sidebar { gap: 12px; }
@@ -732,7 +735,7 @@
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 16 14"></polyline></svg>
       History
     </button>
-    <button class="brutal-btn pill hide-mobile" onclick="createNewChat()" title="Start fresh session">
+    <button class="brutal-btn pill primary hide-mobile" onclick="createNewChat()" title="Start fresh session">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
       New Chat
     </button>
@@ -740,7 +743,7 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
       Settings
     </button>
-    <button class="brutal-btn icon-only show-mobile-only" onclick="createNewChat()" title="Start New Chat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+    <button class="brutal-btn icon-only primary show-mobile-only" onclick="createNewChat()" title="Start New Chat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
     <button class="brutal-btn icon-only show-mobile-only" onclick="openSettingsModal()" title="Settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
     <button class="brutal-btn icon-only show-mobile-only" id="sidebar-toggle-btn" onclick="toggleSidebar()" title="Toggle History"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
   </nav>
@@ -827,7 +830,7 @@
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
                 <span id="mic-text">Voice</span>
               </button>
-              <button class="toolbar-btn" type="button" onclick="clearTextarea()" title="Clear text">
+              <button class="toolbar-btn" type="button" id="clear-btn" onclick="clearTextarea()" title="Clear text">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 <span>Clear</span>
               </button>
@@ -1365,6 +1368,8 @@
       }
       const modeLabel = document.getElementById("current-mode-label");
       if (modeLabel && !window.oriIsGuest) modeLabel.textContent = data.displayName;
+      if (window.renderHomeGreeting) window.renderHomeGreeting();
+      if (window.syncSidebarAccount) window.syncSidebarAccount();
       showToast(`Ori will call you ${data.displayName}!`, "success");
     } catch {
       showToast("Network error updating name.", "error");
@@ -1425,6 +1430,7 @@
     try { await oriFetch("/auth/logout", { method: "POST" }); } catch (err) { console.warn("Logout cleanup failed:", err); }
     try { localStorage.removeItem("ori_guest_sessions"); } catch {}
     try { if (window.oriClearLocalCaches) window.oriClearLocalCaches(); } catch {}
+    try { Object.keys(localStorage).filter(k => k.startsWith('ori_draft_')).forEach(k => localStorage.removeItem(k)); } catch {}
     try { await signOut(auth); } catch (err) { console.error(err); }
     try { if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) await window.Capacitor.Plugins.FirebaseAuthentication.signOut(); } catch {}
     location.reload();
@@ -1468,6 +1474,7 @@
     localStorage.removeItem("ori_seen_terms");
     localStorage.removeItem("ori_guest_sessions");
     try { if (window.oriClearLocalCaches) window.oriClearLocalCaches(); } catch {}
+    try { Object.keys(localStorage).filter(k => k.startsWith('ori_draft_')).forEach(k => localStorage.removeItem(k)); } catch {}
     if (!loginRemoved) {
       await window.oriAlert("Almost done", "Your chats and memory were deleted. For security, your sign-in itself couldn't be removed automatically. Sign in again and delete once more if you want it gone completely.");
     }
@@ -1650,8 +1657,8 @@
           statusText = 'Min Cap'; statusBg = 'var(--hl-yellow)';
         }
         return `<tr style="border-bottom:1px dashed #ccc;">
-          <td style="padding:7px 4px; text-transform:capitalize; font-weight:700;">${escapeHtml(k.provider)}</td>
-          <td style="padding:7px 4px;">#${k.key_index}</td>
+          <td style="padding:7px 4px; text-transform:capitalize; font-weight:700;">${escapeHtml(k.provider)}<div style="font-weight:500; font-size:0.7rem; text-transform:none;">${escapeHtml((k.model || '').replace('openai/', ''))}</div></td>
+          <td style="padding:7px 4px;">#${k.key_no ?? k.key_index}</td>
           <td style="padding:7px 4px;">${k.minute_count}/${k.minute_cap}</td>
           <td style="padding:7px 4px;">${dayLabel}</td>
           <td style="padding:7px 4px;"><span style="display:inline-block; padding:1px 6px; border:1.5px solid #000; border-radius:5px; font-size:0.7rem; font-weight:700; background:${statusBg}; color:#121212;">${statusText}</span></td>
@@ -2015,6 +2022,7 @@
         banner.style.display = 'none';
         elements.sendBtn.disabled = false;
         elements.textarea.placeholder = window.__oriPlaceholder ? window.__oriPlaceholder() : 'Ask Ori anything, brainstorm an idea, or plan something...';
+        refreshUsageCounter();
         return;
       }
       const h = Math.floor(remaining / 3600);
@@ -2096,11 +2104,41 @@
         const d = ev && ev.notification && ev.notification.data;
         if (d && d.chatId) openChatFromPush(String(d.chatId));
       });
-      p.addListener('notificationReceived', () => { try { softRefreshSessions(); } catch {} });
+      p.addListener('notificationReceived', () => { syncAfterAway(); });
       p.addListener('tokenReceived', () => { if (localStorage.getItem(OriPush.optedOutKey()) !== '1') OriPush.register(); });
     } catch (e) { console.warn('push listeners failed', e); }
   }
   if (OriPush.isNative()) setupPushListeners();
+
+  // Ori may have written while the app was in the background: fetch it without needing a restart.
+  async function syncAfterAway() {
+    if (!window.oriAuthReady || window.oriIsGuest || STATE.isResponding || STATE.chatsState !== 'ok') return;
+    window.initPush();
+    try {
+      await softRefreshSessions();
+      const id = STATE.currentSessionId;
+      const session = getCurrentSession();
+      if (!id || !session) return;
+      const res = await window.oriFetch(`/messages?chatId=${encodeURIComponent(id)}`);
+      if (!res.ok) return;
+      const list = (await res.json()).messages || [];
+      const last = list[list.length - 1];
+      const mine = session.messages[session.messages.length - 1];
+      // Redraw only for a new message from Ori, and never under an edit or a reply in progress.
+      if (!last || last.role !== 'assistant' || (mine && mine.content === last.content)) return;
+      if (STATE.currentSessionId !== id || STATE.isResponding || STATE.editing) return;
+      session.messages = list.map(m => ({ role: m.role === 'assistant' ? 'bot' : 'user', content: m.content, timestamp: chatTimeLabel(m.created_at) }));
+      saveMsgCache(id, session.messages);
+      elements.messagesList.innerHTML = '';
+      renderMessageList(session.messages);
+    } catch (e) { console.warn('sync failed', e); }
+  }
+  window.syncAfterAway = syncAfterAway;
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt > 60000) syncAfterAway();
+  });
 
   async function openChatFromPush(chatId) {
     for (let i = 0; i < 60 && !(window.oriAuthReady && STATE.chatsState === 'ok'); i++) await sleep(250);
@@ -2507,6 +2545,7 @@
   };
 
   function renderHomeGreeting() {
+    if (window.loadGoals) window.loadGoals();
     const hello = document.getElementById('home-hello');
     if (!hello) return;
     const h = new Date().getHours();
@@ -2522,6 +2561,7 @@
   window.renderHomeGreeting = renderHomeGreeting;
 
   function renderPromptStarters() {
+    if (window.loadGoals) window.loadGoals();
     const container = document.getElementById('prompt-starters');
     if (!container) return;
     container.innerHTML = '';
@@ -2618,11 +2658,12 @@
       const merged = (data.chats || []).slice().reverse().map(c => {
         const existing = byId.get(c.chat_id);
         if (existing) {
+          if (c.last_at) existing.lastAt = c.last_at;
           if (c.custom_title) existing.title = c.custom_title;
           else if (!existing.title) existing.title = formatChatTitle(c.snippet);
           return existing;
         }
-        return { id: c.chat_id, title: c.custom_title || formatChatTitle(c.snippet), messages: [] };
+        return { id: c.chat_id, title: c.custom_title || formatChatTitle(c.snippet), lastAt: c.last_at || 0, messages: [] };
       });
       const current = getCurrentSession();
       if (current && !merged.includes(current)) merged.push(current);
@@ -2654,14 +2695,14 @@
   function createNewChat() {
     setTimeout(() => { if (window.updateScrollBtn) window.updateScrollBtn(); }, 0);
     if (guardBusy()) return;
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
     cancelEdit();
     STATE.currentSessionId = null;
     elements.messagesList.innerHTML = '';
     elements.heroWelcome.style.display = 'flex';
     elements.attachmentsTray.innerHTML = '';
     STATE.attachments = [];
-    elements.textarea.value = '';
-    elements.textarea.style.height = 'auto';
+    loadDraft();
     renderPromptStarters();
     renderHistorySidebar();
     closeSidebarOnMobile();
@@ -2676,8 +2717,10 @@
 
   async function selectSession(sessionId) {
     if (guardBusy()) return;
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
     cancelEdit();
     STATE.currentSessionId = sessionId;
+    loadDraft();
     elements.heroWelcome.style.display = 'none';
     elements.messagesList.innerHTML = '';
     renderHistorySidebar();
@@ -2703,7 +2746,8 @@
       renderMsgs(cached.messages);
     } else {
       loadingEl = document.createElement('div');
-      loadingEl.className = 'chat-loading';
+      loadingEl.className = 'chat-loading ephemeral';
+      loadingEl.dataset.busy = '1';
       loadingEl.style.cssText = 'text-align:center; padding:24px; color:var(--text-muted); font-size:0.9rem;';
       loadingEl.textContent = 'Loading chat…';
       elements.messagesList.appendChild(loadingEl);
@@ -2717,7 +2761,7 @@
       const messages = (data.messages || []).map(m => ({
         role: m.role === 'assistant' ? 'bot' : 'user',
         content: m.content,
-        timestamp: '',
+        timestamp: chatTimeLabel(m.created_at),
       }));
 
       saveMsgCache(sessionId, messages);
@@ -2728,7 +2772,7 @@
       renderMsgs(messages);
     } catch (err) {
       console.error('Failed to load chat', err);
-      if (loadingEl) { loadingEl.textContent = "Couldn't load this chat. Tap it again to retry."; }
+      if (loadingEl) { delete loadingEl.dataset.busy; loadingEl.textContent = "Couldn't load this chat. Tap it again to retry."; }
     }
   }
 
@@ -2742,7 +2786,7 @@
       .then(r => r.ok ? r.json() : null)
       .then(data => {
         if (data && data.messages && !(sess.messages && sess.messages.length)) {
-          sess.messages = data.messages.map(m => ({ role: m.role === 'assistant' ? 'bot' : 'user', content: m.content, timestamp: '' }));
+          sess.messages = data.messages.map(m => ({ role: m.role === 'assistant' ? 'bot' : 'user', content: m.content, timestamp: chatTimeLabel(m.created_at) }));
           saveMsgCache(sessionId, sess.messages);
         }
       })
@@ -2809,7 +2853,9 @@
     if (STATE.currentSessionId === sessionId) {
       createNewChat();
     }
-    await loadSessionsFromServer();
+    // Drop only this one: reloading the whole list emptied the chat you had open.
+    STATE.sessions = STATE.sessions.filter(s => s.id !== sessionId);
+    renderHistorySidebar();
   }
 
   function exportCurrentChat() {
@@ -2818,7 +2864,7 @@
       showToast("No chat open to export.", 'error');
       return;
     }
-    const text = session.messages.map(m => `[${m.role}] ${m.content}`).join('\n\n');
+    const text = session.messages.map(m => `${m.role === 'user' ? 'You' : 'Ori'}: ${m.content}`).join('\n\n');
     // Inside the Android app a blob download does nothing, so open the share sheet instead.
     const native = oriNative();
     if (native) {
@@ -2846,20 +2892,10 @@
       createNewChat();
       return;
     }
-    try {
-      await Promise.all(
-        STATE.sessions.map(s =>
-          window.oriFetch("/chat", {
-            method: 'DELETE',
-            body: JSON.stringify({ chatId: s.id }),
-          })
-        )
-      );
-    } catch (err) {
-      console.error('Failed to clear history', err);
-    }
+    const ok = await window.oriFetch('/chats', { method: 'DELETE' }).then(r => r.ok, () => false);
+    if (!ok) { showToast("Couldn't clear your history. Please try again.", 'error'); return; }
+    STATE.sessions = [];
     createNewChat();
-    await loadSessionsFromServer();
   }
 
   window.debouncedRenderHistory = (() => {
@@ -2985,8 +3021,63 @@
     });
   }
 
+  // Each chat keeps its own unsent text. Removed on sign-out with the other ori_ keys.
+  const draftKey = () => 'ori_draft_' + (window.oriUid || '') + '_' + (STATE.currentSessionId || 'new');
+  function saveDraft() {
+    if (STATE.editing) return;
+    try {
+      const v = elements.textarea.value;
+      if (v.trim()) localStorage.setItem(draftKey(), v); else localStorage.removeItem(draftKey());
+    } catch {}
+  }
+  function loadDraft() {
+    let v = '';
+    try { v = localStorage.getItem(draftKey()) || ''; } catch {}
+    elements.textarea.value = v;
+    elements.textarea.dispatchEvent(new Event('input'));
+  }
+  elements.textarea.addEventListener('input', saveDraft);
+
+  // ===== Goals card on the home screen =====
+  async function goalsApi(method, path, body) {
+    if (!window.oriAuthReady || window.oriIsGuest || !window.oriFetch) return paintGoals(null);
+    try {
+      const r = await window.oriFetch(path, { method, body: body && JSON.stringify(body) });
+      const d = r.ok ? await r.json() : null;
+      paintGoals(d && d.goals);
+    } catch { if (method !== 'GET') showToast("Couldn't save that goal.", 'error'); }
+  }
+  window.loadGoals = () => goalsApi('GET', '/goals');
+  function paintGoals(goals) {
+    let card = document.getElementById('goals-card');
+    if (!goals) { if (card) card.remove(); return; } // guest, or the server has no goals yet
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'goals-card';
+      card.style.cssText = 'width:100%; margin-top:14px; padding:12px 14px; text-align:left; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:14px; box-shadow:3px 3px 0 var(--shadow-color);';
+      elements.heroWelcome.appendChild(card);
+    }
+    card.innerHTML = '<strong>My goals</strong>';
+    const el = (tag, text, css) => { const n = document.createElement(tag); n.textContent = text || ''; n.style.cssText = css || ''; return n; };
+    goals.forEach(g => {
+      const row = el('div', '', 'display:flex; align-items:center; gap:10px; margin-top:8px;');
+      const box = el('input', '', 'width:20px; height:20px; accent-color:var(--accent-primary);');
+      box.type = 'checkbox'; box.checked = !!g.done; box.setAttribute('aria-label', g.text);
+      box.onchange = () => goalsApi('POST', '/goals/toggle', { id: g.id });
+      const del = el('button', '✕'); del.type = 'button'; del.className = 'toolbar-btn'; del.setAttribute('aria-label', 'Delete goal');
+      del.onclick = () => goalsApi('DELETE', '/goals', { id: g.id });
+      row.append(box, el('span', g.text, 'flex:1; overflow-wrap:anywhere;' + (g.done ? 'text-decoration:line-through; color:var(--text-muted);' : '')), del);
+      card.appendChild(row);
+    });
+    const input = el('input', '', 'width:100%; box-sizing:border-box; margin-top:10px; padding:8px 10px; font:inherit; color:inherit; background:transparent; border:2px dashed var(--border-dark); border-radius:10px;');
+    input.placeholder = 'Add a goal and press Enter'; input.maxLength = 120; input.enterKeyHint = 'done';
+    input.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing && input.value.trim()) { goalsApi('POST', '/goals', { text: input.value }); input.value = ''; } };
+    card.appendChild(input);
+  }
+
   function clearTextarea() {
     elements.textarea.value = '';
+    saveDraft();
     updateCharCount();
     elements.textarea.style.height = 'auto';
     elements.textarea.style.overflowY = 'hidden';
@@ -3030,6 +3121,10 @@
 
     const text = elements.textarea.value.trim();
     if ((!text && STATE.attachments.length === 0) || STATE.isResponding) return;
+    if (elements.messagesList.querySelector('.chat-loading[data-busy]')) {
+      showToast('This chat is still loading. Try again in a second.', 'info');
+      return;
+    }
     if (rateLimitInterval) {
       showToast("You've reached your message limit for now. The banner above shows when it resets.", 'error');
       return;
@@ -3053,6 +3148,7 @@
         messages: []
       };
       STATE.sessions.push(newSession);
+      try { localStorage.removeItem(draftKey()); } catch {} // the 'new chat' draft is being sent
       STATE.currentSessionId = newSession.id;
       createdSession = true;
     }
@@ -3100,6 +3196,10 @@
       if (responseText) {
         activeSession.messages.push({ role: 'bot', content: responseText, timestamp: timeStr });
         saveMsgCache(activeSession.id, activeSession.messages);
+        // This chat is now the newest one: move it to the top of the history.
+        activeSession.lastAt = Math.floor(Date.now() / 1000);
+        STATE.sessions = STATE.sessions.filter(s => s !== activeSession).concat(activeSession);
+        renderHistorySidebar();
         if (window.oriIsGuest) {
           saveGuestSessions();
         } else {
@@ -3139,7 +3239,8 @@
           refreshUsageCounter();
         }
       } else {
-        appendErrorBubble(err.message, timeStr);
+        const bubble = appendErrorBubble(err.message, timeStr);
+        if (!sentAttachments.length) addRetry(bubble);
         refreshUsageCounter();
       }
     } finally {
@@ -3219,6 +3320,10 @@
       const b = appendMessageBubble(msg.role, msg.content, msg.timestamp || '', false, i < msgs.length - eager);
       if (msg.role === 'bot') attachMessageActions(b);
     });
+    const last = msgs[msgs.length - 1];
+    if (last && last.role === 'user' && !STATE.isResponding && !last.content.includes('📎')) {
+      addRetry(appendErrorBubble('This message got no reply.'));
+    }
     scrollToBottom(true);
   }
   function queueLazyBubble(bubble, content) {
@@ -3251,6 +3356,16 @@
       const r = row.getBoundingClientRect();
       if (r.bottom <= elements.viewport.getBoundingClientRect().top) elements.viewport.scrollTop += r.height - before;
     }
+  }
+
+  // A "Try again" button under a message that never got its answer.
+  function addRetry(bubble) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'action-icon-btn';
+    btn.textContent = '↻ Try again';
+    btn.onclick = () => regenerateResponse(btn, true);
+    bubble.closest('.bubble-wrapper').appendChild(btn);
   }
 
   function appendErrorBubble(text, timeStr) {
@@ -3353,7 +3468,7 @@
           </div>`
       : `<div class="message-actions" style="display:none;">
              <button class="action-icon-btn" onclick="copyMessageText(this)" title="Copy text"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy</button>
-             <button class="action-icon-btn" onclick="speakMessage(this)" title="Read aloud">🔊 Play</button>
+           ${'speechSynthesis' in window ? '<button class="action-icon-btn" onclick="speakMessage(this)" title="Read aloud">🔊 Play</button>' : ''}
               <button class="action-icon-btn" onclick="shareMessageText(this)" title="Share this reply" aria-label="Share this reply">↗ Share</button>
              <button class="action-icon-btn" onclick="regenerateResponse(this)" title="Regenerate response">↻ Regenerate</button>
              <button class="action-icon-btn" data-feedback="up" onclick="thumbsFeedback(this, true)" title="Helpful" aria-label="Helpful">👍</button>
@@ -3555,7 +3670,7 @@
     window.speechSynthesis.speak(utter);
   }
 
-  async function regenerateResponse(btn) {
+  async function regenerateResponse(btn, retry) {
     if (STATE.isResponding) return;
     if (rateLimitInterval) {
       showToast("You've reached your message limit for now. The banner above shows when it resets.", 'error');
@@ -3568,6 +3683,16 @@
       return;
     }
     const activeSession = getCurrentSession();
+
+    const lastMsg = activeSession && activeSession.messages[activeSession.messages.length - 1];
+
+    if (!retry && lastMsg && lastMsg.role === 'user') {
+
+      showToast('Your last message got no reply. Edit it and send it again.', 'info');
+
+      return;
+
+    }
 
     let userText = '';
     if (activeSession) {
@@ -3621,7 +3746,8 @@
       elements.typingIndicator.style.display = 'none';
       restoreOld();
       if (err.message !== "Rate limited") {
-        appendErrorBubble(err.message, timeStr);
+        const bubble = appendErrorBubble(err.message, timeStr);
+        if (retry) addRetry(bubble);
         refreshUsageCounter();
       }
     } finally {
@@ -3728,6 +3854,17 @@
     if (files.length) handleIncomingFiles(files);
   });
 
+  // Without this, dropping a file on the page makes the browser open it and leave the chat.
+  document.addEventListener('dragover', (e) => {
+    if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) e.preventDefault();
+  });
+  document.addEventListener('drop', (e) => {
+    const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+    if (!files.length) return;
+    e.preventDefault();
+    if (window.oriAuthReady) handleIncomingFiles(files);
+  });
+
   function setupSpeechRecognition() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -3745,7 +3882,7 @@
     };
     STATE.speechRecognition.onend = () => {
       STATE.isListening = false;
-      elements.micBtn.style.background = '#FFFFFF';
+      elements.micBtn.style.background = '';
       elements.micText.textContent = 'Voice';
     };
   }
@@ -3977,7 +4114,11 @@
     } catch (e) {}
     return (window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 'newline' : 'send';
   }
-  function applyEnterHint() { if (elements.textarea) elements.textarea.setAttribute('enterkeyhint', enterMode() === 'send' ? 'send' : 'enter'); }
+  function applyEnterHint() {
+    if (elements.textarea) elements.textarea.setAttribute('enterkeyhint', enterMode() === 'send' ? 'send' : 'enter');
+    const hint = document.querySelector('.key-hint');
+    if (hint) hint.innerHTML = enterMode() === 'send' ? '<strong>Shift + Enter</strong> for newline' : '<strong>Ctrl + Enter</strong> to send';
+  }
   window.setEnterMode = (m) => { try { localStorage.setItem('ori_enter_mode', m === 'send' ? 'send' : 'newline'); } catch (e) {} applyEnterHint(); };
   (function () { const sel = document.getElementById('enter-mode-select'); if (sel) sel.value = enterMode(); applyEnterHint(); })();
 
