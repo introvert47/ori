@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <script>try { var __t = localStorage.getItem('ori_theme') || 'auto'; if (__t === 'auto') __t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'paper'; if (__t && __t !== 'paper') document.documentElement.setAttribute('data-theme', __t); var __s = parseInt(localStorage.getItem('ori_text_size') || '100', 10); if (__s && __s !== 100) document.documentElement.style.fontSize = __s + '%'; } catch (e) {}</script>
+  <script>try { var __t = localStorage.getItem('ori_theme') || 'auto'; if (__t === 'auto') __t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'paper'; if (__t && __t !== 'paper') document.documentElement.setAttribute('data-theme', ['forest','plum','black'].indexOf(__t) > -1 ? (document.documentElement.setAttribute('data-tint', __t), 'dark') : __t); var __s = parseInt(localStorage.getItem('ori_text_size') || '100', 10); if (__s && __s !== 100) document.documentElement.style.fontSize = __s + '%'; } catch (e) {}</script>
   <style>html { background: var(--bg-paper, #FAF8F2); }</style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Ori — AI Chat</title>
@@ -592,7 +592,30 @@
       .message-actions { flex-wrap: wrap; gap: 6px; }
       .message-actions .action-icon-btn { padding: 4px 9px; font-size: 0.74rem; }
     }
-  </style>
+      [data-theme="sky"] { --bg-paper:#EFF8FF; --bg-grid:rgba(7,89,133,0.07); --margin-line:rgba(7,89,133,0.22); --surface-bg:#FFFFFF; --surface-alt:#EFF8FF; --header-bg:#EFF8FFF0; --dock-grad:#EFF8FF; --accent-primary:#7DD3FC; --accent-hover:#BAE6FD; --accent-user-bubble:#E0F2FE; --accent-bot-bubble:#FFFFFF; }
+    [data-theme="peach"] { --bg-paper:#FFF4EC; --bg-grid:rgba(154,52,18,0.07); --margin-line:rgba(154,52,18,0.22); --surface-bg:#FFFFFF; --surface-alt:#FFF4EC; --header-bg:#FFF4ECF0; --dock-grad:#FFF4EC; --accent-primary:#FDBA74; --accent-hover:#FED7AA; --accent-user-bubble:#FFEDD5; --accent-bot-bubble:#FFFFFF; }
+    [data-theme="rose"] { --bg-paper:#FFF1F4; --bg-grid:rgba(159,18,57,0.07); --margin-line:rgba(159,18,57,0.22); --surface-bg:#FFFFFF; --surface-alt:#FFF1F4; --header-bg:#FFF1F4F0; --dock-grad:#FFF1F4; --accent-primary:#FDA4AF; --accent-hover:#FECDD3; --accent-user-bubble:#FFE4E6; --accent-bot-bubble:#FFFFFF; }
+    [data-theme="dark"][data-tint="forest"] { --bg-paper:#0C1712; --surface-bg:#14241C; --surface-alt:#0C1712; --border-dark:#3B5A49; --header-bg:#0C1712F0; --dock-grad:#0C1712; --accent-primary:#6EE7B7; --accent-hover:#6EE7B7; --accent-user-bubble:#1C3A2C; --accent-bot-bubble:#14241C; --hl-yellow:#6EE7B7; }
+    [data-theme="dark"][data-tint="plum"] { --bg-paper:#170F1F; --surface-bg:#241830; --surface-alt:#170F1F; --border-dark:#54406A; --header-bg:#170F1FF0; --dock-grad:#170F1F; --accent-primary:#F0ABFC; --accent-hover:#F0ABFC; --accent-user-bubble:#3B2350; --accent-bot-bubble:#241830; --hl-yellow:#F0ABFC; }
+    [data-theme="dark"][data-tint="black"] { --bg-paper:#000000; --surface-bg:#0D0D0F; --surface-alt:#000000; --border-dark:#33333A; --header-bg:#000000F0; --dock-grad:#000000; --accent-primary:#FFE600; --accent-hover:#FFE600; --accent-user-bubble:#1A1A1F; --accent-bot-bubble:#0D0D0F; --hl-yellow:#FFE600; }
+
+    /* settings */
+    .set-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; position: sticky; top: 0; z-index: 2; padding: 6px; background: var(--surface-bg); border: 2px solid var(--border-dark); border-radius: 999px; box-shadow: 3px 3px 0 var(--shadow-color); flex-shrink: 0; }
+    .set-tabs button, .seg button { font: inherit; font-weight: 800; min-height: 40px; border: 0; border-radius: 999px; background: transparent; color: var(--text-main); cursor: pointer; }
+    .set-tabs button[aria-pressed="true"] { background: var(--accent-primary); color: #121212; }
+    .settings-body[data-tab="look"] [data-pane]:not([data-pane="look"]), .settings-body[data-tab="chat"] [data-pane]:not([data-pane="chat"]), .settings-body[data-tab="you"] [data-pane]:not([data-pane="you"]) { display: none !important; }
+    body:not(.native-app) .settings-body .set-section.app-only { display: none !important; }
+    .theme-grid { grid-template-columns: repeat(3, 1fr); }
+    .theme-opt { flex-direction: column; gap: 6px !important; padding: 6px !important; border-radius: 14px !important; }
+    .theme-opt.active { box-shadow: 3px 3px 0 var(--shadow-color); transform: translate(-1px, -1px); }
+    .theme-opt .mini { display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 100%; height: 56px; padding: 0 8px; border: 1.5px solid #121212; border-radius: 9px; }
+    .theme-opt .mini i { display: block; height: 9px; border-radius: 6px; border: 1.5px solid #121212; }
+    .seg { display: grid; gap: 8px; }
+    .seg button { border: 2px solid var(--border-dark); border-radius: 12px; padding: 10px 12px; text-align: left; background: var(--surface-alt); }
+    .seg button small { display: block; font-weight: 500; font-size: 0.76rem; opacity: 0.75; }
+    .seg button[aria-pressed="true"] { background: var(--accent-primary); color: #121212; box-shadow: 3px 3px 0 var(--shadow-color); }
+    select.seg-source { display: none; }
+</style>
 </head>
 <body>
 
@@ -861,7 +884,7 @@
       <div class="modal-title"><span class="title-ico"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span> Settings</div>
       <button class="modal-close-btn" onclick="closeSettingsModal()" aria-label="Close settings">&times;</button>
     </div>
-    <div class="modal-body settings-body">
+    <div class="modal-body settings-body" data-tab="look">
 
       <div class="set-account">
         <div class="set-avatar" id="settings-avatar" aria-hidden="true">O</div>
@@ -870,10 +893,11 @@
           <div class="set-account-sub" id="settings-account-sub">Chats stay on this device</div>
         </div>
       </div>
+      <div class="set-tabs"><button type="button" data-tab-btn="look" aria-pressed="true" onclick="showSettingsTab('look')">Look</button><button type="button" data-tab-btn="chat" aria-pressed="false" onclick="showSettingsTab('chat')">Chat</button><button type="button" data-tab-btn="you" aria-pressed="false" onclick="showSettingsTab('you')">You</button></div>
       <button id="settings-google-btn" class="brutal-btn box primary set-wide" style="display:none;" onclick="closeSettingsModal(); handleAuthClick('google');">Sign in with Google</button>
-      <button class="brutal-btn box get-app set-wide" onclick="downloadApp()"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg> Download the Android app</button>
+      <button data-pane="you" class="brutal-btn box get-app set-wide" onclick="downloadApp()"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg> Download the Android app</button>
 
-      <section class="set-section" aria-labelledby="set-t-profile">
+      <section class="set-section" aria-labelledby="set-t-profile" data-pane="you">
         <h3 class="set-title" id="set-t-profile">Profile</h3>
         <div class="set-card">
           <div class="set-field">
@@ -886,7 +910,7 @@
         </div>
       </section>
 
-      <section class="set-section" aria-labelledby="set-t-chat">
+      <section class="set-section" aria-labelledby="set-t-chat" data-pane="chat">
         <h3 class="set-title" id="set-t-chat">Chat</h3>
         <div class="set-card">
           <div class="set-field">
@@ -911,17 +935,23 @@
         </div>
       </section>
 
-      <section class="set-section" aria-labelledby="set-t-look">
+      <section class="set-section" aria-labelledby="set-t-look" data-pane="look">
         <h3 class="set-title" id="set-t-look">Appearance</h3>
         <div class="set-card">
           <div class="set-field">
             <span class="set-label">Theme</span>
             <div class="theme-grid">
-              <button type="button" class="theme-opt" data-theme-btn="paper" onclick="setTheme('paper')"><span class="sw sw-paper"></span>Paper</button>
-              <button type="button" class="theme-opt" data-theme-btn="dark" onclick="setTheme('dark')"><span class="sw sw-dark"></span>Midnight</button>
-              <button type="button" class="theme-opt" data-theme-btn="mint" onclick="setTheme('mint')"><span class="sw sw-mint"></span>Mint</button>
-              <button type="button" class="theme-opt" data-theme-btn="lavender" onclick="setTheme('lavender')"><span class="sw sw-lav"></span>Lavender</button>
-              <button type="button" class="theme-opt theme-auto" data-theme-btn="auto" onclick="setTheme('auto')"><span class="sw sw-auto"></span>Auto (follow my phone)</button>
+              <button type="button" class="theme-opt" data-theme-btn="paper" onclick="setTheme('paper')"><span class="mini" style="background:#FAF8F2"><i style="width:60%;background:#fff"></i><i style="width:75%;align-self:flex-end;background:#FFE600"></i></span>Paper</button>
+              <button type="button" class="theme-opt" data-theme-btn="sky" onclick="setTheme('sky')"><span class="mini" style="background:#EFF8FF"><i style="width:60%;background:#fff"></i><i style="width:75%;align-self:flex-end;background:#7DD3FC"></i></span>Sky</button>
+              <button type="button" class="theme-opt" data-theme-btn="mint" onclick="setTheme('mint')"><span class="mini" style="background:#ECFDF5"><i style="width:60%;background:#fff"></i><i style="width:75%;align-self:flex-end;background:#6EE7B7"></i></span>Mint</button>
+              <button type="button" class="theme-opt" data-theme-btn="lavender" onclick="setTheme('lavender')"><span class="mini" style="background:#F5F3FF"><i style="width:60%;background:#fff"></i><i style="width:75%;align-self:flex-end;background:#C4B5FD"></i></span>Lavender</button>
+              <button type="button" class="theme-opt" data-theme-btn="peach" onclick="setTheme('peach')"><span class="mini" style="background:#FFF4EC"><i style="width:60%;background:#fff"></i><i style="width:75%;align-self:flex-end;background:#FDBA74"></i></span>Peach</button>
+              <button type="button" class="theme-opt" data-theme-btn="rose" onclick="setTheme('rose')"><span class="mini" style="background:#FFF1F4"><i style="width:60%;background:#fff"></i><i style="width:75%;align-self:flex-end;background:#FDA4AF"></i></span>Rose</button>
+              <button type="button" class="theme-opt" data-theme-btn="dark" onclick="setTheme('dark')"><span class="mini" style="background:#0F1117"><i style="width:60%;background:#fff"></i><i style="width:75%;align-self:flex-end;background:#FFE600"></i></span>Midnight</button>
+              <button type="button" class="theme-opt" data-theme-btn="forest" onclick="setTheme('forest')"><span class="mini" style="background:#0C1712"><i style="width:60%;background:#fff"></i><i style="width:75%;align-self:flex-end;background:#6EE7B7"></i></span>Forest</button>
+              <button type="button" class="theme-opt" data-theme-btn="plum" onclick="setTheme('plum')"><span class="mini" style="background:#170F1F"><i style="width:60%;background:#fff"></i><i style="width:75%;align-self:flex-end;background:#F0ABFC"></i></span>Plum</button>
+              <button type="button" class="theme-opt" data-theme-btn="black" onclick="setTheme('black')"><span class="mini" style="background:#000000"><i style="width:60%;background:#fff"></i><i style="width:75%;align-self:flex-end;background:#FFE600"></i></span>Black</button>
+              <button type="button" class="theme-opt theme-auto" data-theme-btn="auto" onclick="setTheme('auto')"><span class="mini" style="background:linear-gradient(90deg,#FAF8F2 50%,#0F1117 50%)"><i style="width:60%;background:#fff"></i><i style="width:75%;align-self:flex-end;background:#FFE600"></i></span>Auto</button>
             </div>
           </div>
           <div class="set-field">
@@ -935,14 +965,14 @@
         </div>
       </section>
 
-      <section class="set-section" aria-labelledby="set-t-mem">
+      <section class="set-section" aria-labelledby="set-t-mem" data-pane="chat">
         <h3 class="set-title" id="set-t-mem">Memory</h3>
         <div class="set-card">
           <button type="button" class="set-link" onclick="openMemoryModal()"><span class="ico t-yellow"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span>Memory Bank<small>What Ori remembers about you</small></span><span class="chev"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
         </div>
       </section>
 
-      <section class="set-section app-only" id="set-sec-push" aria-labelledby="set-t-push">
+      <section class="set-section app-only" id="set-sec-push" aria-labelledby="set-t-push" data-pane="you">
         <h3 class="set-title" id="set-t-push">Notifications</h3>
         <div class="set-card">
           <button type="button" class="set-link" id="push-row" onclick="togglePushFromSettings()" role="switch" aria-checked="false"><span class="ico t-yellow"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span>Let Ori message me<small id="push-row-sub">Ori can check in on chats you left unfinished</small></span><span class="switch" id="push-switch"><i></i></span></button>
@@ -950,7 +980,7 @@
         </div>
       </section>
 
-      <section class="set-section" aria-labelledby="set-t-data">
+      <section class="set-section" aria-labelledby="set-t-data" data-pane="you">
         <h3 class="set-title" id="set-t-data">App &amp; data</h3>
         <div class="set-card">
           <button type="button" class="set-link app-only" onclick="checkForAppUpdate(true)"><span class="ico t-blue"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span><span>Check for updates<small id="app-version-label"></small></span><span class="chev"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
@@ -959,7 +989,7 @@
         </div>
       </section>
 
-      <section class="set-section" aria-labelledby="set-t-about">
+      <section class="set-section" aria-labelledby="set-t-about" data-pane="you">
         <h3 class="set-title" id="set-t-about">About</h3>
         <div class="set-card">
           <button type="button" class="set-link" onclick="openPrivacyModal()"><span class="ico t-lav"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><span>Privacy &amp; terms</span><span class="chev"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
@@ -1798,13 +1828,16 @@
   window.setTheme = (theme) => {
     const t = theme || 'auto';
     const effective = t === 'auto' ? ((systemDark && systemDark.matches) ? 'dark' : 'paper') : t;
+    const tint = ['forest', 'plum', 'black'].includes(effective) ? effective : null;
     if (effective === 'paper') {
       document.documentElement.removeAttribute('data-theme');
     } else {
-      document.documentElement.setAttribute('data-theme', effective);
+      document.documentElement.setAttribute('data-theme', tint ? 'dark' : effective);
     }
+    if (tint) document.documentElement.setAttribute('data-tint', tint);
+    else document.documentElement.removeAttribute('data-tint');
     localStorage.setItem('ori_theme', t);
-    const barColor = { paper: '#FAF8F2', dark: '#0F1117', mint: '#ECFDF5', lavender: '#F5F3FF' }[effective];
+    const barColor = { paper: '#FAF8F2', dark: '#0F1117', mint: '#ECFDF5', lavender: '#F5F3FF', sky: '#EFF8FF', peach: '#FFF4EC', rose: '#FFF1F4', forest: '#0C1712', plum: '#170F1F', black: '#000000' }[effective];
     const tc = document.querySelector('meta[name="theme-color"]');
     if (tc && barColor) tc.setAttribute('content', barColor);
     document.querySelectorAll('[data-theme-btn]').forEach(btn => {
@@ -2452,7 +2485,6 @@
       await Promise.race([loadSessionsFromServer().catch(() => {}), sleep(3000)]);
     }
     if (window.hideAuthLoading) window.hideAuthLoading();
-    maybeAutoCheckUpdate();
   });
 
   let usageRetryTimer = null;
@@ -2561,7 +2593,6 @@
   window.renderHomeGreeting = renderHomeGreeting;
 
   function renderPromptStarters() {
-    if (window.loadGoals) window.loadGoals();
     const container = document.getElementById('prompt-starters');
     if (!container) return;
     container.innerHTML = '';
@@ -4346,12 +4377,6 @@
       if (manual) await window.oriAlert("You're up to date", 'Ori ' + ((info && info.currentVersion) || '') + ' is the newest version.');
       return;
     }
-    if (!manual) {
-      try {
-        const [v, until] = (localStorage.getItem('ori_update_snooze') || '|0').split('|');
-        if (v === info.latestVersion && Date.now() < Number(until)) return;
-      } catch (e) {}
-    }
     const size = fmtMB(info.size);
     const go = await window.oriDialog({
       title: '⬇️ Update available',
@@ -4362,21 +4387,26 @@
       cancelText: 'Later',
     });
     if (go) { await startAppUpdate(info); return; }
-    try { localStorage.setItem('ori_update_snooze', info.latestVersion + '|' + (Date.now() + 24 * 3600 * 1000)); } catch (e) {}
   };
 
-  // Quiet check after sign-in, at most every 6 hours; only speaks up when there is something new.
-  function maybeAutoCheckUpdate() {
-    if (!oriNative()) return;
-    try {
-      const last = Number(localStorage.getItem('ori_update_checked') || 0);
-      if (Date.now() - last < 6 * 3600 * 1000) return;
-    } catch (e) {}
-    setTimeout(() => {
-      if (document.querySelector('.modal-overlay.open')) return;
+  // Ask 5 seconds after every opening of the app. "Later" lasts until the next opening.
+  let updateTimer = null;
+  function maybeAutoCheckUpdate(delay = 5000) {
+    if (!oriNative() || updateTimer) return;
+    updateTimer = setTimeout(() => {
+      updateTimer = null;
+      // Another window is open: wait for it to close instead of stacking on top.
+      if (document.querySelector('.modal-overlay.open')) { maybeAutoCheckUpdate(3000); return; }
       window.checkForAppUpdate(false);
-    }, 5000);
+    }, delay);
   }
+  maybeAutoCheckUpdate();
+  // Android keeps the app alive in the background: coming back after a while counts as opening it.
+  let awaySince = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) awaySince = Date.now();
+    else if (awaySince && Date.now() - awaySince > 30 * 60 * 1000) maybeAutoCheckUpdate();
+  });
 
   // Screen-reader labels for icon-only controls and dialogs.
   function setupAccessibility() {
@@ -4393,6 +4423,38 @@
     const sendBtn = document.getElementById('send-btn');
     if (sendBtn) sendBtn.setAttribute('aria-live', 'polite');
   }
+</script>
+<script>
+  // Settings tabs, and the two dropdowns shown as tap-able choices.
+  window.showSettingsTab = (tab) => {
+    document.querySelector('.settings-body').dataset.tab = tab;
+    document.querySelectorAll('[data-tab-btn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tabBtn === tab));
+    document.querySelector('.settings-body').scrollTop = 0;
+  };
+  (() => {
+    const notes = { default: 'Casual and direct, like texting', writer: 'Vivid, storytelling replies', concise: 'Short answers, no extras', newline: 'Send with the button', send: 'Shift + Enter for a new line' };
+    const names = { default: 'Friend', writer: 'Creative Writer', concise: 'Concise', newline: 'Enter adds a line', send: 'Enter sends' };
+    ['persona-select', 'enter-mode-select'].forEach(id => {
+      const select = document.getElementById(id);
+      if (!select) return;
+      const box = document.createElement('div');
+      box.className = 'seg';
+      const paint = () => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === select.value));
+      [...select.options].forEach(o => {
+        const b = document.createElement('button'), small = document.createElement('small');
+        b.type = 'button'; b.dataset.v = o.value; b.textContent = names[o.value] || o.text;
+        small.textContent = notes[o.value] || ''; b.appendChild(small);
+        b.onclick = () => { select.value = o.value; select.dispatchEvent(new Event('change')); paint(); };
+        box.appendChild(b);
+      });
+      select.classList.add('seg-source');
+      select.after(box);
+      paint();
+      // The saved value is filled in by the app: repaint whenever Settings opens.
+      new MutationObserver(paint).observe(document.getElementById('settings-modal'), { attributes: true });
+      setTimeout(paint, 500);
+    });
+  })();
 </script>
 </body>
 </html>
