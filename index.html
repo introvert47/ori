@@ -594,6 +594,37 @@
       #followups[hidden] { display: none; }
       #followups button { min-height: 40px; padding: 8px 16px; border: 0; border-radius: 999px; background: var(--soft-2); color: var(--text-main); font-family: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; }
       #followups button:active { transform: scale(.96); }
+      /* admin dashboard */
+      .adm { display: flex; flex-direction: column; gap: 12px; }
+      .adm h3 { font-size: 1.1rem; font-weight: 800; }
+      .adm-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+      .adm-btn { min-height: 40px; padding: 8px 14px; border: 0; border-radius: 999px; background: var(--soft-2); color: var(--text-main); font-family: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+      .adm-btn.main { background: var(--primary); color: var(--on-primary); }
+      .adm-warn { padding: 12px 14px; border-radius: 16px; background: #FFD23F; color: #1B1340; font-size: .85rem; font-weight: 700; overflow-wrap: anywhere; }
+      .adm-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+      .adm-head span, .adm-note, .adm-model p, .adm-tile span { font-size: .78rem; color: var(--text-muted); }
+      .adm-model { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 24px; background: var(--surface-alt); }
+      .adm-model header { display: flex; justify-content: space-between; gap: 10px; }
+      .adm-model h4 { font-size: 1rem; font-weight: 800; }
+      .adm-big { font-size: 1.8rem; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+      .adm-big small { font-size: .9rem; color: var(--text-muted); }
+      .adm-bar { height: 10px; border-radius: 999px; background: var(--soft-2); overflow: hidden; }
+      .adm-bar i { display: block; height: 100%; background: var(--primary); }
+      .adm-model ul { list-style: none; display: flex; flex-direction: column; gap: 4px; padding: 0; margin: 0; }
+      .adm-key { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; padding: 10px 12px; border-radius: 16px; background: var(--surface-bg); }
+      .adm-key p { flex-basis: 100%; }
+      .adm-key-name { display: flex; flex-wrap: wrap; gap: 8px; font-size: .82rem; overflow-wrap: anywhere; }
+      .adm-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+      .adm-pill { padding: 3px 10px; border-radius: 999px; font-size: .72rem; font-weight: 800; color: #1B1340; }
+      .adm-pill.good { background: #9BE8B4; } .adm-pill.warn { background: #FFD23F; } .adm-pill.bad { background: #FFB8AE; }
+      .adm-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+      .adm-tile { padding: 12px; border-radius: 18px; background: var(--surface-alt); display: flex; flex-direction: column; }
+      .adm-tile b { font-size: 1.4rem; }
+      /* computer chat: the conversation sits by the message box, and reply tools line up with the reply */
+      @media (min-width: 900px) {
+        #messages-list:not(:empty) { margin-top: auto; width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; }
+        #followups { padding-left: 44px; margin-top: -8px; }
+      }
 </style>
 </head>
 <body>
@@ -1626,6 +1657,24 @@
     }
   };
 
+  window.testAdminKeys = async (btn) => {
+    if (!adminAuthHeader) return;
+    btn.disabled = true; btn.textContent = 'Testing…';
+    try {
+      const workerUrl = window.ORI_WORKER_URL || 'https://ori-backend.hn3156259.workers.dev';
+      const res = await fetch(`${workerUrl}/admin/test-keys`, { method: 'POST', headers: { 'Authorization': adminAuthHeader } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const { results } = await res.json();
+      window.__keyTests = Object.fromEntries(results.map((r) => [`${r.provider}:${r.key_no}`, r]));
+      const bad = results.filter((r) => !r.ok).length;
+      showToast(bad ? `${bad} of ${results.length} keys failed.` : `All ${results.length} keys work.`, bad ? 'error' : 'success');
+      await fetchAdminStats(true);
+    } catch (err) {
+      showToast('Could not test keys. Is the new backend.js deployed?', 'error');
+    }
+    btn.disabled = false; btn.textContent = 'Test keys';
+  };
+
   window.fetchAdminStats = async (silent = false) => {
     if (!adminAuthHeader) return renderAdminLogin();
     if (adminFetchInFlight) return;
@@ -1653,72 +1702,56 @@
 
       const data = await res.json();
       const keys = data.keys || [];
-      const rowsHtml = keys.map(k => {
-        // Ori stops at its own cap, so that number is always shown; Groq's account figure sits under it.
-        const dayLabel = (k.day_count >= 99999 ? 'Used up' : `${k.day_count}/${k.day_cap}`)
-          + (k.real ? `<div style="font-size:0.66rem;">Groq says ${k.real.limit - k.real.remaining}/${k.real.limit} at ${new Date(k.real.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>` : '');
-        let statusText = 'Ready';
-        let statusBg = 'var(--hl-green)';
-        if (!k.configured) {
-          statusText = 'Not Set'; statusBg = '#E5E7EB';
-        } else if (k.day_count >= 99999 || k.day_count >= k.day_cap) {
-          statusText = 'Day Limit'; statusBg = 'var(--hl-red)';
-        } else if (k.cooldown_ms > 0) {
-          statusText = `Cooldown ${Math.ceil(k.cooldown_ms / 1000)}s`; statusBg = 'var(--hl-yellow)';
-        } else if (k.minute_count >= k.minute_cap) {
-          statusText = 'Min Cap'; statusBg = 'var(--hl-yellow)';
-        }
-        return `<tr style="border-bottom:1px dashed #ccc;">
-          <td style="padding:7px 4px; text-transform:capitalize; font-weight:700;">${escapeHtml(k.provider)}<div style="font-weight:500; font-size:0.7rem; text-transform:none;">${escapeHtml((k.model || '').replace('openai/', ''))}</div></td>
-          <td style="padding:7px 4px;">#${k.key_no ?? k.key_index}${k.key_hint ? `<div style="font-family:var(--font-code); font-size:0.7rem;">••••${escapeHtml(k.key_hint)}</div>` : ''}</td>
-          <td style="padding:7px 4px;">${k.minute_count}/${k.minute_cap}</td>
-          <td style="padding:7px 4px;">${dayLabel}</td>
-          <td style="padding:7px 4px;"><span style="display:inline-block; padding:1px 6px; border:1.5px solid #000; border-radius:5px; font-size:0.7rem; font-weight:700; background:${statusBg}; color:#121212;">${statusText}</span></td>
-        </tr>`;
-      }).join('');
-
-      const geminiDayUsed = keys.filter(k => k.provider === 'gemini').reduce((s, k) => s + (k.day_count >= 99999 ? k.day_cap : k.day_count), 0);
-      const geminiDayCap = keys.filter(k => k.provider === 'gemini' && k.configured).reduce((s, k) => s + k.day_cap, 0);
-      const groqDayUsed = keys.filter(k => k.provider === 'groq').reduce((s, k) => s + (k.day_count >= 99999 ? k.day_cap : k.day_count), 0);
-      const groqDayCap = keys.filter(k => k.provider === 'groq' && k.configured).reduce((s, k) => s + k.day_cap, 0);
+      const tests = window.__keyTests || {};
+      const NAMES = { 'gemini-3.5-flash-lite': 'Gemini 3.5 Flash-Lite', 'openai/gpt-oss-120b': 'GPT-OSS 120B', 'openai/gpt-oss-20b': 'GPT-OSS 20B' };
+      const used = (k) => Math.min(k.day_count, k.day_cap);
       const inTime = (s) => s == null ? '?' : `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
+      const clock = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const keyRow = (k) => {
+        const [state, tone] = k.day_count >= k.day_cap ? ['Day limit', 'bad']
+          : k.cooldown_ms > 0 ? [`Waiting ${Math.ceil(k.cooldown_ms / 1000)}s`, 'warn']
+          : k.minute_count >= k.minute_cap ? ['Minute limit', 'warn'] : ['Ready', 'good'];
+        const test = tests[`${k.provider}:${k.key_no}`];
+        return `<li class="adm-key">
+          <div class="adm-key-name"><b>${escapeHtml(k.var_name || `Key ${k.key_no}`)}</b><code>••••${escapeHtml(k.key_hint || '')}</code></div>
+          <div class="adm-pills">${test ? `<span class="adm-pill ${test.ok ? 'good' : 'bad'}">${escapeHtml(test.note)}</span>` : ''}<span class="adm-pill ${tone}">${state}</span></div>
+          <p>Today ${k.day_count >= 99999 ? 'used up' : `${k.day_count} of ${k.day_cap}`}, this minute ${k.minute_count} of ${k.minute_cap}${k.real ? `. Groq counts ${k.real.limit - k.real.remaining} of ${k.real.limit} (at ${clock(k.real.at)})` : ''}</p>
+        </li>`;
+      };
+      const groups = new Map();
+      keys.forEach((k) => { const id = `${k.provider}|${k.model || ''}`; if (!groups.has(id)) groups.set(id, []); groups.get(id).push(k); });
+      const modelCards = [...groups.values()].map((list) => {
+        const { provider, model } = list[0];
+        const done = list.reduce((s, k) => s + used(k), 0), cap = list.reduce((s, k) => s + k.day_cap, 0);
+        return `<section class="adm-model">
+          <header><div><h4>${escapeHtml(NAMES[model] || model || provider)}</h4><p>${provider === 'gemini' ? 'Google' : 'Groq'}, ${list.length} ${list.length === 1 ? 'key' : 'keys'}, resets in ${inTime(data.resets?.[provider])}</p></div>
+          <div class="adm-big">${done}<small> / ${cap}</small></div></header>
+          <div class="adm-bar" role="progressbar" aria-label="Used today" aria-valuemin="0" aria-valuemax="${cap}" aria-valuenow="${done}"><i style="width:${cap ? Math.min(100, done / cap * 100) : 0}%"></i></div>
+          <ul>${list.map(keyRow).join('')}</ul>
+        </section>`;
+      }).join('');
       const ignored = data.ignoredKeyNames || [];
-      const keyWarning = !data.resets
-        ? 'Your Worker is running an older backend.js, so these key numbers are wrong. Deploy the new one in Cloudflare.'
-        : ignored.length ? `Not counted (name them GEMINI_KEY_1, GROQ_KEY_1 and so on): ${ignored.join(', ')}` : '';
-      const updatedTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const warning = data.backend !== '1.7'
+        ? 'Your Cloudflare Worker is still running an old backend.js, so the keys below are wrong. Paste the new backend.js into the Worker and press Deploy.'
+        : [!data.keyCounts?.gemini && 'No Gemini key found in this Worker.', !data.keyCounts?.groq && 'No Groq key found in this Worker.',
+           ignored.length && `Not counted: ${ignored.join(', ')}. Each needs to hold a key, and no key is counted twice.`].filter(Boolean).join(' ');
+      const tile = (n, label) => `<div class="adm-tile"><b>${n ?? 0}</b><span>${label}</span></div>`;
 
       content.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:4px;">
-          <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">UPDATED ${updatedTime} · RESETS: GEMINI ${inTime(data.resets?.gemini)}, GROQ ${inTime(data.resets?.groq)}</span>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button id="admin-live-btn" class="brutal-btn box" style="padding:5px 10px; font-size:0.76rem;" onclick="toggleAdminLive()">${adminLiveEnabled ? '🟢 Live: 15s' : '⏸ Live: OFF'}</button>
-            <button class="brutal-btn box" style="padding:5px 10px; font-size:0.76rem;" onclick="fetchAdminStats(true)">↻ Refresh</button>
-            <button class="brutal-btn box" style="padding:5px 10px; font-size:0.76rem;" onclick="resetAdminKeys()">Reset Keys</button>
-            <button class="brutal-btn box" style="padding:5px 10px; font-size:0.76rem;" onclick="renderAdminLogin()">Sign Out</button>
+        <div class="adm">
+          <div class="adm-tools">
+            <button class="adm-btn main" onclick="testAdminKeys(this)">Test keys</button>
+            <button class="adm-btn" onclick="fetchAdminStats(true)">Refresh</button>
+            <button id="admin-live-btn" class="adm-btn" onclick="toggleAdminLive()">${adminLiveEnabled ? '🟢 Live: 15s' : '⏸ Live: OFF'}</button>
+            <button class="adm-btn" onclick="resetAdminKeys()">Reset counts</button>
+            <button class="adm-btn" onclick="renderAdminLogin()">Sign out</button>
           </div>
-        </div>
-        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; text-align:center; margin-bottom:10px;">
-          <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.users}</h3><p style="font-size:0.7rem; font-weight:700;">Google Users</p></div>
-          <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.activeUsers24h ?? 0}</h3><p style="font-size:0.7rem; font-weight:700;">Active (24h)</p></div>
-          <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.chats ?? 0}</h3><p style="font-size:0.7rem; font-weight:700;">Total Chats</p></div>
-          <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.messages}</h3><p style="font-size:0.7rem; font-weight:700;">User Messages</p></div>
-          <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.facts}</h3><p style="font-size:0.7rem; font-weight:700;">Memories</p></div>
-          <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><p style="font-size:0.85rem; font-weight:800; line-height:1.6; white-space:nowrap;">Gemini ${geminiDayUsed}/${geminiDayCap}<br>Groq ${groqDayUsed}/${groqDayCap}</p><p style="font-size:0.7rem; font-weight:700;">Calls today</p></div>
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:center; margin-bottom:14px;">
-          <div style="padding:10px; background:var(--hl-yellow); color:#121212; border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.guestSessions ?? 0}</h3><p style="font-size:0.72rem; font-weight:700;">Guest Sessions</p></div>
-          <div style="padding:10px; background:var(--hl-yellow); color:#121212; border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.guestMessages ?? 0}</h3><p style="font-size:0.72rem; font-weight:700;">Guest Messages</p></div>
-        </div>
-        <h3 style="font-family:var(--font-marker);">API keys: ${data.keyCounts?.gemini ?? '?'} Gemini, ${data.keyCounts?.groq ?? '?'} Groq</h3>
-        ${keyWarning ? `<p role="alert" style="background:var(--hl-yellow); color:#121212; padding:8px 10px; border-radius:10px; font-size:0.78rem; font-weight:700; margin:6px 0;">${escapeHtml(keyWarning)}</p>` : ''}
-        <div style="overflow-x:auto;">
-          <table style="width:100%; border-collapse:collapse; font-size:0.78rem; margin-top:8px;">
-            <tr style="border-bottom:2px solid var(--border-dark); text-align:left;">
-              <th style="padding:6px 4px;">Provider</th><th style="padding:6px 4px;">Key</th><th style="padding:6px 4px;">Minute</th><th style="padding:6px 4px;">Today</th><th style="padding:6px 4px;">Status</th>
-            </tr>
-            ${rowsHtml}
-          </table>
+          ${warning ? `<p class="adm-warn" role="alert">${escapeHtml(warning)}</p>` : ''}
+          <div class="adm-head"><h3>${data.keyCounts?.gemini ?? '?'} Gemini and ${data.keyCounts?.groq ?? '?'} Groq keys</h3><span>Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span></div>
+          ${modelCards}
+          <p class="adm-note">Big numbers are calls Ori made today, out of the limit Ori sets for itself.</p>
+          <h3>People</h3>
+          <div class="adm-tiles">${tile(data.users, 'Google users')}${tile(data.activeUsers24h, 'Active in 24h')}${tile(data.messages, 'Messages')}${tile(data.chats, 'Chats')}${tile(data.facts, 'Memories')}${tile(data.guestSessions, 'Guest sessions')}${tile(data.guestMessages, 'Guest messages')}</div>
         </div>
       `;
       window.__adminPolls = (window.__adminPolls || 0) + 1;
@@ -3489,8 +3522,8 @@
       : `<div class="message-actions" style="display:none;">
              <button class="action-icon-btn" onclick="copyMessageText(this)" title="Copy text" aria-label="Copy text"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span class="al">Copy</span></button>
            ${'speechSynthesis' in window ? '<button class="action-icon-btn" onclick="speakMessage(this)" title="Read aloud" aria-label="Read aloud"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span class="al">Play</span></button>' : ''}
-              <button class="action-icon-btn" onclick="shareMessageText(this)" title="Share this reply" aria-label="Share this reply">↗<span class="al">Share</span></button>
-             <button class="action-icon-btn" onclick="regenerateResponse(this)" title="Regenerate response" aria-label="Regenerate response">↻<span class="al">Regenerate</span></button>
+              <button class="action-icon-btn" onclick="shareMessageText(this)" title="Share this reply" aria-label="Share this reply"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg><span class="al">Share</span></button>
+             <button class="action-icon-btn" onclick="regenerateResponse(this)" title="Regenerate response" aria-label="Regenerate response"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.800M20 3v5h-5"/></svg><span class="al">Regenerate</span></button>
              <button class="action-icon-btn" data-feedback="up" onclick="thumbsFeedback(this, true)" title="Helpful" aria-label="Helpful"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v11H4V10zM7 10l4-8a2.500 2.500 0 0 1 3 3l-1 4h6a2 2 0 0 1 2 2.300l-1.500 8A2 2 0 0 1 17.500 21H7"/></svg></button>
              <button class="action-icon-btn" data-feedback="down" onclick="thumbsFeedback(this, false)" title="Needs work" aria-label="Needs work"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 14V3h3v11zM17 14l-4 8a2.500 2.500 0 0 1-3-3l1-4H5a2 2 0 0 1-2-2.300l1.500-8A2 2 0 0 1 6.500 3H17"/></svg></button>
           </div>`;
@@ -3523,9 +3556,9 @@
   // Quick follow-ups: shown only when the chat ends in a finished reply. Each one sends a normal message.
   (() => {
     const box = document.getElementById('followups');
-    ['Make it shorter', 'Explain more', 'Give me an example'].forEach((text) => {
+    [['Shorter', 'Make it shorter'], ['Explain more', 'Explain more'], ['Example', 'Give me an example']].forEach(([label, text]) => {
       const b = document.createElement('button');
-      b.type = 'button'; b.textContent = text;
+      b.type = 'button'; b.textContent = label;
       b.onclick = () => {
         const input = document.getElementById('user-textarea');
         if (STATE.isResponding) return;
