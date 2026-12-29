@@ -1695,7 +1695,12 @@
         return;
       }
       if (res.status === 429) {
-        renderAdminLogin('Too many wrong attempts. Wait a minute, then try again.');
+        let msg = 'Too many wrong attempts. Wait a minute, then try again.';
+        try {
+          const errData = await res.json();
+          if (errData && errData.message) msg = errData.message;
+        } catch {}
+        renderAdminLogin(msg);
         return;
       }
       if (!res.ok) throw new Error(`Server returned ${res.status}`);
@@ -1757,14 +1762,17 @@
       window.__adminPolls = (window.__adminPolls || 0) + 1;
       if (!silent || !window.__adminFbLoaded || window.__adminPolls % 3 === 0) loadAdminFeedback();
     } catch (err) {
+      const detail = err && err.message === 'Failed to fetch'
+        ? 'Could not reach the backend server (check your connection, CORS, or that backend.js is deployed).'
+        : (err && err.message ? err.message : String(err));
       if (!silent) {
         content.innerHTML = `
-          <p style="color:#B91C1C; font-weight:bold; text-align:center; margin-bottom:12px;">Failed to load stats: ${escapeHtml(err.message)}</p>
+          <p style="color:#B91C1C; font-weight:bold; text-align:center; margin-bottom:12px;">Failed to load stats: ${escapeHtml(detail)}</p>
           <button class="brutal-btn box" style="width:100%;" onclick="fetchAdminStats(false)">Retry</button>
         `;
       } else {
         const statusEl = content.querySelector('span');
-        if (statusEl) statusEl.textContent = `⚠️ Sync error (${err.message}) — retrying...`;
+        if (statusEl) statusEl.textContent = `⚠️ Sync error (${detail}) — retrying...`;
       }
     } finally {
       adminFetchInFlight = false;
