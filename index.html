@@ -1583,7 +1583,7 @@
     } else {
       stopAdminAutoRefresh();
       const btn = document.getElementById('admin-live-btn');
-      if (btn) btn.textContent = '⏸ Live: OFF';
+      if (btn) btn.textContent = 'Live: OFF';
     }
   };
 
@@ -1724,19 +1724,51 @@
         </li>`;
       };
       const groups = new Map();
-      keys.forEach((k) => { const id = `${k.provider}|${k.model || ''}`; if (!groups.has(id)) groups.set(id, []); groups.get(id).push(k); });
-      const modelCards = [...groups.values()].map((list) => {
-        const { provider, model } = list[0];
-        const done = list.reduce((s, k) => s + used(k), 0), cap = list.reduce((s, k) => s + k.day_cap, 0);
+      keys.forEach((k) => {
+        if (!groups.has(k.provider)) groups.set(k.provider, new Map());
+        const byKey = groups.get(k.provider);
+        const id = k.key_no ?? k.key_index;
+        if (!byKey.has(id)) byKey.set(id, []);
+        byKey.get(id).push(k);
+      });
+      const shortModel = (m) => /120b/i.test(m) ? '120B' : /20b/i.test(m) ? '20B' : (NAMES[m] || m || '');
+      const mergedKeyRow = (slots) => {
+        const base = slots[0];
+        const exhausted = slots.some((s) => s.day_count >= 99999);
+        const dayCount = exhausted ? 99999 : slots.reduce((sum, s) => sum + (s.day_count || 0), 0);
+        const dayCap = base.day_cap;
+        const minuteCount = slots.reduce((sum, s) => sum + (s.minute_count || 0), 0);
+        const minuteCap = base.minute_cap;
+        const cooldownMs = Math.max(...slots.map((s) => s.cooldown_ms || 0));
+        const real = slots.map((s) => s.real).filter(Boolean).sort((a, b) => b.at - a.at)[0] || null;
+        const [state, tone] = dayCount >= dayCap ? ['Day limit', 'bad']
+          : cooldownMs > 0 ? [`Waiting ${Math.ceil(cooldownMs / 1000)}s`, 'warn']
+          : minuteCount >= minuteCap ? ['Minute limit', 'warn'] : ['Ready', 'good'];
+        const test = tests[`${base.provider}:${base.key_no}`];
+        const split = slots.length > 1 ? ` (${slots.map((s) => `${shortModel(s.model)}: ${s.day_count >= 99999 ? 'max' : s.day_count}`).join(', ')})` : '';
+        return {
+          used: Math.min(dayCount, dayCap),
+          cap: dayCap,
+          html: `<li class="adm-key">
+          <div class="adm-key-name"><b>${escapeHtml(base.var_name || `Key ${base.key_no}`)}</b><code>••••${escapeHtml(base.key_hint || '')}</code></div>
+          <div class="adm-pills">${test ? `<span class="adm-pill ${test.ok ? 'good' : 'bad'}">${escapeHtml(test.note)}</span>` : ''}<span class="adm-pill ${tone}">${state}</span></div>
+          <p>Today ${dayCount >= 99999 ? 'used up' : `${dayCount} of ${dayCap}`}${escapeHtml(split)}, this minute ${minuteCount} of ${minuteCap}${real ? `. Groq counts ${real.limit - real.remaining} of ${real.limit} (at ${clock(real.at)})` : ''}</p>
+        </li>`,
+        };
+      };
+      const modelCards = [...groups.entries()].map(([provider, byKey]) => {
+        const rows = [...byKey.values()].map(mergedKeyRow);
+        const done = rows.reduce((s, r) => s + r.used, 0), cap = rows.reduce((s, r) => s + r.cap, 0);
+        const title = provider === 'gemini' ? (NAMES[data.models?.gemini?.[0]] || 'Gemini') : 'Groq (120B + 20B)';
         return `<section class="adm-model">
-          <header><div><h4>${escapeHtml(NAMES[model] || model || provider)}</h4><p>${provider === 'gemini' ? 'Google' : 'Groq'}, ${list.length} ${list.length === 1 ? 'key' : 'keys'}, resets in ${inTime(data.resets?.[provider])}</p></div>
+          <header><div><h4>${escapeHtml(title)}</h4><p>${provider === 'gemini' ? 'Google' : 'Groq'}, ${rows.length} ${rows.length === 1 ? 'key' : 'keys'}, resets in ${inTime(data.resets?.[provider])}</p></div>
           <div class="adm-big">${done}<small> / ${cap}</small></div></header>
           <div class="adm-bar" role="progressbar" aria-label="Used today" aria-valuemin="0" aria-valuemax="${cap}" aria-valuenow="${done}"><i style="width:${cap ? Math.min(100, done / cap * 100) : 0}%"></i></div>
-          <ul>${list.map(keyRow).join('')}</ul>
+          <ul>${rows.map((r) => r.html).join('')}</ul>
         </section>`;
       }).join('');
       const ignored = data.ignoredKeyNames || [];
-      const warning = data.backend !== '1.7'
+      const warning = data.backend !== '1.8'
         ? 'Your Cloudflare Worker is still running an old backend.js, so the keys below are wrong. Paste the new backend.js into the Worker and press Deploy.'
         : [!data.keyCounts?.gemini && 'No Gemini key found in this Worker.', !data.keyCounts?.groq && 'No Groq key found in this Worker.',
            ignored.length && `Not counted: ${ignored.join(', ')}. Each needs to hold a key, and no key is counted twice.`].filter(Boolean).join(' ');
@@ -1747,7 +1779,7 @@
           <div class="adm-tools">
             <button class="adm-btn main" onclick="testAdminKeys(this)">Test keys</button>
             <button class="adm-btn" onclick="fetchAdminStats(true)">Refresh</button>
-            <button id="admin-live-btn" class="adm-btn" onclick="toggleAdminLive()">${adminLiveEnabled ? '🟢 Live: 15s' : '⏸ Live: OFF'}</button>
+            <button id="admin-live-btn" class="adm-btn" onclick="toggleAdminLive()">${adminLiveEnabled ? 'Live: 15s' : 'Live: OFF'}</button>
             <button class="adm-btn" onclick="resetAdminKeys()">Reset counts</button>
             <button class="adm-btn" onclick="renderAdminLogin()">Sign out</button>
           </div>
@@ -1772,7 +1804,7 @@
         `;
       } else {
         const statusEl = content.querySelector('span');
-        if (statusEl) statusEl.textContent = `⚠️ Sync error (${detail}) — retrying...`;
+        if (statusEl) statusEl.textContent = `Sync error (${detail}) — retrying...`;
       }
     } finally {
       adminFetchInFlight = false;
@@ -2088,8 +2120,8 @@
       const m = Math.floor((remaining % 3600) / 60);
       const resetTime = new Date(resetAtSeconds * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       text.textContent = h > 0
-        ? `⚠️ Limit reached — resets in ${h}h ${m}m (around ${resetTime})`
-        : `⚠️ Limit reached — resets in ${m}m (around ${resetTime})`;
+        ? `Limit reached — resets in ${h}h ${m}m (around ${resetTime})`
+        : `Limit reached — resets in ${m}m (around ${resetTime})`;
     };
 
     update();
@@ -4452,7 +4484,7 @@
     }
     const size = fmtMB(info.size);
     const go = await window.oriDialog({
-      title: '⬇️ Update available',
+      title: 'Update available',
       message: 'Ori ' + info.latestVersion + ' is ready (you have ' + info.currentVersion + ').'
         + (size ? '\nDownload size: ' + size : '')
         + (info.notes ? "\n\nWhat's new:\n" + info.notes : ''),
