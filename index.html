@@ -297,7 +297,7 @@
     .attachment-chip-remove { cursor: pointer; font-weight: 800; color: var(--text-main); }
     .chat-footer-contact { text-align: center; font-size: .72rem; color: var(--text-muted); pointer-events: auto; }
     .chat-footer-contact a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
-    #scroll-bottom-btn { position: absolute; bottom: calc(var(--dock-h, 150px) + 12px); right: 18px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--primary); color: var(--on-primary); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 26; opacity: 0; transform: translateY(10px); pointer-events: none; transition: all .2s; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+    #scroll-bottom-btn { position: absolute; bottom: calc(var(--dock-h, 150px) + 12px); right: 18px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--primary); color: var(--on-primary); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 26; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .2s, transform .2s; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
     #scroll-bottom-btn.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
     /* Ori sits on the message box while you chat */
     .dock-face { display: block; width: 92px; height: 46px; margin: 0 0 -10px 28px; pointer-events: none; }
@@ -559,7 +559,7 @@
       @keyframes turn { to { transform: rotate(360deg); } }
       @media (prefers-reduced-motion: reduce) { #ori-think .cookie { animation: none; } }
       /* Home 1 keeps its face on ordinary phones (the first build hid it under 640px high) */
-      @media (min-height: 421px) and (max-height: 640px) { .home-face { display: block; height: 84px; flex-shrink: 0; } .hero-welcome.home .home-mem { display: none !important; } .hero-welcome.home .home-greet { font-size: 1.9rem; } .hero-welcome.home .home-card:nth-child(n+4) { display: none; } .hero-welcome.home .home-card { min-height: 44px; padding-block: 4px; } }
+      @media (min-height: 421px) and (max-height: 640px) { .home-face { display: block; height: 84px; flex-shrink: 0; } .hero-welcome.home .home-mem { display: none !important; } .hero-welcome.home .home-greet { font-size: 1.9rem; } .hero-welcome.home .home-card:nth-child(n+3) { display: none; } .hero-welcome.home .home-card { min-height: 44px; padding-block: 4px; } }
       /* settings: the messages-left card, and choices that only make sense with a keyboard */
       .set-usage { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding: 18px 20px; border-radius: 28px; background: var(--primary); color: var(--on-primary); }
       .set-usage[hidden] { display: none; }
@@ -578,13 +578,29 @@
         .side-face { display: block; width: 132px; height: 66px; flex-shrink: 0; align-self: center; margin: 0 0 -14px; }
       }
       @media (max-width: 899px) and (max-height: 560px) { .side-face { display: none; } }
+      /* replies: five equal icon buttons; time and Edit share one line; tidy suggestion grid */
+      @media (max-width: 899px) {
+        .message-actions .al { display: none; }
+        .message-actions .action-icon-btn { min-width: 40px; min-height: 40px; padding: 4px; font-size: 1rem; }
+        .message-actions .action-icon-btn svg { width: 17px; height: 17px; }
+        .message-row.user .message-meta { flex-wrap: nowrap; justify-content: flex-end; gap: 2px; }
+        .message-row.user .message-meta > span { flex-basis: auto; }
+        .home-grid { display: grid; grid-template-columns: 1fr 1fr; }
+        .home-card { min-width: 0; border-radius: 20px; padding-right: 10px; }
+        .home-card b { font-size: .86rem; }
+      }
+      /* one-tap follow-ups under the latest reply */
+      #followups { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; max-width: 760px; margin: 0 auto; flex-shrink: 0; }
+      #followups[hidden] { display: none; }
+      #followups button { min-height: 40px; padding: 8px 16px; border: 0; border-radius: 999px; background: var(--soft-2); color: var(--text-main); font-family: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; }
+      #followups button:active { transform: scale(.96); }
 </style>
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ori-face" viewBox="0 0 120 120"><path class="cookie" d="M119.0 60.0L118.3 63.1L116.4 65.9L114.1 68.6L112.0 71.0L110.7 73.6L110.5 76.4L111.1 79.6L111.9 83.1L112.0 86.5L111.1 89.5L109.0 91.8L105.9 93.4L102.6 94.5L99.5 95.6L97.1 97.1L95.6 99.5L94.5 102.6L93.4 105.9L91.8 109.0L89.5 111.1L86.5 112.0L83.1 111.9L79.6 111.1L76.4 110.5L73.6 110.7L71.0 112.0L68.6 114.1L65.9 116.4L63.1 118.3L60.0 119.0L56.9 118.3L54.1 116.4L51.4 114.1L49.0 112.0L46.4 110.7L43.6 110.5L40.4 111.1L36.9 111.9L33.5 112.0L30.5 111.1L28.2 109.0L26.6 105.9L25.5 102.6L24.4 99.5L22.9 97.1L20.5 95.6L17.4 94.5L14.1 93.4L11.0 91.8L8.9 89.5L8.0 86.5L8.1 83.1L8.9 79.6L9.5 76.4L9.3 73.6L8.0 71.0L5.9 68.6L3.6 65.9L1.7 63.1L1.0 60.0L1.7 56.9L3.6 54.1L5.9 51.4L8.0 49.0L9.3 46.4L9.5 43.6L8.9 40.4L8.1 36.9L8.0 33.5L8.9 30.5L11.0 28.2L14.1 26.6L17.4 25.5L20.5 24.4L22.9 22.9L24.4 20.5L25.5 17.4L26.6 14.1L28.2 11.0L30.5 8.9L33.5 8.0L36.9 8.1L40.4 8.9L43.6 9.5L46.4 9.3L49.0 8.0L51.4 5.9L54.1 3.6L56.9 1.7L60.0 1.0L63.1 1.7L65.9 3.6L68.6 5.9L71.0 8.0L73.6 9.3L76.4 9.5L79.6 8.9L83.1 8.1L86.5 8.0L89.5 8.9L91.8 11.0L93.4 14.1L94.5 17.4L95.6 20.5L97.1 22.9L99.5 24.4L102.6 25.5L105.9 26.6L109.0 28.2L111.1 30.5L112.0 33.5L111.9 36.9L111.1 40.4L110.5 43.6L110.7 46.4L112.0 49.0L114.1 51.4L116.4 54.1L118.3 56.9Z" style="fill:var(--face)"/><g class="blink"><g class="pupils" fill="#1B1340" style="transform:translate(var(--eye-x,0px),var(--eye-y,0px))"><rect x="39" y="42" width="12" height="22" rx="6"/><rect x="69" y="42" width="12" height="22" rx="6"/></g></g><path d="M45 76q15 13 30 0" fill="none" stroke="#1B1340" stroke-width="7" stroke-linecap="round"/></symbol><symbol id="ori-think" viewBox="0 0 120 120"><path class="cookie" d="M119.0 60.0L118.3 63.1L116.4 65.9L114.1 68.6L112.0 71.0L110.7 73.6L110.5 76.4L111.1 79.6L111.9 83.1L112.0 86.5L111.1 89.5L109.0 91.8L105.9 93.4L102.6 94.5L99.5 95.6L97.1 97.1L95.6 99.5L94.5 102.6L93.4 105.9L91.8 109.0L89.5 111.1L86.5 112.0L83.1 111.9L79.6 111.1L76.4 110.5L73.6 110.7L71.0 112.0L68.6 114.1L65.9 116.4L63.1 118.3L60.0 119.0L56.9 118.3L54.1 116.4L51.4 114.1L49.0 112.0L46.4 110.7L43.6 110.5L40.4 111.1L36.9 111.9L33.5 112.0L30.5 111.1L28.2 109.0L26.6 105.9L25.5 102.6L24.4 99.5L22.9 97.1L20.5 95.6L17.4 94.5L14.1 93.4L11.0 91.8L8.9 89.5L8.0 86.5L8.1 83.1L8.9 79.6L9.5 76.4L9.3 73.6L8.0 71.0L5.9 68.6L3.6 65.9L1.7 63.1L1.0 60.0L1.7 56.9L3.6 54.1L5.9 51.4L8.0 49.0L9.3 46.4L9.5 43.6L8.9 40.4L8.1 36.9L8.0 33.5L8.9 30.5L11.0 28.2L14.1 26.6L17.4 25.5L20.5 24.4L22.9 22.9L24.4 20.5L25.5 17.4L26.6 14.1L28.2 11.0L30.5 8.9L33.5 8.0L36.9 8.1L40.4 8.9L43.6 9.5L46.4 9.3L49.0 8.0L51.4 5.9L54.1 3.6L56.9 1.7L60.0 1.0L63.1 1.7L65.9 3.6L68.6 5.9L71.0 8.0L73.6 9.3L76.4 9.5L79.6 8.9L83.1 8.1L86.5 8.0L89.5 8.9L91.8 11.0L93.4 14.1L94.5 17.4L95.6 20.5L97.1 22.9L99.5 24.4L102.6 25.5L105.9 26.6L109.0 28.2L111.1 30.5L112.0 33.5L111.9 36.9L111.1 40.4L110.5 43.6L110.7 46.4L112.0 49.0L114.1 51.4L116.4 54.1L118.3 56.9Z" style="fill:var(--face)"/><g class="blink"><g class="pupils" fill="#1B1340" style="transform:translate(var(--eye-x,0px),var(--eye-y,0px))"><rect x="39" y="34" width="12" height="22" rx="6"/><rect x="69" y="34" width="12" height="22" rx="6"/></g></g><circle cx="60" cy="81" r="7" fill="#1B1340"/></symbol></svg>
 <div id="toast-container" role="status" aria-live="polite"></div>
-<div id="offline-banner" role="status" aria-live="polite" hidden>📡 You're offline. Ori will reconnect automatically.</div>
+<div id="offline-banner" role="status" aria-live="polite" hidden>You're offline. Ori will reconnect automatically.</div>
 
 <div id="auth-loading">
   <svg viewBox="0 0 120 120" data-look="3 5" role="img" aria-label="Ori"><use href="#ori-face"/></svg>
@@ -691,7 +707,7 @@
     <div class="modal-body" style="padding-top: 28px;">
       <h1>What should we call you?</h1>
       <p>Ori will use this to talk to you. 1 to 30 letters, numbers or spaces.</p>
-      <input id="name-gate-input" type="text" maxlength="30" placeholder="Your name" class="field"
+      <input id="name-gate-input" aria-label="Your name" type="text" maxlength="30" placeholder="Your name" class="field"
              onkeydown="if(event.key==='Enter') submitDisplayName()">
       <p id="name-gate-error"></p>
       <button class="brutal-btn box primary" style="width:100%; padding:12px;" onclick="submitDisplayName()">Continue</button>
@@ -704,7 +720,7 @@
 </div>
 
 <header class="app-header">
-  <div class="brand-group" onclick="resetToWelcome()" title="Go to welcome screen">
+  <div class="brand-group" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();resetToWelcome()}" onclick="resetToWelcome()" title="Go to welcome screen">
     <div class="brand-logo-box"><svg viewBox="0 0 120 120" data-look="3 5" aria-hidden="true"><use class="face-idle" href="#ori-face"/><use class="face-busy" href="#ori-think"/></svg></div>
     <div class="brand-name">Ori <span class="brand-tag" aria-live="polite">thinking it over</span></div>
   </div>
@@ -781,6 +797,7 @@
       </div>
 
       <div id="messages-list" style="display: flex; flex-direction: column; gap: 20px;"></div>
+      <div id="followups" role="group" aria-label="Quick follow-ups" hidden></div>
 
       <div class="message-row bot" id="typing-indicator-row" style="display: none;">
         <div class="avatar-badge"><svg viewBox="0 0 120 120" data-look="3 5" role="img" aria-label="Ori is thinking"><use href="#ori-think"/></svg></div>
@@ -806,7 +823,7 @@
         <div id="char-count" aria-live="polite" style="display:none; text-align:right; font-size:0.74rem; font-weight:700; padding:0 6px 4px; color:var(--text-muted);"></div>
         <svg class="dock-face" data-look="3 5" viewBox="0 0 130 65" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Ori waiting"><path d="M5 65C5 28 32 3 65 3s60 25 60 62Z" style="fill:var(--face)"/><g class="blink"><ellipse cx="49" cy="38" rx="11" ry="14" fill="#fff"/><ellipse cx="81" cy="38" rx="11" ry="14" fill="#fff"/><g class="pupils" fill="#1B1340" style="transform:translate(var(--eye-x,0px),var(--eye-y,0px))"><circle cx="51" cy="41" r="6"/><circle cx="83" cy="41" r="6"/></g></g></svg>
         <div class="input-main-box">
-          <textarea id="user-textarea" class="chat-textarea" placeholder="Tell Ori anything" rows="1" dir="auto" maxlength="8000"></textarea>
+          <textarea id="user-textarea" aria-label="Message Ori" class="chat-textarea" placeholder="Tell Ori anything" rows="1" dir="auto" maxlength="8000"></textarea>
           <div class="input-toolbar">
             <div class="toolbar-left">
               <label class="toolbar-btn" title="Attach file or code">
@@ -982,7 +999,7 @@
       <button class="modal-close-btn" onclick="closeFeedbackModal()">&times;</button>
     </div>
     <div class="modal-body">
-      <textarea id="feedback-text" maxlength="500" rows="4" placeholder="Optional: tell us what was off, so we can fix it." dir="auto" style="width:100%; padding:10px 12px; border:2px solid var(--border-dark); border-radius:10px; background:var(--surface-bg); color:var(--text-main); font-family:var(--font-body); font-weight:500; font-size:0.9rem; resize:vertical;"></textarea>
+      <textarea id="feedback-text" aria-label="Your feedback" maxlength="500" rows="4" placeholder="Optional: tell us what was off, so we can fix it." dir="auto" style="width:100%; padding:10px 12px; border:2px solid var(--border-dark); border-radius:10px; background:var(--surface-bg); color:var(--text-main); font-family:var(--font-body); font-weight:500; font-size:0.9rem; resize:vertical;"></textarea>
       <p id="feedback-note" style="font-size:0.75rem; color:var(--text-muted); line-height:1.4;"></p>
     </div>
     <div class="modal-footer">
@@ -1253,7 +1270,9 @@
     const provisional = ((user.displayName || "").trim().split(/\s+/)[0] || "").replace(/[\x00-\x1F\x7F<>`$]/g, "").slice(0, 30);
     let displayName = null;
     let profileChecked = false;
-    try {
+    // Someone who has been through setup on this device opens at once; the name follows in the background.
+    const returning = !!localStorage.getItem(`ori_seen_terms_${user.uid}`);
+    if (!returning) try {
       const res = await Promise.race([
         oriFetch("/profile"),
         new Promise((_, reject) => setTimeout(() => reject(new Error("slow")), 5000)),
@@ -1283,6 +1302,10 @@
             window.oriDisplayName = d.displayName;
             const ml = document.getElementById("current-mode-label");
             if (ml && !window.oriIsGuest) ml.textContent = d.displayName;
+            const ni = document.getElementById("settings-name-input");
+            if (ni) ni.value = d.displayName;
+            if (window.renderHomeGreeting) window.renderHomeGreeting();
+            if (window.syncSidebarAccount) window.syncSidebarAccount();
           } else {
             window.oriAuthReady = false;
             document.getElementById("name-gate").style.display = "flex";
@@ -1291,7 +1314,7 @@
           if (attempt < 6) retryProfile(attempt + 1);
         }
       }, 4000 * attempt);
-      retryProfile(1);
+      retryProfile(returning ? 0 : 1);
       return;
     }
     finishAuthSetup(displayName);
@@ -1560,8 +1583,8 @@
       <div style="display:flex; flex-direction:column; gap:10px; text-align:center;">
         <p style="font-weight:600; margin-bottom:4px;">Restricted Access</p>
         ${errorText ? `<p style="color:#B91C1C; font-weight:700; font-size:0.85rem;">${escapeHtml(errorText)}</p>` : ''}
-        <input type="text" id="admin-user" placeholder="Admin Username" style="width:100%; padding:12px; border:2px solid var(--border-dark); border-radius:8px; font-family:inherit; background:var(--surface-bg); color:var(--text-main);">
-        <input type="password" id="admin-pass" placeholder="Admin Password" style="width:100%; padding:12px; border:2px solid var(--border-dark); border-radius:8px; font-family:inherit; background:var(--surface-bg); color:var(--text-main);" onkeydown="if(event.key==='Enter') loginAdmin()">
+        <input type="text" id="admin-user" aria-label="Admin username" placeholder="Admin Username" style="width:100%; padding:12px; border:2px solid var(--border-dark); border-radius:8px; font-family:inherit; background:var(--surface-bg); color:var(--text-main);">
+        <input type="password" id="admin-pass" aria-label="Admin password" placeholder="Admin Password" style="width:100%; padding:12px; border:2px solid var(--border-dark); border-radius:8px; font-family:inherit; background:var(--surface-bg); color:var(--text-main);" onkeydown="if(event.key==='Enter') loginAdmin()">
         <button class="brutal-btn box primary" style="width:100%; margin-top:6px;" onclick="loginAdmin()">Login</button>
       </div>
     `;
@@ -1631,9 +1654,9 @@
       const data = await res.json();
       const keys = data.keys || [];
       const rowsHtml = keys.map(k => {
-        const dayLabel = k.day_count >= 99999 ? 'Exhausted'
-          : k.real ? `${k.real.limit - k.real.remaining}/${k.real.limit}<div style="font-size:0.66rem;">Groq, ${new Date(k.real.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>`
-          : `${k.day_count}/${k.day_cap}<div style="font-size:0.66rem;">Ori's count</div>`;
+        // Ori stops at its own cap, so that number is always shown; Groq's account figure sits under it.
+        const dayLabel = (k.day_count >= 99999 ? 'Used up' : `${k.day_count}/${k.day_cap}`)
+          + (k.real ? `<div style="font-size:0.66rem;">Groq says ${k.real.limit - k.real.remaining}/${k.real.limit} at ${new Date(k.real.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>` : '');
         let statusText = 'Ready';
         let statusBg = 'var(--hl-green)';
         if (!k.configured) {
@@ -1658,14 +1681,16 @@
       const geminiDayCap = keys.filter(k => k.provider === 'gemini' && k.configured).reduce((s, k) => s + k.day_cap, 0);
       const groqDayUsed = keys.filter(k => k.provider === 'groq').reduce((s, k) => s + (k.day_count >= 99999 ? k.day_cap : k.day_count), 0);
       const groqDayCap = keys.filter(k => k.provider === 'groq' && k.configured).reduce((s, k) => s + k.day_cap, 0);
-      const resetSec = data.dayResetsInSec || 0;
-      const resetH = Math.floor(resetSec / 3600);
-      const resetM = Math.floor((resetSec % 3600) / 60);
+      const inTime = (s) => s == null ? '?' : `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
+      const ignored = data.ignoredKeyNames || [];
+      const keyWarning = !data.resets
+        ? 'Your Worker is running an older backend.js, so these key numbers are wrong. Deploy the new one in Cloudflare.'
+        : ignored.length ? `Not counted (name them GEMINI_KEY_1, GROQ_KEY_1 and so on): ${ignored.join(', ')}` : '';
       const updatedTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
       content.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:4px;">
-          <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">UPDATED ${updatedTime} · DAY RESETS IN ${resetH}h ${resetM}m</span>
+          <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">UPDATED ${updatedTime} · RESETS: GEMINI ${inTime(data.resets?.gemini)}, GROQ ${inTime(data.resets?.groq)}</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button id="admin-live-btn" class="brutal-btn box" style="padding:5px 10px; font-size:0.76rem;" onclick="toggleAdminLive()">${adminLiveEnabled ? '🟢 Live: 15s' : '⏸ Live: OFF'}</button>
             <button class="brutal-btn box" style="padding:5px 10px; font-size:0.76rem;" onclick="fetchAdminStats(true)">↻ Refresh</button>
@@ -1679,13 +1704,14 @@
           <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.chats ?? 0}</h3><p style="font-size:0.7rem; font-weight:700;">Total Chats</p></div>
           <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.messages}</h3><p style="font-size:0.7rem; font-weight:700;">User Messages</p></div>
           <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.facts}</h3><p style="font-size:0.7rem; font-weight:700;">Memories</p></div>
-          <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${geminiDayUsed}/${geminiDayCap} · ${groqDayUsed}/${groqDayCap}</h3><p style="font-size:0.7rem; font-weight:700;">Gem · Groq Today</p></div>
+          <div style="padding:10px; background:var(--surface-bg); border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><p style="font-size:0.85rem; font-weight:800; line-height:1.6; white-space:nowrap;">Gemini ${geminiDayUsed}/${geminiDayCap}<br>Groq ${groqDayUsed}/${groqDayCap}</p><p style="font-size:0.7rem; font-weight:700;">Calls today</p></div>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:center; margin-bottom:14px;">
           <div style="padding:10px; background:var(--hl-yellow); color:#121212; border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.guestSessions ?? 0}</h3><p style="font-size:0.72rem; font-weight:700;">Guest Sessions</p></div>
           <div style="padding:10px; background:var(--hl-yellow); color:#121212; border:2px solid var(--border-dark); border-radius:10px; box-shadow:3px 3px 0 var(--shadow-color);"><h3>${data.guestMessages ?? 0}</h3><p style="font-size:0.72rem; font-weight:700;">Guest Messages</p></div>
         </div>
-        <h3 style="font-family:var(--font-marker);">API keys: ${data.keyCounts?.gemini ?? 0} Gemini, ${data.keyCounts?.groq ?? 0} Groq</h3>
+        <h3 style="font-family:var(--font-marker);">API keys: ${data.keyCounts?.gemini ?? '?'} Gemini, ${data.keyCounts?.groq ?? '?'} Groq</h3>
+        ${keyWarning ? `<p role="alert" style="background:var(--hl-yellow); color:#121212; padding:8px 10px; border-radius:10px; font-size:0.78rem; font-weight:700; margin:6px 0;">${escapeHtml(keyWarning)}</p>` : ''}
         <div style="overflow-x:auto;">
           <table style="width:100%; border-collapse:collapse; font-size:0.78rem; margin-top:8px;">
             <tr style="border-bottom:2px solid var(--border-dark); text-align:left;">
@@ -2425,11 +2451,9 @@
   document.addEventListener('ori-auth-ready', async () => {
     // The usage counter fills itself in when it arrives; the loading screen never waits for it.
     Promise.resolve(refreshUsageCounter()).catch(() => {});
-    // Wait for the chat list, but never longer than 3 seconds (it keeps loading in the background).
-    if (STATE.sessions.length === 0) {
-      await Promise.race([loadSessionsFromServer().catch(() => {}), sleep(3000)]);
-    }
+    // Show the app right away; the chat list fills in when it arrives.
     if (window.hideAuthLoading) window.hideAuthLoading();
+    if (STATE.sessions.length === 0) loadSessionsFromServer().catch(() => {});
   });
 
   let usageRetryTimer = null;
@@ -3463,12 +3487,12 @@
              <button type="button" class="action-icon-btn" onclick="startEditMessage(this)" title="Edit this message" aria-label="Edit this message">✎ Edit</button>
           </div>`
       : `<div class="message-actions" style="display:none;">
-             <button class="action-icon-btn" onclick="copyMessageText(this)" title="Copy text"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy</button>
-           ${'speechSynthesis' in window ? '<button class="action-icon-btn" onclick="speakMessage(this)" title="Read aloud">🔊 Play</button>' : ''}
-              <button class="action-icon-btn" onclick="shareMessageText(this)" title="Share this reply" aria-label="Share this reply">↗ Share</button>
-             <button class="action-icon-btn" onclick="regenerateResponse(this)" title="Regenerate response">↻ Regenerate</button>
-             <button class="action-icon-btn" data-feedback="up" onclick="thumbsFeedback(this, true)" title="Helpful" aria-label="Helpful">👍</button>
-             <button class="action-icon-btn" data-feedback="down" onclick="thumbsFeedback(this, false)" title="Needs work" aria-label="Needs work">👎</button>
+             <button class="action-icon-btn" onclick="copyMessageText(this)" title="Copy text" aria-label="Copy text"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span class="al">Copy</span></button>
+           ${'speechSynthesis' in window ? '<button class="action-icon-btn" onclick="speakMessage(this)" title="Read aloud" aria-label="Read aloud"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span class="al">Play</span></button>' : ''}
+              <button class="action-icon-btn" onclick="shareMessageText(this)" title="Share this reply" aria-label="Share this reply">↗<span class="al">Share</span></button>
+             <button class="action-icon-btn" onclick="regenerateResponse(this)" title="Regenerate response" aria-label="Regenerate response">↻<span class="al">Regenerate</span></button>
+             <button class="action-icon-btn" data-feedback="up" onclick="thumbsFeedback(this, true)" title="Helpful" aria-label="Helpful"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v11H4V10zM7 10l4-8a2.500 2.500 0 0 1 3 3l-1 4h6a2 2 0 0 1 2 2.300l-1.500 8A2 2 0 0 1 17.500 21H7"/></svg></button>
+             <button class="action-icon-btn" data-feedback="down" onclick="thumbsFeedback(this, false)" title="Needs work" aria-label="Needs work"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 14V3h3v11zM17 14l-4 8a2.500 2.500 0 0 1-3-3l1-4H5a2 2 0 0 1-2-2.300l1.500-8A2 2 0 0 1 6.500 3H17"/></svg></button>
           </div>`;
 
     row.innerHTML = `
@@ -3495,6 +3519,31 @@
 
     return bubble;
   }
+
+  // Quick follow-ups: shown only when the chat ends in a finished reply. Each one sends a normal message.
+  (() => {
+    const box = document.getElementById('followups');
+    ['Make it shorter', 'Explain more', 'Give me an example'].forEach((text) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = text;
+      b.onclick = () => {
+        const input = document.getElementById('user-textarea');
+        if (STATE.isResponding) return;
+        if (input.value.trim() || STATE.attachments.length) return showToast('Send or clear your draft first.', 'error');
+        input.value = text; box.hidden = true; sendMessage();
+      };
+      box.appendChild(b);
+    });
+    const list = document.getElementById('messages-list');
+    const refresh = () => setTimeout(() => {
+      const last = list.lastElementChild;
+      const done = last && last.classList.contains('bot') && last.querySelector('.message-actions')?.style.display === 'flex';
+      box.hidden = !done || STATE.isResponding || !!STATE.editing || last.textContent.includes('Error:');
+    });
+    const watch = new MutationObserver(refresh);
+    watch.observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+    watch.observe(document.getElementById('send-btn'), { childList: true, subtree: true, attributes: true });
+  })();
 
   function attachMessageActions(bubble) {
     const meta = bubble.closest('.bubble-wrapper').querySelector('.message-actions');
@@ -3649,7 +3698,7 @@
       window.speechSynthesis.cancel();
       if (btn.dataset.speaking === '1') {
         btn.dataset.speaking = '0';
-        btn.textContent = '🔊 Play';
+        btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span class="al">Play</span>';
         return;
       }
     }
@@ -3658,10 +3707,10 @@
     if (!text) return;
     const utter = new SpeechSynthesisUtterance(text);
     btn.dataset.speaking = '1';
-    btn.textContent = '⏹ Stop';
+    btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg><span class="al">Stop</span>';
     utter.onend = utter.onerror = () => {
       btn.dataset.speaking = '0';
-      btn.textContent = '🔊 Play';
+      btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span class="al">Play</span>';
     };
     window.speechSynthesis.speak(utter);
   }
