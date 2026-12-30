@@ -8,6 +8,7 @@
   <title>Ori — AI Chat</title>
   <meta name="description" content="Ori is a friendly AI chat companion. Ask questions, write, learn and brainstorm in any language. Free on the web and as an Android app.">
   <meta name="theme-color" content="#3D2BE0">
+  <link rel="preconnect" href="https://ori-backend.hn3156259.workers.dev" crossorigin>
   <meta property="og:type" content="website">
   <meta property="og:title" content="Ori — AI Chat">
   <meta property="og:description" content="A friendly AI chat companion that remembers what matters to you. Free on the web and Android.">
@@ -189,7 +190,7 @@
     .chat-history-list::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
     .chat-history-list:hover::-webkit-scrollbar-thumb { background: rgba(127,127,127,.35); background: color-mix(in srgb, var(--on-chrome) 30%, transparent); }
     .history-group { font-size: 0.82rem; font-weight: 600; color: var(--on-chrome-muted); padding: 12px 10px 4px; }
-    .history-item { display: flex; align-items: center; gap: 4px; min-height: 56px; padding: 6px 6px 6px 16px; border-radius: 22px; cursor: pointer; flex-shrink: 0; }
+    .history-item { display: flex; align-items: center; gap: 4px; min-height: 56px; padding: 6px 6px 6px 16px; border-radius: 22px; cursor: pointer; flex-shrink: 0; content-visibility: auto; contain-intrinsic-size: auto 62px; }
     .history-item:hover { background: var(--chrome-btn); }
     .history-item.active { background: var(--surface-bg); color: var(--text-main); }
     .hi-tile { display: none; }
@@ -220,7 +221,7 @@
     .messages-viewport, .chat-sidebar, #history-container { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     #messages-list { gap: 14px !important; }
     #messages-list:empty { display: none !important; }
-    .message-row { display: flex; gap: 10px; max-width: 760px; width: 100%; margin: 0 auto; animation: slideUp .18s ease-out; }
+    .message-row { display: flex; gap: 10px; max-width: 760px; width: 100%; margin: 0 auto; animation: slideUp .18s ease-out; contain: layout style; }
     .message-row.user { flex-direction: row-reverse; }
     .avatar-badge { width: 34px; height: 34px; flex-shrink: 0; margin-top: 4px; }
     .avatar-badge svg { width: 100%; height: 100%; display: block; }
@@ -368,7 +369,8 @@
     .terms-sec a { color: var(--link); overflow-wrap: anywhere; }
 
     /* ---------- full screen steps: loading, sign in, name, permissions ---------- */
-    #auth-loading { position: fixed; inset: 0; z-index: 300; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--chrome); color: var(--on-chrome); }
+    #auth-loading { position: fixed; inset: 0; z-index: 300; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--chrome); color: var(--on-chrome); transition: opacity .16s ease; }
+    #auth-loading.hiding { opacity: 0; pointer-events: none; }
     #auth-loading svg { width: 112px; height: 112px; }
     #auth-loading h1 { font-size: 2.6rem; font-weight: 800; }
     #auth-loading-note { font-size: .88rem; color: var(--on-chrome-muted); text-align: center; padding: 0 24px; }
@@ -930,7 +932,7 @@
         <div class="set-card">
           <div class="set-field">
             <label class="set-label" for="persona-select">How Ori talks to you</label>
-            <select id="persona-select" onchange="setPersona(this.value)">
+            <select id="persona-select" onchange="setPersona(this.value, true)">
               <option value="default">Default (Ori — Friend)</option>
               <option value="writer">Creative Writer</option>
               <option value="concise">Concise &amp; Direct</option>
@@ -1066,7 +1068,7 @@
 
       <section class="terms-sec" id="terms-share"><h3>4. How Your Data is Shared</h3><div>To generate replies, your messages are transmitted securely to third-party AI providers (Google Gemini and Groq). These providers process the text to generate a response. We do not sell your personal data to advertisers or third parties. Ori cannot browse the web or look up live information, so treat news, prices and anything time-sensitive as something to verify elsewhere.</div></section>
 
-      <section class="terms-sec" id="terms-feedback"><h3>Feedback</h3><div>If you rate a reply with 👍 or 👎, we store your rating, your optional note, a short excerpt of that reply, and your display name (plus your email if you signed in with Google) so we can improve Ori. Deleting your account removes your feedback too.</div></section>
+      <section class="terms-sec" id="terms-feedback"><h3>Feedback</h3><div>If you rate a reply with thumbs up or thumbs down, we store your rating, your optional note, a short excerpt of that reply, and your display name (plus your email if you signed in with Google) so we can improve Ori. Deleting your account removes your feedback too.</div></section>
 
       <section class="terms-sec" id="terms-ai"><h3>5. AI Limitations & Accuracy</h3><div>Ori is an AI, not a human. It can make mistakes, hallucinate facts, or provide inaccurate information. You should never rely on Ori for medical, legal, financial, or emergency advice. Always consult a qualified professional for serious matters.</div></section>
 
@@ -1115,7 +1117,9 @@
 
   window.hideAuthLoading = () => {
     const el = document.getElementById("auth-loading");
-    if (el) el.style.display = "none";
+    if (!el || el.style.display === "none") return;
+    el.classList.add("hiding");
+    setTimeout(() => { if (el.classList.contains("hiding")) { el.style.display = "none"; el.classList.remove("hiding"); } }, 170);
   };
   setTimeout(() => {
     const note = document.getElementById("auth-loading-note");
@@ -1720,17 +1724,6 @@
       const used = (k) => Math.min(k.day_count, k.day_cap);
       const inTime = (s) => s == null ? '?' : `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
       const clock = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const keyRow = (k) => {
-        const [state, tone] = k.day_count >= k.day_cap ? ['Day limit', 'bad']
-          : k.cooldown_ms > 0 ? [`Waiting ${Math.ceil(k.cooldown_ms / 1000)}s`, 'warn']
-          : k.minute_count >= k.minute_cap ? ['Minute limit', 'warn'] : ['Ready', 'good'];
-        const test = tests[`${k.provider}:${k.key_no}`];
-        return `<li class="adm-key">
-          <div class="adm-key-name"><b>${escapeHtml(k.var_name || `Key ${k.key_no}`)}</b><code>••••${escapeHtml(k.key_hint || '')}</code></div>
-          <div class="adm-pills">${test ? `<span class="adm-pill ${test.ok ? 'good' : 'bad'}">${escapeHtml(test.note)}</span>` : ''}<span class="adm-pill ${tone}">${state}</span></div>
-          <p>Today ${k.day_count >= 99999 ? 'used up' : `${k.day_count} of ${k.day_cap}`}, this minute ${k.minute_count} of ${k.minute_cap}${k.real ? `. Groq counts ${k.real.limit - k.real.remaining} of ${k.real.limit} (at ${clock(k.real.at)})` : ''}</p>
-        </li>`;
-      };
       const groups = new Map();
       keys.forEach((k) => {
         if (!groups.has(k.provider)) groups.set(k.provider, new Map());
@@ -1776,7 +1769,7 @@
         </section>`;
       }).join('');
       const ignored = data.ignoredKeyNames || [];
-      const warning = data.backend !== '1.8'
+      const warning = data.backend !== '1.9'
         ? 'Your Cloudflare Worker is still running an old backend.js, so the keys below are wrong. Paste the new backend.js into the Worker and press Deploy.'
         : [!data.keyCounts?.gemini && 'No Gemini key found in this Worker.', !data.keyCounts?.groq && 'No Groq key found in this Worker.',
            ignored.length && `Not counted: ${ignored.join(', ')}. Each needs to hold a key, and no key is counted twice.`].filter(Boolean).join(' ');
@@ -1882,12 +1875,22 @@
   // ============================================================
   // THEME & PERSONA LOGIC
   // ============================================================
-  window.setPersona = (persona) => {
+  window.setPersona = (persona, notify = false) => {
     const valid = ['default', 'writer', 'concise'];
     STATE.persona = valid.includes(persona) ? persona : 'default';
     localStorage.setItem('ori_persona', STATE.persona);
     const sel = document.getElementById('persona-select');
-    if (sel) sel.value = STATE.persona;
+    if (sel) {
+      sel.value = STATE.persona;
+      const seg = sel.nextElementSibling;
+      if (seg && seg.classList.contains('seg')) {
+        seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === STATE.persona)));
+      }
+    }
+    if (notify && typeof showToast === 'function') {
+      const label = { default: 'Friend', writer: 'Creative Writer', concise: 'Concise' }[STATE.persona];
+      showToast(`Personality set to ${label}.`, 'success');
+    }
   };
   setPersona(STATE.persona);
   const systemDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -1973,7 +1976,7 @@
         editBtn.style.cssText = 'padding:4px;';
         editBtn.title = 'Edit this memory';
         editBtn.setAttribute('aria-label', 'Edit this memory');
-        editBtn.textContent = '✏️';
+        editBtn.innerHTML = '<svg class="si" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>';
         editBtn.addEventListener('click', () => editMemory(f, span));
         const delBtn = document.createElement('button');
         delBtn.className = 'brutal-btn icon-only';
@@ -2061,10 +2064,12 @@
     const container = document.getElementById('toast-container');
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
-    toast.innerHTML = `
-      <span>${type === 'error' ? '⚠️' : type === 'success' ? '✅' : 'ℹ️'}</span>
-      <span>${escapeHtml(message)}</span>
-    `;
+    const icon = type === 'error'
+      ? '<svg class="si" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+      : type === 'success'
+      ? '<svg class="si" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
+      : '<svg class="si" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>';
+    toast.innerHTML = `${icon}<span>${escapeHtml(message)}</span>`;
     container.appendChild(toast);
     setTimeout(() => toast.classList.add('show'), 10);
     setTimeout(() => {
@@ -2532,8 +2537,9 @@
   document.addEventListener('ori-auth-ready', async () => {
     // The usage counter fills itself in when it arrives; the loading screen never waits for it.
     Promise.resolve(refreshUsageCounter()).catch(() => {});
-    // Show the app right away; the chat list fills in when it arrives.
+    // Show the app right away; the chat list and goals fill in when they arrive.
     if (window.hideAuthLoading) window.hideAuthLoading();
+    if (!window.oriIsGuest && window.loadGoals) window.loadGoals();
     if (STATE.sessions.length === 0) loadSessionsFromServer().catch(() => {});
   });
 
@@ -2799,7 +2805,9 @@
   function resetToWelcome() {
     if (elements.messagesList.children.length === 0) {
       elements.heroWelcome.style.display = 'flex';
+      return;
     }
+    createNewChat();
   }
 
   async function selectSession(sessionId) {
@@ -3616,14 +3624,19 @@
       box.appendChild(b);
     });
     const list = document.getElementById('messages-list');
-    const refresh = () => setTimeout(() => {
-      const last = list.lastElementChild;
-      const done = last && last.classList.contains('bot') && last.querySelector('.message-actions')?.style.display === 'flex';
-      box.hidden = !done || STATE.isResponding || !!STATE.editing || last.textContent.includes('Error:');
-    });
+    let refreshTimer = null;
+    const refresh = () => {
+      if (refreshTimer) return;
+      refreshTimer = setTimeout(() => {
+        refreshTimer = null;
+        const last = list.lastElementChild;
+        const done = last && last.classList.contains('bot') && !last.classList.contains('ephemeral') && last.querySelector('.message-actions')?.style.display === 'flex';
+        box.hidden = !done || STATE.isResponding || !!STATE.editing;
+      }, 60);
+    };
     const watch = new MutationObserver(refresh);
-    watch.observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
-    watch.observe(document.getElementById('send-btn'), { childList: true, subtree: true, attributes: true });
+    watch.observe(list, { childList: true });
+    watch.observe(document.getElementById('send-btn'), { attributes: true, attributeFilter: ['class'] });
   })();
 
   function attachMessageActions(bubble) {
@@ -3664,13 +3677,15 @@
 
     const tpl = document.createElement('template');
     tpl.innerHTML = clean;
-    // Wide tables scroll sideways inside the bubble instead of squeezing words apart.
-    tpl.content.querySelectorAll('table').forEach((t) => {
-      const wrap = document.createElement('div');
-      wrap.className = 'table-wrap';
-      t.parentNode.insertBefore(wrap, t);
-      wrap.appendChild(t);
-    });
+    if (clean.includes('<table')) {
+      // Wide tables scroll sideways inside the bubble instead of squeezing words apart.
+      tpl.content.querySelectorAll('table').forEach((t) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'table-wrap';
+        t.parentNode.insertBefore(wrap, t);
+        wrap.appendChild(t);
+      });
+    }
     // Let each block pick its own direction so Urdu/Arabic text lays out right-to-left.
     tpl.content.querySelectorAll('p, li, td, th, h1, h2, h3, h4, h5, h6, blockquote').forEach((el) => el.setAttribute('dir', 'auto'));
     return tpl.innerHTML;
@@ -3803,7 +3818,7 @@
       return;
     }
     const botRow = btn.closest('.message-row');
-    const allBotRows = elements.messagesList.querySelectorAll('.message-row.bot');
+    const allBotRows = elements.messagesList.querySelectorAll('.message-row.bot:not(.ephemeral)');
     if (botRow && allBotRows.length && allBotRows[allBotRows.length - 1] !== botRow) {
       showToast("You can only regenerate the latest reply.", 'error');
       return;
@@ -4433,7 +4448,7 @@
       el.className = 'modal-overlay open';
       el.style.zIndex = '2100';
       el.innerHTML = `<div class="modal-box" style="max-width:420px;">
-        <div class="modal-header"><div class="modal-title"><span>⬇️</span> Updating Ori</div></div>
+        <div class="modal-header"><div class="modal-title"><svg class="si" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Updating Ori</div></div>
         <div class="modal-body" style="gap:12px;">
           <p id="ori-update-text" style="margin:0; font-size:0.95rem; line-height:1.5;"></p>
           <div style="height:14px; border:2px solid var(--border-dark); border-radius:999px; overflow:hidden; background:var(--surface-bg);">
@@ -4579,7 +4594,7 @@
         face.style.setProperty('--eye-y', (clamp((y - r.top - r.height / 2) / 260) * ay).toFixed(1) + 'px');
       });
     };
-    const seen = (e) => { x = e.clientX; y = e.clientY; if (!queued) { queued = true; requestAnimationFrame(look); } };
+    const seen = (e) => { if (e.type === 'pointermove' && e.pointerType && e.pointerType !== 'mouse') return; x = e.clientX; y = e.clientY; if (!queued) { queued = true; requestAnimationFrame(look); } };
     addEventListener('pointermove', seen, { passive: true });
     addEventListener('pointerdown', seen, { passive: true });
   }
